@@ -10,10 +10,13 @@ const connectDB = async () => {
 
     const mongoURI = process.env.MONGO_URI || 'mongodb://localhost:27017/fsdh_custody';
     
-    connection = await mongoose.connect(mongoURI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    if (!mongoURI || mongoURI === 'mongodb://localhost:27017/fsdh_custody') {
+      console.error('⚠️  MONGO_URI not set! Please configure MongoDB Atlas connection in .env file');
+      console.error('   See SETUP_LOCAL.md for instructions');
+      process.exit(1);
+    }
+    
+    connection = await mongoose.connect(mongoURI);
 
     console.log(`MongoDB Connected: ${connection.connection.host}`);
     return connection;

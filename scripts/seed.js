@@ -1,4 +1,4 @@
-require('dotenv').config({ path: '../.env' });
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const { faker } = require('@faker-js/faker');
 const { connectDB, disconnectDB } = require('../shared/config/database');

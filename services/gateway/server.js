@@ -1,16 +1,35 @@
-require('dotenv').config({ path: '../../.env' });
+// Load environment variables
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config({ path: '../../.env' });
+} else {
+  require('dotenv').config();
+}
+
 const express = require('express');
 const cors = require('cors');
 const { createProxyMiddleware } = require('http-proxy-middleware');
-const logger = require('../../shared/config/logger');
+
+// Simple logger for production
+const logger = {
+  info: (...args) => console.log('[INFO]', ...args),
+  error: (...args) => console.error('[ERROR]', ...args),
+  warn: (...args) => console.warn('[WARN]', ...args),
+};
+
+// Try to use shared logger if available
+try {
+  const sharedLogger = require('../../shared/config/logger');
+  Object.assign(logger, sharedLogger);
+} catch (e) {
+  // Use console logger if shared not available
+}
 
 const app = express();
-const PORT = process.env.GATEWAY_PORT || 3000;
+const PORT = process.env.PORT || process.env.GATEWAY_PORT || 3000;
 
-// Middleware
+// Middleware - CORS only, NO body parsing for API routes
+// Body parsing will be handled by target services
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
 // Service URLs
 const services = {
@@ -32,37 +51,47 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Proxy middleware
-const proxyOptions = {
-  changeOrigin: true,
-  onProxyReq: (proxyReq, req, res) => {
-    logger.info(`Proxying ${req.method} ${req.path} to ${proxyReq.path}`);
-  },
-  onError: (err, req, res) => {
-    logger.error('Proxy error:', err);
-    res.status(500).json({ error: 'Service unavailable' });
-  },
+// Route proxies - let http-proxy-middleware handle body forwarding automatically
+const createProxy = (target) => {
+  return createProxyMiddleware({
+    target,
+    changeOrigin: true,
+    timeout: 30000,
+    proxyTimeout: 30000,
+    logLevel: 'warn',
+    onProxyReq: (proxyReq, req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        logger.info(`Proxying ${req.method} ${req.path} to ${target}${req.path}`);
+      }
+    },
+    onError: (err, req, res) => {
+      logger.error('Proxy error:', err.message);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Service unavailable', details: err.message });
+      }
+    },
+  });
 };
 
 // Route proxies
-app.use('/api/trades', createProxyMiddleware({ target: services.trade, ...proxyOptions }));
-app.use('/api/instruments', createProxyMiddleware({ target: services.trade, ...proxyOptions }));
-app.use('/api/corporate-actions', createProxyMiddleware({ target: services.trade, ...proxyOptions }));
-app.use('/api/income', createProxyMiddleware({ target: services.trade, ...proxyOptions }));
+app.use('/api/trades', createProxy(services.trade));
+app.use('/api/instruments', createProxy(services.trade));
+app.use('/api/corporate-actions', createProxy(services.trade));
+app.use('/api/income', createProxy(services.trade));
 
-app.use('/api/reconciliations', createProxyMiddleware({ target: services.reconciliation, ...proxyOptions }));
-app.use('/api/exceptions', createProxyMiddleware({ target: services.reconciliation, ...proxyOptions }));
+app.use('/api/reconciliations', createProxy(services.reconciliation));
+app.use('/api/exceptions', createProxy(services.reconciliation));
 
-app.use('/api/clients', createProxyMiddleware({ target: services.client, ...proxyOptions }));
-app.use('/api/billing', createProxyMiddleware({ target: services.client, ...proxyOptions }));
+app.use('/api/clients', createProxy(services.client));
+app.use('/api/billing', createProxy(services.client));
 
-app.use('/api/reports', createProxyMiddleware({ target: services.reporting, ...proxyOptions }));
+app.use('/api/reports', createProxy(services.reporting));
 
-app.use('/api/auth', createProxyMiddleware({ target: services.admin, ...proxyOptions }));
-app.use('/api/users', createProxyMiddleware({ target: services.admin, ...proxyOptions }));
-app.use('/api/audit', createProxyMiddleware({ target: services.admin, ...proxyOptions }));
+app.use('/api/auth', createProxy(services.admin));
+app.use('/api/users', createProxy(services.admin));
+app.use('/api/audit', createProxy(services.admin));
 
-app.use('/api/collateral', createProxyMiddleware({ target: services.collateral, ...proxyOptions }));
+app.use('/api/collateral', createProxy(services.collateral));
 
 // Start server
 app.listen(PORT, () => {
@@ -71,4 +100,3 @@ app.listen(PORT, () => {
 });
 
 module.exports = app;
-

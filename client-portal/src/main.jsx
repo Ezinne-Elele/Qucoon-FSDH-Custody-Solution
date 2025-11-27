@@ -8,6 +8,7 @@ import { theme } from './theme';
 import './index.css';
 
 // Initialize MSW for mocking (development only)
+// Disabled by default - set VITE_ENABLE_MOCKS=true in .env to enable
 if (import.meta.env.VITE_ENABLE_MOCKS === 'true' && import.meta.env.DEV) {
   import('./mocks/browser').then(({ worker }) => {
     worker.start({

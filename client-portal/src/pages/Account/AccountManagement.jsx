@@ -10,7 +10,7 @@ import {
   Alert,
   Divider,
 } from '@mui/material';
-import { Save as SaveIcon } from '@mui/icons-material';
+import { Save as SaveIcon } from 'lucide-react';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import { useAuth } from '../../contexts/AuthContext';
@@ -163,7 +163,7 @@ export default function AccountManagement() {
                 <Button
                   type="submit"
                   variant="contained"
-                  startIcon={<SaveIcon />}
+                  startIcon={<SaveIcon size={18} />}
                   disabled={formik.isSubmitting}
                 >
                   Save Changes

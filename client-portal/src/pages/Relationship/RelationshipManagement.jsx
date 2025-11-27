@@ -9,7 +9,7 @@ import {
   Grid,
   Alert,
 } from '@mui/material';
-import { Send as SendIcon } from '@mui/icons-material';
+import { Send as SendIcon } from 'lucide-react';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
 import api from '../../services/api';
@@ -115,7 +115,7 @@ export default function RelationshipManagement() {
                 <Button
                   type="submit"
                   variant="contained"
-                  startIcon={<SendIcon />}
+                  startIcon={<SendIcon size={18} />}
                   disabled={formik.isSubmitting}
                 >
                   Submit Feedback

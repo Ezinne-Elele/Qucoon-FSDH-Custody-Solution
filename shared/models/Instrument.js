@@ -4,7 +4,6 @@ const instrumentSchema = new mongoose.Schema({
   isin: {
     type: String,
     required: true,
-    unique: true,
     uppercase: true,
   },
   instrumentName: {
@@ -66,7 +65,7 @@ const instrumentSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-instrumentSchema.index({ isin: 1 });
+instrumentSchema.index({ isin: 1 }, { unique: true });
 instrumentSchema.index({ instrumentType: 1 });
 instrumentSchema.index({ market: 1 });
 

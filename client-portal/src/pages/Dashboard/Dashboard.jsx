@@ -9,11 +9,11 @@ import {
   Alert,
 } from '@mui/material';
 import {
-  AccountBalance,
+  Building2 as AccountBalance,
   TrendingUp,
-  Assignment,
-  Notifications,
-} from '@mui/icons-material';
+  FileText as Assignment,
+  Bell as Notifications,
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { clientService } from '../../services/clientService';
 import { tradeService } from '../../services/tradeService';
@@ -91,14 +91,42 @@ export default function Dashboard() {
   }
 
   const StatCard = ({ title, value, icon, color }) => (
-    <Card>
+    <Card
+        sx={{
+          background: '#ffffff',
+          border: '1px solid hsl(214, 32%, 91%)',
+          transition: 'all 0.2s ease',
+          '&:hover': {
+            border: '1px solid hsl(221, 83%, 53%)',
+          },
+        }}
+    >
       <CardContent>
         <Box display="flex" alignItems="center" justifyContent="space-between">
           <Box>
-            <Typography color="textSecondary" gutterBottom variant="body2">
+            <Typography 
+              sx={{ 
+                color: 'hsl(222, 20%, 40%)',
+                fontWeight: 500,
+                mb: 0.5,
+                fontSize: '0.75rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }} 
+              variant="body2"
+            >
               {title}
             </Typography>
-            <Typography variant="h4" component="div">
+            <Typography 
+              variant="h4" 
+              component="div"
+              sx={{
+                fontFamily: '"Space Grotesk", sans-serif',
+                color: 'hsl(222, 47%, 11%)',
+                fontWeight: 700,
+                fontSize: '1.5rem',
+              }}
+            >
               {typeof value === 'number' && value >= 1000
                 ? `NGN ${(value / 1000000).toFixed(2)}M`
                 : typeof value === 'number'
@@ -106,7 +134,15 @@ export default function Dashboard() {
                 : value}
             </Typography>
           </Box>
-          <Box sx={{ color, fontSize: 48 }}>{icon}</Box>
+          <Box 
+            sx={{ 
+              color: 'hsl(221, 83%, 53%)',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {icon}
+          </Box>
         </Box>
       </CardContent>
     </Card>
@@ -114,19 +150,35 @@ export default function Dashboard() {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom>
+      <Typography 
+        variant="h4" 
+        gutterBottom
+        sx={{
+          fontFamily: '"Space Grotesk", sans-serif',
+          color: 'hsl(222, 47%, 11%)',
+          fontWeight: 700,
+          mb: 0.5,
+        }}
+      >
         Dashboard
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+      <Typography 
+        variant="body2" 
+        sx={{ 
+          mb: 3,
+          color: 'hsl(222, 20%, 40%)',
+          fontSize: '0.875rem',
+        }}
+      >
         Welcome back, {user?.firstName || 'User'}
       </Typography>
 
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
             title="Portfolio Value"
             value={stats.portfolioValue}
-            icon={<AccountBalance />}
+            icon={<AccountBalance size={32} />}
             color="primary.main"
           />
         </Grid>
@@ -134,7 +186,7 @@ export default function Dashboard() {
           <StatCard
             title="Total Holdings"
             value={stats.totalHoldings}
-            icon={<TrendingUp />}
+            icon={<TrendingUp size={32} />}
             color="success.main"
           />
         </Grid>
@@ -142,7 +194,7 @@ export default function Dashboard() {
           <StatCard
             title="Pending Instructions"
             value={stats.pendingInstructions}
-            icon={<Assignment />}
+            icon={<Assignment size={32} />}
             color="warning.main"
           />
         </Grid>
@@ -150,7 +202,7 @@ export default function Dashboard() {
           <StatCard
             title="Unread Notifications"
             value={stats.unreadNotifications}
-            icon={<Notifications />}
+            icon={<Notifications size={32} />}
             color="error.main"
           />
         </Grid>
@@ -158,9 +210,24 @@ export default function Dashboard() {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={8}>
-          <Card>
+          <Card
+            sx={{
+              background: '#ffffff',
+              border: '1px solid hsl(214, 32%, 91%)',
+            }}
+          >
             <CardContent>
-              <Typography variant="h6" gutterBottom>
+              <Typography 
+                variant="h6" 
+                gutterBottom
+              sx={{
+                fontFamily: '"Space Grotesk", sans-serif',
+                color: 'hsl(222, 47%, 11%)',
+                fontWeight: 600,
+                mb: 2,
+                fontSize: '1rem',
+              }}
+              >
                 Portfolio Allocation
               </Typography>
               <PortfolioChart data={portfolioData} />
@@ -168,12 +235,33 @@ export default function Dashboard() {
           </Card>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Card>
+          <Card
+            sx={{
+              background: '#ffffff',
+              border: '1px solid hsl(214, 32%, 91%)',
+            }}
+          >
             <CardContent>
-              <Typography variant="h6" gutterBottom>
+              <Typography 
+                variant="h6" 
+                gutterBottom
+                sx={{
+                  fontFamily: '"Space Grotesk", sans-serif',
+                  color: 'hsl(222, 47%, 11%)',
+                  fontWeight: 600,
+                  mb: 2,
+                  fontSize: '1rem',
+                }}
+              >
                 Recent Activity
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography 
+                variant="body2" 
+            sx={{
+              color: 'hsl(222, 20%, 40%)',
+              fontSize: '0.875rem',
+            }}
+              >
                 Recent activity will appear here
               </Typography>
             </CardContent>

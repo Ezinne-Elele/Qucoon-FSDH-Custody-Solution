@@ -17,7 +17,7 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import { Upload as UploadIcon, Visibility as ViewIcon } from '@mui/icons-material';
+import { Upload as UploadIcon, Eye as ViewIcon } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -65,7 +65,7 @@ export default function MandateManagement() {
         <Typography variant="h4">Mandate & Signature Management</Typography>
         <Button
           variant="contained"
-          startIcon={<UploadIcon />}
+          startIcon={<UploadIcon size={18} />}
           onClick={handleUpload}
         >
           Upload Mandate
@@ -123,8 +123,16 @@ export default function MandateManagement() {
                           : '-'}
                       </TableCell>
                       <TableCell>
-                        <IconButton size="small">
-                          <ViewIcon />
+                        <IconButton 
+                          size="small"
+                          sx={{
+                            color: 'hsl(221, 83%, 53%)',
+                            '&:hover': {
+                              background: 'hsla(221, 83%, 53%, 0.1)',
+                            },
+                          }}
+                        >
+                          <ViewIcon size={18} />
                         </IconButton>
                       </TableCell>
                     </TableRow>

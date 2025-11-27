@@ -18,7 +18,7 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import { Add as AddIcon, Visibility as ViewIcon } from '@mui/icons-material';
+import { Plus as AddIcon, Eye as ViewIcon } from 'lucide-react';
 import { tradeService } from '../../services/tradeService';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -67,56 +67,143 @@ export default function Instructions() {
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h4">Instructions</Typography>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+        <Typography 
+          variant="h4"
+          sx={{
+            fontFamily: '"Space Grotesk", sans-serif',
+            color: 'hsl(222, 47%, 11%)',
+            fontWeight: 700,
+          }}
+        >
+          Instructions
+        </Typography>
         <Button
           variant="contained"
-          startIcon={<AddIcon />}
+          startIcon={<AddIcon size={18} />}
           onClick={() => navigate('/instructions/new')}
+          sx={{
+            background: 'hsl(221, 83%, 53%)',
+            boxShadow: 'none',
+            '&:hover': {
+              background: 'hsl(221, 83%, 48%)',
+            },
+          }}
         >
           New Instruction
         </Button>
       </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && (
+        <Alert 
+          severity="error" 
+          sx={{ 
+            mb: 3,
+            background: 'rgba(239, 68, 68, 0.1)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(239, 68, 68, 0.2)',
+          }}
+        >
+          {error}
+        </Alert>
+      )}
 
-      <Card>
+      <Card
+        sx={{
+          background: '#ffffff',
+          border: '1px solid hsl(214, 32%, 91%)',
+        }}
+      >
         <CardContent>
-          <TableContainer component={Paper} variant="outlined">
-            <Table>
+          <TableContainer 
+            component={Paper} 
+            sx={{
+              background: '#ffffff',
+              border: '1px solid hsl(214, 32%, 91%)',
+            }}
+          >
+            <Table size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Instruction ID</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>ISIN</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Created</TableCell>
-                  <TableCell>Actions</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Instruction ID
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Type
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    ISIN
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Quantity
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Status
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Created
+                  </TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>
+                    Actions
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {instructions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center">
+                    <TableCell colSpan={7} align="center" sx={{ color: 'hsl(222, 20%, 40%)', py: 3 }}>
                       No instructions found
                     </TableCell>
                   </TableRow>
                 ) : (
                   instructions.map((instruction) => (
-                    <TableRow key={instruction.instructionId || instruction.id}>
-                      <TableCell>{instruction.instructionId || instruction.id}</TableCell>
-                      <TableCell>{instruction.type || 'Trade'}</TableCell>
-                      <TableCell>{instruction.isin || '-'}</TableCell>
-                      <TableCell>{instruction.quantity || '-'}</TableCell>
+                    <TableRow 
+                      key={instruction.instructionId || instruction.id}
+                      sx={{
+                        '&:hover': {
+                          background: 'hsl(210, 40%, 98%)',
+                        },
+                      }}
+                    >
+                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
+                        {instruction.instructionId || instruction.id}
+                      </TableCell>
+                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)' }}>
+                        {instruction.type || 'Trade'}
+                      </TableCell>
+                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
+                        {instruction.isin || '-'}
+                      </TableCell>
+                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
+                        {instruction.quantity || '-'}
+                      </TableCell>
                       <TableCell>
                         <Chip
                           label={instruction.status || 'draft'}
                           color={statusColors[instruction.status] || 'default'}
                           size="small"
+                          sx={{
+                            background: statusColors[instruction.status] === 'success' 
+                              ? 'hsla(142, 52%, 45%, 0.1)'
+                              : statusColors[instruction.status] === 'warning'
+                              ? 'hsla(38, 92%, 50%, 0.1)'
+                              : statusColors[instruction.status] === 'error'
+                              ? 'hsla(0, 65%, 55%, 0.1)'
+                              : 'hsla(221, 83%, 53%, 0.1)',
+                            color: statusColors[instruction.status] === 'success' 
+                              ? 'hsl(142, 52%, 45%)'
+                              : statusColors[instruction.status] === 'warning'
+                              ? 'hsl(38, 92%, 50%)'
+                              : statusColors[instruction.status] === 'error'
+                              ? 'hsl(0, 65%, 55%)'
+                              : 'hsl(221, 83%, 53%)',
+                            fontWeight: 500,
+                            fontSize: '0.75rem',
+                            height: 24,
+                          }}
                         />
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem' }}>
                         {instruction.createdAt
                           ? new Date(instruction.createdAt).toLocaleDateString()
                           : '-'}
@@ -125,8 +212,14 @@ export default function Instructions() {
                         <IconButton
                           size="small"
                           onClick={() => navigate(`/instructions/${instruction.instructionId || instruction.id}`)}
+                          sx={{
+                            color: 'hsl(221, 83%, 53%)',
+                            '&:hover': {
+                              background: 'hsla(221, 83%, 53%, 0.1)',
+                            },
+                          }}
                         >
-                          <ViewIcon />
+                          <ViewIcon size={18} />
                         </IconButton>
                       </TableCell>
                     </TableRow>

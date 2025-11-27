@@ -15,7 +15,7 @@ import {
   StepLabel,
   Paper,
 } from '@mui/material';
-import { ArrowBack as BackIcon } from '@mui/icons-material';
+import { ArrowLeft as BackIcon } from 'lucide-react';
 import { tradeService } from '../../services/tradeService';
 import { auditService } from '../../services/auditService';
 
@@ -85,9 +85,12 @@ export default function InstructionDetail() {
   return (
     <Box>
       <Button
-        startIcon={<BackIcon />}
+        startIcon={<BackIcon size={18} />}
         onClick={() => navigate('/instructions')}
-        sx={{ mb: 2 }}
+        sx={{ 
+          mb: 2,
+          color: 'hsl(222, 47%, 11%)',
+        }}
       >
         Back to Instructions
       </Button>

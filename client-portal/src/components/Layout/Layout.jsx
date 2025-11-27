@@ -17,21 +17,22 @@ import {
   Menu,
   MenuItem,
   Badge,
+  alpha,
 } from '@mui/material';
 import {
-  Dashboard as DashboardIcon,
-  AccountBalance as PortfolioIcon,
-  Assignment as InstructionsIcon,
-  Description as StatementsIcon,
-  Notifications as NotificationsIcon,
-  People as RelationshipIcon,
-  VerifiedUser as MandateIcon,
-  Analytics as AnalyticsIcon,
-  TrackChanges as TrackingIcon,
-  AccountCircle as AccountIcon,
+  LayoutDashboard as DashboardIcon,
+  Building2 as PortfolioIcon,
+  FileText as InstructionsIcon,
+  FileSpreadsheet as StatementsIcon,
+  Bell as NotificationsIcon,
+  Users as RelationshipIcon,
+  ShieldCheck as MandateIcon,
+  BarChart3 as AnalyticsIcon,
+  Activity as TrackingIcon,
+  UserCircle as AccountIcon,
   Menu as MenuIcon,
-  Logout as LogoutIcon,
-} from '@mui/icons-material';
+  LogOut as LogoutIcon,
+} from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { notificationService } from '../../services/notificationService';
 
@@ -92,14 +93,25 @@ export default function Layout() {
   };
 
   const drawer = (
-    <Box>
-      <Toolbar>
-        <Typography variant="h6" noWrap component="div">
+    <Box sx={{ height: '100%', background: 'transparent' }}>
+      <Toolbar sx={{ py: 3 }}>
+        <Typography 
+          variant="h6" 
+          noWrap 
+          component="div"
+          sx={{ 
+            fontFamily: '"Space Grotesk", sans-serif',
+            color: 'hsl(222, 47%, 11%)',
+            fontWeight: 700,
+            fontSize: '1.25rem',
+            letterSpacing: '-0.01em',
+          }}
+        >
           FSDH Portal
         </Typography>
       </Toolbar>
-      <Divider />
-      <List>
+      <Divider sx={{ borderColor: 'hsl(214, 32%, 91%)', mx: 2 }} />
+      <List sx={{ px: 1, py: 1 }}>
         {menuItems.map((item) => (
           <ListItem key={item.text} disablePadding>
             <ListItemButton
@@ -108,8 +120,24 @@ export default function Layout() {
                 navigate(item.path);
                 setMobileOpen(false);
               }}
+              sx={{
+                color: location.pathname === item.path 
+                  ? 'hsl(221, 83%, 53%)' 
+                  : 'hsl(222, 20%, 40%)',
+                '& .MuiListItemIcon-root': {
+                  color: location.pathname === item.path 
+                    ? 'hsl(221, 83%, 53%)' 
+                    : 'hsl(222, 20%, 40%)',
+                },
+                '& .MuiListItemText-primary': {
+                  fontWeight: location.pathname === item.path ? 600 : 400,
+                  fontSize: '0.875rem',
+                },
+              }}
             >
-              <ListItemIcon>{item.icon}</ListItemIcon>
+              <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
+                {item.icon}
+              </ListItemIcon>
               <ListItemText primary={item.text} />
             </ListItemButton>
           </ListItem>
@@ -125,6 +153,9 @@ export default function Layout() {
         sx={{
           width: { sm: `calc(100% - ${drawerWidth}px)` },
           ml: { sm: `${drawerWidth}px` },
+          background: 'rgba(255, 255, 255, 0.1)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
         }}
       >
         <Toolbar>
@@ -133,24 +164,61 @@ export default function Layout() {
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { sm: 'none' } }}
+            sx={{ 
+              mr: 2, 
+              display: { sm: 'none' },
+              color: 'hsl(222, 47%, 11%)',
+            }}
           >
-            <MenuIcon />
+            <MenuIcon size={24} />
           </IconButton>
-          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
+          <Typography 
+            variant="h6" 
+            noWrap 
+            component="div" 
+            sx={{ 
+              flexGrow: 1,
+              fontFamily: '"Space Grotesk", sans-serif',
+              color: 'hsl(222, 47%, 11%)',
+              fontWeight: 600,
+              fontSize: '1rem',
+            }}
+          >
             Client Portal
           </Typography>
           <IconButton
             color="inherit"
             onClick={() => navigate('/notifications')}
-            sx={{ mr: 2 }}
+            sx={{ 
+              mr: 2,
+              color: 'hsl(222, 47%, 11%)',
+            }}
           >
-            <Badge badgeContent={unreadCount} color="error">
-              <NotificationsIcon />
+            <Badge 
+              badgeContent={unreadCount} 
+              sx={{
+                '& .MuiBadge-badge': {
+                  background: 'hsl(0, 65%, 55%)',
+                  color: '#ffffff',
+                  fontSize: '0.625rem',
+                },
+              }}
+            >
+              <NotificationsIcon size={20} />
             </Badge>
           </IconButton>
           <IconButton onClick={handleMenuOpen} sx={{ p: 0 }}>
-            <Avatar sx={{ bgcolor: 'secondary.main' }}>
+            <Avatar 
+              sx={{ 
+                bgcolor: 'hsl(221, 83%, 53%)',
+                border: '1px solid hsl(214, 32%, 91%)',
+                fontWeight: 600,
+                color: '#ffffff',
+                width: 32,
+                height: 32,
+                fontSize: '0.875rem',
+              }}
+            >
               {user?.firstName?.[0] || 'U'}
             </Avatar>
           </IconButton>
@@ -158,12 +226,26 @@ export default function Layout() {
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
             onClose={handleMenuClose}
+            PaperProps={{
+              sx: {
+                background: '#ffffff',
+                border: '1px solid hsl(214, 32%, 91%)',
+                mt: 1,
+                boxShadow: 'none',
+              },
+            }}
           >
-            <MenuItem onClick={() => { navigate('/account'); handleMenuClose(); }}>
-              <AccountIcon sx={{ mr: 1 }} /> Account
+            <MenuItem 
+              onClick={() => { navigate('/account'); handleMenuClose(); }}
+              sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem', display: 'flex', alignItems: 'center' }}
+            >
+              <AccountIcon size={16} style={{ marginRight: 8 }} /> Account
             </MenuItem>
-            <MenuItem onClick={handleLogout}>
-              <LogoutIcon sx={{ mr: 1 }} /> Logout
+            <MenuItem 
+              onClick={handleLogout}
+              sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem', display: 'flex', alignItems: 'center' }}
+            >
+              <LogoutIcon size={16} style={{ marginRight: 8 }} /> Logout
             </MenuItem>
           </Menu>
         </Toolbar>
@@ -181,7 +263,12 @@ export default function Layout() {
           }}
           sx={{
             display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
+            '& .MuiDrawer-paper': { 
+              boxSizing: 'border-box', 
+              width: drawerWidth,
+              background: 'rgba(255, 255, 255, 0.1)',
+              backdropFilter: 'blur(20px)',
+            },
           }}
         >
           {drawer}
@@ -190,7 +277,12 @@ export default function Layout() {
           variant="permanent"
           sx={{
             display: { xs: 'none', sm: 'block' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: drawerWidth },
+            '& .MuiDrawer-paper': { 
+              boxSizing: 'border-box', 
+              width: drawerWidth,
+              background: 'rgba(255, 255, 255, 0.1)',
+              backdropFilter: 'blur(20px)',
+            },
           }}
           open
         >
@@ -203,6 +295,7 @@ export default function Layout() {
           flexGrow: 1,
           p: 3,
           width: { sm: `calc(100% - ${drawerWidth}px)` },
+          minHeight: '100vh',
         }}
       >
         <Toolbar />

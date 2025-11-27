@@ -18,10 +18,10 @@ import {
   FormControlLabel,
 } from '@mui/material';
 import {
-  Notifications as NotificationIcon,
-  CheckCircle as ReadIcon,
+  Bell as NotificationIcon,
+  CheckCircle2 as ReadIcon,
   Circle as UnreadIcon,
-} from '@mui/icons-material';
+} from 'lucide-react';
 import { notificationService } from '../../services/notificationService';
 
 export default function Notifications() {
@@ -103,15 +103,50 @@ export default function Notifications() {
 
   return (
     <Box>
-      <Typography variant="h4" gutterBottom>
+      <Typography 
+        variant="h4"
+        sx={{
+          fontFamily: '"Space Grotesk", sans-serif',
+          color: 'hsl(222, 47%, 11%)',
+          fontWeight: 700,
+          mb: 3,
+        }}
+      >
         Notifications & Alerts
       </Typography>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && (
+        <Alert 
+          severity="error" 
+          sx={{ 
+            mb: 3,
+            background: 'hsla(0, 65%, 55%, 0.1)',
+            border: '1px solid hsla(0, 65%, 55%, 0.2)',
+          }}
+        >
+          {error}
+        </Alert>
+      )}
 
-      <Card sx={{ mb: 3 }}>
+      <Card 
+        sx={{ 
+          mb: 3,
+          background: '#ffffff',
+          border: '1px solid hsl(214, 32%, 91%)',
+        }}
+      >
         <CardContent>
-          <Typography variant="h6" gutterBottom>
+          <Typography 
+            variant="h6" 
+            gutterBottom
+            sx={{
+              fontFamily: '"Space Grotesk", sans-serif',
+              color: 'hsl(222, 47%, 11%)',
+              fontWeight: 600,
+              mb: 2,
+              fontSize: '1rem',
+            }}
+          >
             Notification Preferences
           </Typography>
           <FormControlLabel
@@ -119,32 +154,64 @@ export default function Notifications() {
               <Switch
                 checked={preferences.email}
                 onChange={(e) => handlePreferenceChange('email', e.target.checked)}
+                sx={{
+                  '& .MuiSwitch-switchBase.Mui-checked': {
+                    color: '#6366f1',
+                  },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                    backgroundColor: '#6366f1',
+                  },
+                }}
               />
             }
             label="Email Notifications"
+            sx={{ color: 'hsl(222, 47%, 11%)', mb: 2, fontSize: '0.875rem' }}
           />
           <FormControlLabel
             control={
               <Switch
                 checked={preferences.sms}
                 onChange={(e) => handlePreferenceChange('sms', e.target.checked)}
+                sx={{
+                  '& .MuiSwitch-switchBase.Mui-checked': {
+                    color: 'hsl(221, 83%, 53%)',
+                  },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                    backgroundColor: 'hsl(221, 83%, 53%)',
+                  },
+                }}
               />
             }
             label="SMS Notifications"
+            sx={{ color: 'hsl(222, 47%, 11%)', mb: 2, fontSize: '0.875rem' }}
           />
           <FormControlLabel
             control={
               <Switch
                 checked={preferences.inApp}
                 onChange={(e) => handlePreferenceChange('inApp', e.target.checked)}
+                sx={{
+                  '& .MuiSwitch-switchBase.Mui-checked': {
+                    color: 'hsl(221, 83%, 53%)',
+                  },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                    backgroundColor: 'hsl(221, 83%, 53%)',
+                  },
+                }}
               />
             }
             label="In-App Notifications"
+            sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem' }}
           />
         </CardContent>
       </Card>
 
-      <Card>
+      <Card
+        sx={{
+          background: '#ffffff',
+          border: '1px solid hsl(214, 32%, 91%)',
+        }}
+      >
         <CardContent>
           <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
             <Tabs value={tab} onChange={(e, v) => setTab(v)}>
@@ -156,8 +223,11 @@ export default function Notifications() {
                 label="Mark All Read"
                 onClick={handleMarkAllAsRead}
                 clickable
-                color="primary"
-                variant="outlined"
+                sx={{
+                  background: 'hsla(221, 83%, 53%, 0.1)',
+                  color: 'hsl(221, 83%, 53%)',
+                  border: '1px solid hsl(221, 83%, 53%)',
+                }}
               />
             )}
           </Box>
@@ -165,34 +235,39 @@ export default function Notifications() {
           <List>
             {notifications.length === 0 ? (
               <ListItem>
-                <ListItemText primary="No notifications found" />
+                <ListItemText 
+                  primary="No notifications found" 
+                  sx={{ color: 'hsl(222, 20%, 40%)' }}
+                />
               </ListItem>
             ) : (
               notifications.map((notification) => (
                 <ListItem
                   key={notification.notificationId || notification.id}
                   sx={{
-                    bgcolor: notification.read ? 'transparent' : 'action.hover',
+                    bgcolor: notification.read ? 'transparent' : 'hsla(221, 83%, 53%, 0.05)',
                     borderLeft: notification.read ? 'none' : '4px solid',
-                    borderColor: 'primary.main',
+                    borderColor: 'hsl(221, 83%, 53%)',
+                    mb: 1,
+                    borderRadius: 1,
                   }}
                 >
-                  <ListItemIcon>
+                  <ListItemIcon sx={{ minWidth: 40 }}>
                     {notification.read ? (
-                      <ReadIcon color="disabled" />
+                      <ReadIcon size={18} style={{ color: 'hsl(222, 20%, 60%)' }} />
                     ) : (
-                      <UnreadIcon color="primary" />
+                      <UnreadIcon size={18} style={{ color: 'hsl(221, 83%, 53%)' }} />
                     )}
                   </ListItemIcon>
                   <ListItemText
                     primary={notification.title || notification.subject}
                     secondary={
                       <>
-                        <Typography variant="body2" component="span">
+                        <Typography variant="body2" component="span" sx={{ color: 'hsl(222, 47%, 11%)' }}>
                           {notification.message || notification.body}
                         </Typography>
                         <br />
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)' }}>
                           {notification.timestamp
                             ? new Date(notification.timestamp).toLocaleString()
                             : '-'}
@@ -204,8 +279,14 @@ export default function Notifications() {
                     <IconButton
                       size="small"
                       onClick={() => handleMarkAsRead(notification.notificationId || notification.id)}
+                      sx={{
+                        color: 'hsl(221, 83%, 53%)',
+                        '&:hover': {
+                          background: 'hsla(221, 83%, 53%, 0.1)',
+                        },
+                      }}
                     >
-                      <ReadIcon />
+                      <ReadIcon size={18} />
                     </IconButton>
                   )}
                 </ListItem>

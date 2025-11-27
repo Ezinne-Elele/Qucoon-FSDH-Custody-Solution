@@ -17,7 +17,7 @@ import {
   Alert,
   Button,
 } from '@mui/material';
-import { Download as DownloadIcon, Visibility as ViewIcon } from '@mui/icons-material';
+import { Download as DownloadIcon, Eye as ViewIcon } from 'lucide-react';
 import { tradeService } from '../../services/tradeService';
 import { auditService } from '../../services/auditService';
 import { useAuth } from '../../contexts/AuthContext';
@@ -129,8 +129,14 @@ export default function InstructionTracking() {
                         <IconButton
                           size="small"
                           onClick={() => handleExport(instruction.instructionId || instruction.id)}
+                          sx={{
+                            color: 'hsl(221, 83%, 53%)',
+                            '&:hover': {
+                              background: 'hsla(221, 83%, 53%, 0.1)',
+                            },
+                          }}
                         >
-                          <DownloadIcon />
+                          <DownloadIcon size={18} />
                         </IconButton>
                       </TableCell>
                     </TableRow>

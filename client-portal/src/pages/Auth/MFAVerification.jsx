@@ -63,30 +63,67 @@ export default function MFAVerification() {
   };
 
   return (
-    <Container component="main" maxWidth="xs">
-      <Box
-        sx={{
-          marginTop: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Paper elevation={3} sx={{ p: 4, width: '100%' }}>
-          <Typography component="h1" variant="h5" align="center" gutterBottom>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'hsl(210, 40%, 98%)',
+      }}
+    >
+      <Container component="main" maxWidth="xs">
+        <Paper
+          elevation={0}
+          sx={{
+            p: 5,
+            width: '100%',
+          background: '#ffffff',
+          border: '1px solid hsl(214, 32%, 91%)',
+          borderRadius: 8,
+          boxShadow: 'none',
+          }}
+        >
+          <Typography 
+            component="h1" 
+            variant="h5" 
+            align="center" 
+            gutterBottom
+            sx={{
+              fontFamily: '"Space Grotesk", sans-serif',
+              color: 'hsl(222, 47%, 11%)',
+              fontWeight: 700,
+              mb: 1,
+            }}
+          >
             Multi-Factor Authentication
           </Typography>
-          <Typography variant="body2" align="center" color="text.secondary" sx={{ mb: 3 }}>
+          <Typography 
+            variant="body2" 
+            align="center" 
+            sx={{ 
+              mb: 4,
+              color: 'hsl(222, 20%, 40%)',
+            }}
+          >
             Enter the 6-digit code sent to your registered email/phone
           </Typography>
 
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
+            <Alert 
+              severity="error" 
+              sx={{ 
+                mb: 3,
+                background: 'rgba(239, 68, 68, 0.1)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(239, 68, 68, 0.2)',
+              }}
+            >
               {error}
             </Alert>
           )}
 
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1 }}>
+          <Box component="form" onSubmit={handleSubmit}>
             <TextField
               margin="normal"
               required
@@ -97,31 +134,61 @@ export default function MFAVerification() {
               autoFocus
               value={token}
               onChange={(e) => setToken(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              inputProps={{ maxLength: 6, pattern: '[0-9]*' }}
+              inputProps={{ 
+                maxLength: 6, 
+                pattern: '[0-9]*',
+                style: { 
+                  textAlign: 'center',
+                  fontSize: '2rem',
+                  letterSpacing: '0.5rem',
+                  fontWeight: 600,
+                },
+              }}
               placeholder="000000"
+              sx={{ mb: 3 }}
             />
             <Button
               type="submit"
               fullWidth
               variant="contained"
-              sx={{ mt: 3, mb: 2 }}
+              size="large"
               disabled={loading || token.length !== 6}
+              sx={{
+                mt: 2,
+                mb: 2,
+                py: 1.25,
+                background: 'hsl(221, 83%, 53%)',
+                boxShadow: 'none',
+                '&:hover': {
+                  background: 'hsl(221, 83%, 48%)',
+                },
+                '&:disabled': {
+                  background: 'hsl(221, 83%, 80%)',
+                },
+              }}
             >
               {loading ? 'Verifying...' : 'Verify'}
             </Button>
-            <Box sx={{ textAlign: 'center', mt: 2 }}>
+            <Box sx={{ textAlign: 'center', mt: 3 }}>
               <Button
                 variant="text"
                 onClick={handleResend}
                 disabled={countdown > 0}
+                sx={{
+                  color: 'hsl(221, 83%, 53%)',
+                  fontSize: '0.875rem',
+                  '&:disabled': {
+                    color: 'hsl(222, 20%, 60%)',
+                  },
+                }}
               >
                 {countdown > 0 ? `Resend code in ${countdown}s` : 'Resend code'}
               </Button>
             </Box>
           </Box>
         </Paper>
-      </Box>
-    </Container>
+      </Container>
+    </Box>
   );
 }
 

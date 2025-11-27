@@ -20,31 +20,29 @@ const generateToken = (user) => {
 
 const authService = {
   async login(email, password) {
-    // Try AD authentication first (mock)
-    const adAuth = await mockAD.authenticate(email, password);
-    
-    // Find or create user
-    let user = await User.findOne({ email: email.toLowerCase() });
+    // Find user in database
+    const user = await User.findOne({ email: email.toLowerCase() });
     
     if (!user) {
-      // Create user from AD
-      user = new User({
-        userId: adAuth.userId,
-        email: adAuth.email,
-        firstName: adAuth.firstName || 'User',
-        lastName: adAuth.lastName || 'Name',
-        role: 'viewer', // Default role
-        activeDirectoryId: adAuth.userId,
-        isActive: true,
-      });
-      await user.save();
-    } else {
-      // Verify password (for non-AD users)
-      if (!user.activeDirectoryId) {
-        const isValid = await user.comparePassword(password);
-        if (!isValid) {
+      throw new Error('Invalid credentials');
+    }
+    
+    // Check if user has activeDirectoryId (AD user) or password (local user)
+    if (user.activeDirectoryId) {
+      // AD user - use mock AD authentication
+      try {
+        const adAuth = await mockAD.authenticate(email, password);
+        if (!adAuth.authenticated) {
           throw new Error('Invalid credentials');
         }
+      } catch (error) {
+        throw new Error('Invalid credentials');
+      }
+    } else {
+      // Local user - verify password
+      const isValid = await user.comparePassword(password);
+      if (!isValid) {
+        throw new Error('Invalid credentials');
       }
     }
     
