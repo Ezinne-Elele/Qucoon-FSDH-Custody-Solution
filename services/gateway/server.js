@@ -78,6 +78,7 @@ app.use('/api/trades', createProxy(services.trade));
 app.use('/api/instruments', createProxy(services.trade));
 app.use('/api/corporate-actions', createProxy(services.trade));
 app.use('/api/income', createProxy(services.trade));
+app.use('/api/instructions', createProxy(services.trade));
 
 app.use('/api/reconciliations', createProxy(services.reconciliation));
 app.use('/api/exceptions', createProxy(services.reconciliation));

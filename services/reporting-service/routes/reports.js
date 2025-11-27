@@ -15,6 +15,17 @@ router.get('/types', authenticate, async (req, res) => {
   }
 });
 
+// Dashboard summary
+router.get('/dashboard/summary', authenticate, async (req, res) => {
+  try {
+    const summary = await reportService.getDashboardSummary();
+    res.json(summary);
+  } catch (error) {
+    logger.error('Error fetching dashboard summary:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Generate report
 router.post(
   '/generate',

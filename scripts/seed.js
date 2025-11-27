@@ -14,6 +14,7 @@ const Exception = require('../shared/models/Exception');
 const Reconciliation = require('../shared/models/Reconciliation');
 const Billing = require('../shared/models/Billing');
 const Collateral = require('../shared/models/Collateral');
+const Instruction = require('../shared/models/Instruction');
 
 const generateISIN = () => {
   return faker.string.alphanumeric(12).toUpperCase();
@@ -84,6 +85,9 @@ const seedClients = async () => {
   logger.info('Seeding clients...');
   
   for (let i = 0; i < 10; i++) {
+    const portfolioValue = faker.number.float({ min: 5_000_000, max: 150_000_000, fractionDigits: 2 });
+    const cashBalance = faker.number.float({ min: 500_000, max: 25_000_000, fractionDigits: 2 });
+
     const client = new Client({
       clientId: `CLIENT-${String(i + 1).padStart(3, '0')}`,
       clientName: faker.company.name(),
@@ -107,6 +111,9 @@ const seedClients = async () => {
         }],
       }],
       status: 'active',
+      portfolioValue,
+      cashBalance,
+      lastValuationDate: faker.date.recent({ days: 5 }),
       createdBy: 'ADMIN-001',
     });
     await client.save();
@@ -229,6 +236,101 @@ const seedTrades = async () => {
   }
   
   logger.info('Trades seeded');
+};
+
+const seedInstructions = async () => {
+  logger.info('Seeding instructions...');
+
+  const clients = await Client.find({ status: 'active' });
+  const instruments = await Instrument.find({ isActive: true });
+
+  if (clients.length === 0 || instruments.length === 0) {
+    logger.warn('No clients or instruments found, skipping instruction seeding');
+    return;
+  }
+
+  const statuses = ['draft', 'submitted', 'pending_approval', 'approved', 'rejected', 'completed'];
+  const statusWeights = [0.2, 0.15, 0.25, 0.2, 0.1, 0.1];
+
+  for (let i = 0; i < 25; i++) {
+    const client = faker.helpers.arrayElement(clients);
+    const instrument = faker.helpers.arrayElement(instruments);
+    const quantity = faker.number.int({ min: 100, max: 5000 });
+    const price = instrument.currentPrice || faker.number.float({ min: 10, max: 1000, fractionDigits: 2 });
+    const status = faker.helpers.weightedArrayElement(
+      statuses.map((value, idx) => ({ value, weight: statusWeights[idx] }))
+    );
+
+    const instruction = new Instruction({
+      instructionId: `INSTR-${Date.now()}-${i}`,
+      clientId: client.clientId,
+      portfolioId: client.portfolios[0]?.portfolioId,
+      subAccountId: client.portfolios[0]?.subAccounts[0]?.subAccountId,
+      isin: instrument.isin,
+      instrumentName: instrument.instrumentName,
+      instructionType: faker.helpers.arrayElement(['buy', 'sell', 'cash_transfer']),
+      quantity,
+      price,
+      amount: quantity * price,
+      priority: faker.helpers.arrayElement(['normal', 'high', 'urgent']),
+      settlementDate: faker.date.future({ days: 5 }),
+      dueDate: faker.date.future({ days: 10 }),
+      status,
+      createdBy: 'MAKER-001',
+      makerComments: 'Auto-generated instruction',
+      history: [{
+        status: 'draft',
+        timestamp: faker.date.recent({ days: 15 }),
+        userId: 'MAKER-001',
+        notes: 'Instruction created',
+      }],
+    });
+
+    if (['submitted', 'pending_approval', 'approved', 'rejected', 'completed'].includes(status)) {
+      instruction.history.push({
+        status: 'pending_approval',
+        timestamp: faker.date.recent({ days: 10 }),
+        userId: 'MAKER-001',
+        notes: 'Submitted for approval',
+      });
+      instruction.submittedBy = 'MAKER-001';
+    }
+
+    if (['approved', 'completed'].includes(status)) {
+      instruction.history.push({
+        status: 'approved',
+        timestamp: faker.date.recent({ days: 7 }),
+        userId: 'CHECKER-001',
+        notes: 'Approved by checker',
+      });
+      instruction.approvedBy = 'CHECKER-001';
+    }
+
+    if (status === 'rejected') {
+      instruction.history.push({
+        status: 'rejected',
+        timestamp: faker.date.recent({ days: 5 }),
+        userId: 'CHECKER-001',
+        notes: 'Rejected - limit exceeded',
+      });
+      instruction.rejectionReason = 'Limit exceeded';
+      instruction.checkerComments = 'Limit exceeded';
+    }
+
+    if (status === 'completed') {
+      instruction.history.push({
+        status: 'completed',
+        timestamp: faker.date.recent({ days: 3 }),
+        userId: 'CHECKER-001',
+        notes: 'Instruction completed',
+      });
+      instruction.completedBy = 'CHECKER-001';
+    }
+
+    await instruction.save();
+  }
+
+  logger.info('Instructions seeded');
 };
 
 const seedCorporateActions = async () => {
@@ -417,23 +519,28 @@ const seed = async () => {
     
     logger.info('Starting database seeding...');
     
-    // Clear existing data (optional - comment out if you want to keep existing data)
-    // await Promise.all([
-    //   User.deleteMany({}),
-    //   Client.deleteMany({}),
-    //   Instrument.deleteMany({}),
-    //   Trade.deleteMany({}),
-    //   CorporateAction.deleteMany({}),
-    //   Exception.deleteMany({}),
-    //   Reconciliation.deleteMany({}),
-    //   Billing.deleteMany({}),
-    //   Collateral.deleteMany({}),
-    // ]);
+    // Clear existing data so duplicate keys don't break seeding
+    logger.info('Clearing existing data...');
+    await Promise.all([
+      Instruction.deleteMany({}),
+      Trade.deleteMany({}),
+      CorporateAction.deleteMany({}),
+      Exception.deleteMany({}),
+      Reconciliation.deleteMany({}),
+      Billing.deleteMany({}),
+      Collateral.deleteMany({}),
+    ]);
+    await Promise.all([
+      User.deleteMany({}),
+      Client.deleteMany({}),
+      Instrument.deleteMany({}),
+    ]);
     
     await seedUsers();
     await seedClients();
     await seedInstruments();
     await seedTrades();
+    await seedInstructions();
     await seedCorporateActions();
     await seedExceptions();
     await seedReconciliations();

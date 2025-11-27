@@ -4,6 +4,7 @@ const Exception = require('../../../shared/models/Exception');
 const Client = require('../../../shared/models/Client');
 const Billing = require('../../../shared/models/Billing');
 const CorporateAction = require('../../../shared/models/CorporateAction');
+const Instruction = require('../../../shared/models/Instruction');
 const logger = require('../../../shared/config/logger');
 
 const reportService = {
@@ -329,6 +330,174 @@ const reportService = {
       recipients,
       createdBy: userId,
       createdAt: new Date(),
+    };
+  },
+
+  async getDashboardSummary() {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    const thirtyDaysAhead = new Date();
+    thirtyDaysAhead.setDate(thirtyDaysAhead.getDate() + 30);
+
+    const [
+      clientMetrics,
+      pendingApprovalInstructions,
+      submittedInstructions,
+      completedInstructions,
+      pendingTrades,
+      settledToday,
+      totalTrades,
+      totalSettled,
+      todaysVolume,
+      openExceptions,
+      pendingReconciliations,
+      upcomingCorporateActions,
+      settlementSeriesRaw,
+      recentTrades,
+      recentExceptions,
+      recentActions,
+    ] = await Promise.all([
+      Client.aggregate([
+        {
+          $group: {
+            _id: null,
+            totalAssets: { $sum: '$portfolioValue' },
+            totalCash: { $sum: '$cashBalance' },
+            totalClients: { $sum: 1 },
+          },
+        },
+      ]),
+      Instruction.countDocuments({ status: { $in: ['pending_approval', 'submitted'] } }),
+      Instruction.countDocuments({ status: 'submitted' }),
+      Instruction.countDocuments({ status: 'completed' }),
+      Trade.countDocuments({ status: { $in: ['validated', 'matched'] } }),
+      Trade.countDocuments({ status: 'settled', updatedAt: { $gte: startOfToday } }),
+      Trade.countDocuments({}),
+      Trade.countDocuments({ status: 'settled' }),
+      Trade.aggregate([
+        {
+          $match: {
+            status: 'settled',
+            updatedAt: { $gte: startOfToday },
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: '$totalValue' },
+          },
+        },
+      ]),
+      Exception.countDocuments({ status: { $in: ['open', 'assigned', 'in_progress'] } }),
+      Reconciliation.countDocuments({ status: { $ne: 'completed' } }),
+      CorporateAction.countDocuments({ recordDate: { $gte: new Date(), $lte: thirtyDaysAhead } }),
+      Trade.aggregate([
+        {
+          $match: {
+            settlementDate: { $gte: sevenDaysAgo },
+          },
+        },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$settlementDate' } },
+            total: { $sum: '$totalValue' },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+      Trade.find({})
+        .sort({ updatedAt: -1 })
+        .limit(5)
+        .select('tradeId clientId tradeType status updatedAt totalValue'),
+      Exception.find({})
+        .sort({ updatedAt: -1 })
+        .limit(5)
+        .select('exceptionId category status severity updatedAt description'),
+      CorporateAction.find({})
+        .sort({ updatedAt: -1 })
+        .limit(5)
+        .select('actionId actionType status announcementDate isin'),
+    ]);
+
+    const clientSummary = clientMetrics[0] || { totalAssets: 0, totalCash: 0, totalClients: 0 };
+    const settlementRate = totalTrades > 0 ? Number(((totalSettled / totalTrades) * 100).toFixed(1)) : 0;
+    const todaysSettlementVolume = Number(todaysVolume[0]?.total || 0);
+
+    // Build settlement series for last 7 days
+    const seriesMap = new Map();
+    settlementSeriesRaw.forEach((entry) => {
+      seriesMap.set(entry._id, Number(entry.total));
+    });
+
+    const settlementSeries = [];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(sevenDaysAgo.getTime());
+      date.setDate(sevenDaysAgo.getDate() + i);
+      const label = date.toISOString().slice(0, 10);
+      settlementSeries.push({
+        date: label,
+        value: Number(seriesMap.get(label) || 0),
+      });
+    }
+
+    const recentActivity = [
+      ...recentTrades.map((trade) => ({
+        type: 'trade',
+        title: `Trade ${trade.tradeId}`,
+        description: `${trade.tradeType?.toUpperCase()} for ${trade.clientId}`,
+        status: trade.status,
+        amount: trade.totalValue,
+        timestamp: trade.updatedAt,
+      })),
+      ...recentExceptions.map((exc) => ({
+        type: 'exception',
+        title: `Exception ${exc.exceptionId}`,
+        description: exc.description,
+        status: exc.status,
+        severity: exc.severity,
+        timestamp: exc.updatedAt,
+      })),
+      ...recentActions.map((action) => ({
+        type: 'corporate_action',
+        title: `Corporate Action ${action.actionId}`,
+        description: `${action.actionType} - ${action.isin}`,
+        status: action.status,
+        timestamp: action.announcementDate || action.updatedAt,
+      })),
+    ]
+      .filter(Boolean)
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+      .slice(0, 10);
+
+    return {
+      totals: {
+        clients: clientSummary.totalClients || 0,
+        assets: Number((clientSummary.totalAssets || 0).toFixed(2)),
+        cash: Number((clientSummary.totalCash || 0).toFixed(2)),
+      },
+      instructions: {
+        pendingApproval: pendingApprovalInstructions,
+        submitted: submittedInstructions,
+        completed: completedInstructions,
+      },
+      trades: {
+        pendingSettlements: pendingTrades,
+        settlementRate,
+        todaysVolume: Number(todaysSettlementVolume.toFixed(2)),
+        settledToday,
+      },
+      alerts: {
+        openExceptions,
+        pendingReconciliations,
+        upcomingCorporateActions,
+      },
+      settlementSeries,
+      recentActivity,
     };
   },
 };

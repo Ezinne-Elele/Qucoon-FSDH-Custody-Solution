@@ -4,6 +4,7 @@ const cors = require('cors');
 const { connectDB } = require('../../shared/config/database');
 const logger = require('../../shared/config/logger');
 const tradeRoutes = require('./routes/trades');
+const instructionRoutes = require('./routes/instructions');
 const instrumentRoutes = require('./routes/instruments');
 const corporateActionRoutes = require('./routes/corporateActions');
 const incomeRoutes = require('./routes/income');
@@ -23,6 +24,7 @@ app.get('/health', (req, res) => {
 
 // Routes
 app.use('/api/trades', tradeRoutes);
+app.use('/api/instructions', instructionRoutes);
 app.use('/api/instruments', instrumentRoutes);
 app.use('/api/corporate-actions', corporateActionRoutes);
 app.use('/api/income', incomeRoutes);

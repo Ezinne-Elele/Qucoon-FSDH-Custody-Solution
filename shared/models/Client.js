@@ -52,6 +52,17 @@ const clientSchema = new mongoose.Schema({
     enum: ['active', 'suspended', 'closed', 'pending_closure'],
     default: 'active',
   },
+  portfolioValue: {
+    type: Number,
+    default: 0,
+  },
+  cashBalance: {
+    type: Number,
+    default: 0,
+  },
+  lastValuationDate: {
+    type: Date,
+  },
   flexcubeAccountId: {
     type: String,
   },

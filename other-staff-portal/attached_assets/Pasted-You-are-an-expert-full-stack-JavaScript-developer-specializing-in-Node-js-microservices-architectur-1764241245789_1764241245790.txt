@@ -1,0 +1,77 @@
+You are an expert full-stack JavaScript developer specializing in Node.js, microservices architecture, and MongoDB. Your task is to generate a complete code skeleton for a demo version of the "Custody Core Solution" – the backend component of a financial custody management system for FSDH Holding Company Limited in Nigeria. This is based on a detailed Work Breakdown Structure (WBS) provided below. The overall project is to build a secure, compliant custody platform that handles safekeeping, settlement, administration, and reporting of client financial assets (e.g., equities, bonds, commodities, derivatives, and alternatives). For this prompt, focus exclusively on the Custody Core Solution (Version 1 from the WBS), which is the internal backend system. We will implement the Client Portal (Version 2) later as a separate frontend app that consumes APIs from this core.
+
+### Project Scope in Detail
+This is a proof-of-concept demo, not a production system. Use a microservices architecture where feasible: Break the core into lightweight, independent services (e.g., one service per major module or grouped logically, like a "trade-service" for trade-related modules, "client-service" for account management, "security-service" for auth and audits). Services should communicate via REST APIs (using Express.js) or internal events (e.g., via EventEmitter for simplicity in demo). Use Node.js (v20+) for all services, with MongoDB Atlas as the database (free tier). All integrations (e.g., SWIFT, CSCS) must be mocked as in-memory functions or simple JS modules returning dummy data – no real external calls. Generate dummy data using Faker.js and seed it into MongoDB on startup. Prioritize high-priority features from the WBS (about 70% of items); medium/low can be stubs or omitted if they add complexity. Ensure compliance basics: Role-based access (RBAC) with JWT auth, audit logging for all actions, maker-checker workflows, and encryption for sensitive data (use crypto module). The system should be deployable to free cloud platforms like Vercel (serverless) or Render. Output code in a monorepo structure (e.g., packages/trade-service, shared utils), with setup instructions (npm install, env vars for MongoDB URI, run scripts). No frontend code yet – expose REST APIs for future Client Portal integration.
+
+Key constraints:
+- Use dummy data only: Generate realistic financial data (e.g., fake ISINs, trades, clients) with Faker.js.
+- Mock all dependencies: For APIs like SWIFT or CSCS, create mock functions that simulate responses (e.g., return hardcoded settlements or prices).
+- Microservices: Each service has its own Express app, MongoDB connection (shared DB for demo simplicity), and runs on separate ports (e.g., 3001 for trade, 3002 for client). Use a gateway service if needed for unified API.
+- Security: Implement MFA mocks (e.g., console-log OTP), encryption at rest (MongoDB fields), immutable logs.
+- Testing: Include basic Jest tests for key endpoints.
+- Scalability: Keep it lightweight – no Docker/Kubernetes yet, but structure for future containerization.
+
+### Modules to Cover
+Implement the following modules from the WBS (Version 1: Custody Core Solution). For each, include key high-priority features, dependencies (mocked), and business logic. Group into 4-6 microservices for modularity (e.g., Operations Service: Trade/Settlement/Reconciliation; Admin Service: Security/User Mgmt; etc.). List includes ref numbers, features, and priorities:
+
+1. **Trade Capture & Settlement (Ref 6.1.1, Items 1-9, All High)**: Capture mandatory trade details (ISIN, date, counterparty), validate inputs/limits, generate unique ID, track lifecycle (Draft→Validated→Matched→Settled→Closed), send mock SWIFT messages, handle exceptions, maintain audits, provide reports/notifications.
+
+2. **Instrument Coverage (Ref 6.1.2, Items 10-21, Mostly High, 1 Medium)**: Support assets (equities, bonds, commodities, derivatives, alternatives), store details (ISIN, market, price source), auto-fetch mock data from NGX/CSCS/SWIFT/AFEX/LCSF, refresh valuations, allow admin additions manually.
+
+3. **Corporate Actions Management (Ref 6.1.3, Items 22-30, All High)**: Generate events from mock SWIFT/NGX/CSCS feeds (with dates), notify clients (mock email/portal), provide election forms/consents, track deadlines/reminders, update entitlements, reconcile, audit logs.
+
+4. **Income & Tax Processing (Ref 6.1.4, Items 31-36, All Medium)**: Derive income from actions, calculate withholding tax (instrument rates), generate GL postings (mock), show gross/net in statements, log adjustments, monthly GL reconciliation (mock).
+
+5. **Reconciliation (Ref 6.1.5, Items 37-45, All High)**: Import mock files from CSCS/NGX/Flexcube, match positions (ISIN/quantity/value), auto-flag breaks, dashboard, exception tickets, auto-email reports (mock SMTP).
+
+6. **Exception Management (Ref 6.1.6, Items 46-50, All High)**: Auto-create exceptions (category/ID), SLA timers/escalations, assign by rules, require root cause/approval for closure, dashboard for open/resolved.
+
+7. **Client Account Management (Ref 6.1.7, Items 51-56, All High)**: KYC forms/validation (mock AML API), hierarchy (Client→Portfolio→Sub-account), restrict by roles, approval for closures, daily Flexcube sync (mock).
+
+8. **Billing & Invoicing (Ref 6.1.8, Items 57-62, All High)**: Fee templates/computations, generate/email invoices (mock), GL reconciliation (mock), log adjustments, supervisor overrides.
+
+9. **Reporting & Analytics (Ref 6.1.9, Items 63-69, All High)**: Filterable reports (client/date/type), exports (Excel/PDF/CSV), scheduled auto-reporting, live KPIs (settlement/reconciliation), role-based access.
+
+10. **Security, Audit & System Administration (Ref 6.1.10, Items 70-75, All High)**: MFA for privileged (mock AD), encryption (at rest/transit), 7+ year logs, role permissions, daily backups/DR tests (mock), unauthorized alerts (mock email).
+
+11. **Collateral & Lien Management (Ref 6.1.11, Items 76-82, All Medium)**: Lien instructions/haircuts, recalculate values, dashboard statuses, approvals, prevent movements, audit trails.
+
+12. **Audit & Logging (Ref 6.1.12, Items 83-89, All High)**: Capture all actions (with timestamp/user/before-after/IP), immutable/searchable logs, retention per policy (mock), exports (CSV/PDF).
+
+13. **Security & Access Control (Ref 6.1.13-17, Items 90-114, All High)**: MFA methods (SMS/Email mock), roles/permissions (maker-checker), encryption (TLS/AES), session timeouts/warnings, AD validation (mock credentials/changes).
+
+14. **System Administration (Ref 6.1.18, Items 115-117, All High)**: Automated backups (mock), encrypt/store redundantly, version control/rollback.
+
+15. **User Management (Ref 6.1.19-21, Items 118-130, All High)**: Create/link users (mock AD), mandatory MFA, log creation, role assignments (maker-checker), enable/disable with approvals, audit trails.
+
+### Integrations (All Mocked, High Priority)
+Mock these as JS functions/modules returning dummy data:
+- SWIFT: Settlement messaging/corp actions (2-WAY).
+- CSCS: Trade validation/positions/corp actions/prices.
+- FMDQ: Trade matching/settlements/prices (fixed income).
+- NGX: Equities trades/prices/corp actions.
+- AFEX: Commodities.
+- Flexcube: Cash settlements/account sync.
+- Internet Banking: Balances/profiles.
+- Process Maker: Onboarding/payments.
+- AML/KYC API: Validation (2-WAY).
+- Active Directory: Auth/credentials (2-WAY).
+- SMTP: Notifications (1-WAY).
+- GL: Tax/billing reconciliations (2-WAY).
+- LCSF: Derivatives.
+- ACSD: (Purpose unclear – mock generically).
+
+### Dummy Data Generation
+Include a seed script using Faker.js and Mongoose to populate MongoDB with:
+- 10 clients (with KYC fields, hierarchies).
+- 50 trades (ISINs, dates, statuses, counterparties).
+- 20 instruments (various types, prices).
+- 15 corporate actions (events, entitlements).
+- Sample logs, exceptions, reports, users (with roles), liens.
+
+### Output Format
+- Project structure: Monorepo with /services (one folder per microservice), /shared (utils, models), /mocks.
+- Code: Full JS files (e.g., server.js, routes.js, models.js, services.js, mocks.js, seed.js).
+- DB Schemas: Mongoose models for entities (e.g., Trade, Client, Log).
+- Run Instructions: .env example (MONGO_URI), npm scripts (start, seed, test).
+- Deployment: Vercel config for serverless microservices.
