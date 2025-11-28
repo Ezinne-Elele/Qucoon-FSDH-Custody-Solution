@@ -1,40 +1,115 @@
-import api from './api';
+// Using mock authentication - no backend API calls
+
+// Mock users for demo
+const MOCK_USERS = [
+  {
+    userId: 'CLIENT-001',
+    email: 'client@example.com',
+    password: 'password123',
+    firstName: 'John',
+    lastName: 'Doe',
+    role: 'client',
+    requiresMFA: false,
+  },
+  {
+    userId: 'CLIENT-002',
+    email: 'admin@example.com',
+    password: 'admin123',
+    firstName: 'Jane',
+    lastName: 'Smith',
+    role: 'client',
+    requiresMFA: true,
+  },
+];
 
 export const authService = {
   async login(email, password) {
-    const response = await api.post('/api/auth/login', { email, password });
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Find user
+    const user = MOCK_USERS.find(u => u.email === email && u.password === password);
+    
+    if (!user) {
+      throw new Error('Invalid email or password');
     }
-    return response.data;
+    
+    // Generate mock token
+    const token = `mock_token_${user.userId}_${Date.now()}`;
+    const userData = {
+      userId: user.userId,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+    };
+    
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
+    
+    return {
+      token,
+      user: userData,
+      requiresMFA: user.requiresMFA,
+    };
   },
 
   async verifyMFA(userId, token) {
-    const response = await api.post('/api/auth/verify-mfa', { userId, token });
-    if (response.data.token) {
-      localStorage.setItem('token', response.data.token);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Mock MFA verification - accept any 6-digit code
+    if (token && token.length === 6) {
+      const user = MOCK_USERS.find(u => u.userId === userId);
+      if (user) {
+        const authToken = `mock_token_${userId}_${Date.now()}`;
+        const userData = {
+          userId: user.userId,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          role: user.role,
+        };
+        localStorage.setItem('token', authToken);
+        localStorage.setItem('user', JSON.stringify(userData));
+        return {
+          token: authToken,
+          user: userData,
+        };
+      }
     }
-    return response.data;
+    throw new Error('Invalid MFA token');
   },
 
   async setupMFA(userId) {
-    const response = await api.post('/api/auth/setup-mfa', { userId });
-    return response.data;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return {
+      qrCode: 'data:image/png;base64,mock_qr_code',
+      secret: 'MOCK_SECRET_KEY',
+    };
   },
 
   async resetPassword(email) {
-    const response = await api.post('/api/auth/reset-password', { email });
-    return response.data;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const user = MOCK_USERS.find(u => u.email === email);
+    if (!user) {
+      throw new Error('User not found');
+    }
+    return {
+      message: 'Password reset email sent (mock)',
+    };
   },
 
   async changePassword(userId, oldPassword, newPassword) {
-    const response = await api.post('/api/auth/change-password', {
-      userId,
-      oldPassword,
-      newPassword,
-    });
-    return response.data;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const user = MOCK_USERS.find(u => u.userId === userId);
+    if (!user || user.password !== oldPassword) {
+      throw new Error('Invalid old password');
+    }
+    user.password = newPassword;
+    return {
+      message: 'Password changed successfully (mock)',
+    };
   },
 
   logout() {

@@ -22,11 +22,10 @@ import {
   CheckCircle2 as ReadIcon,
   Circle as UnreadIcon,
 } from 'lucide-react';
-import { notificationService } from '../../services/notificationService';
 
 export default function Notifications() {
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState(() => generateMockNotifications());
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState(0);
   const [preferences, setPreferences] = useState({
@@ -36,61 +35,31 @@ export default function Notifications() {
   });
 
   useEffect(() => {
-    fetchNotifications();
-    fetchPreferences();
-    const interval = setInterval(fetchNotifications, 30000);
+    // Simulate new notifications arriving
+    const interval = setInterval(() => {
+      if (Math.random() > 0.7) {
+        const newNotif = generateSingleNotification();
+        setNotifications(prev => [newNotif, ...prev]);
+      }
+    }, 45000);
     return () => clearInterval(interval);
-  }, [tab]);
+  }, []);
 
-  const fetchNotifications = async () => {
-    try {
-      setLoading(true);
-      const params = tab === 1 ? { unread: true } : {};
-      const response = await notificationService.getNotifications(params);
-      setNotifications(response.data || response.notifications || []);
-    } catch (err) {
-      setError('Failed to load notifications');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+  const handleMarkAsRead = (notificationId) => {
+    setNotifications(prev =>
+      prev.map(notif =>
+        notif.id === notificationId ? { ...notif, read: true } : notif
+      )
+    );
   };
 
-  const fetchPreferences = async () => {
-    try {
-      const prefs = await notificationService.getPreferences();
-      setPreferences(prefs.preferences || prefs || preferences);
-    } catch (err) {
-      console.error('Failed to load preferences:', err);
-    }
+  const handleMarkAllAsRead = () => {
+    setNotifications(prev => prev.map(notif => ({ ...notif, read: true })));
   };
 
-  const handleMarkAsRead = async (notificationId) => {
-    try {
-      await notificationService.markAsRead(notificationId);
-      fetchNotifications();
-    } catch (err) {
-      console.error('Failed to mark as read:', err);
-    }
-  };
-
-  const handleMarkAllAsRead = async () => {
-    try {
-      await notificationService.markAllAsRead();
-      fetchNotifications();
-    } catch (err) {
-      console.error('Failed to mark all as read:', err);
-    }
-  };
-
-  const handlePreferenceChange = async (key, value) => {
-    try {
-      const newPrefs = { ...preferences, [key]: value };
-      await notificationService.updatePreferences(newPrefs);
-      setPreferences(newPrefs);
-    } catch (err) {
-      console.error('Failed to update preferences:', err);
-    }
+  const handlePreferenceChange = (key, value) => {
+    setPreferences(prev => ({ ...prev, [key]: value }));
+    alert(`Notification preference updated: ${key} = ${value}`);
   };
 
   if (loading && notifications.length === 0) {
@@ -218,7 +187,7 @@ export default function Notifications() {
               <Tab label="All" />
               <Tab label="Unread" />
             </Tabs>
-            {tab === 1 && notifications.length > 0 && (
+            {tab === 1 && notifications.filter(n => !n.read).length > 0 && (
               <Chip
                 label="Mark All Read"
                 onClick={handleMarkAllAsRead}
@@ -233,7 +202,7 @@ export default function Notifications() {
           </Box>
 
           <List>
-            {notifications.length === 0 ? (
+            {notifications.filter(n => tab === 1 ? !n.read : true).length === 0 ? (
               <ListItem>
                 <ListItemText 
                   primary="No notifications found" 
@@ -241,7 +210,7 @@ export default function Notifications() {
                 />
               </ListItem>
             ) : (
-              notifications.map((notification) => (
+              notifications.filter(n => tab === 1 ? !n.read : true).map((notification) => (
                 <ListItem
                   key={notification.notificationId || notification.id}
                   sx={{
@@ -278,7 +247,7 @@ export default function Notifications() {
                   {!notification.read && (
                     <IconButton
                       size="small"
-                      onClick={() => handleMarkAsRead(notification.notificationId || notification.id)}
+                      onClick={() => handleMarkAsRead(notification.id)}
                       sx={{
                         color: 'hsl(221, 83%, 53%)',
                         '&:hover': {
@@ -297,5 +266,71 @@ export default function Notifications() {
       </Card>
     </Box>
   );
+}
+
+function generateMockNotifications() {
+  const notifications = [
+    {
+      id: 'notif-1',
+      title: 'Trade Settlement Completed',
+      message: 'TRD-000123 settled successfully for 10,000 units of ZENITHBANK',
+      timestamp: new Date(Date.now() - 15 * 60000).toISOString(),
+      read: false,
+    },
+    {
+      id: 'notif-2',
+      title: 'New Corporate Action',
+      message: 'Dividend announcement for DANGCEM - Ex-date: 2024-02-15',
+      timestamp: new Date(Date.now() - 2 * 3600000).toISOString(),
+      read: false,
+    },
+    {
+      id: 'notif-3',
+      title: 'Monthly Statement Available',
+      message: 'January 2024 statement is ready for download',
+      timestamp: new Date(Date.now() - 5 * 3600000).toISOString(),
+      read: true,
+    },
+    {
+      id: 'notif-4',
+      title: 'Instruction Approved',
+      message: 'INS-004567 approved and queued for execution',
+      timestamp: new Date(Date.now() - 8 * 3600000).toISOString(),
+      read: true,
+    },
+    {
+      id: 'notif-5',
+      title: 'Portfolio Valuation Updated',
+      message: 'Portfolio value updated: NGN 8.5B (+2.3%)',
+      timestamp: new Date(Date.now() - 24 * 3600000).toISOString(),
+      read: true,
+    },
+  ];
+  return notifications;
+}
+
+function generateSingleNotification() {
+  const titles = [
+    'New Trade Confirmation',
+    'Corporate Action Reminder',
+    'Statement Generated',
+    'Instruction Status Update',
+    'Market Alert',
+  ];
+  const messages = [
+    'A new trade has been confirmed in your portfolio',
+    'Corporate action deadline approaching',
+    'Your monthly statement is ready',
+    'Your instruction status has been updated',
+    'Market movement detected in your holdings',
+  ];
+  const idx = Math.floor(Math.random() * titles.length);
+  return {
+    id: `notif-${Date.now()}`,
+    title: titles[idx],
+    message: messages[idx],
+    timestamp: new Date().toISOString(),
+    read: false,
+  };
 }
 

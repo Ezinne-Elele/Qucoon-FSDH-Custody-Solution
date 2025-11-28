@@ -18,7 +18,6 @@ import {
   Button,
 } from '@mui/material';
 import { Download as DownloadIcon } from 'lucide-react';
-import { clientService } from '../../services/clientService';
 import { useAuth } from '../../contexts/AuthContext';
 import PortfolioChart from '../../components/Charts/PortfolioChart';
 import {
@@ -41,33 +40,46 @@ export default function PortfolioValuation() {
   const [totalValue, setTotalValue] = useState(0);
 
   useEffect(() => {
-    fetchHoldings();
-    const interval = setInterval(fetchHoldings, 30000);
+    setLoading(true);
+    setTimeout(() => {
+      const mockData = generateMockHoldings(filterDate);
+      setHoldings(mockData);
+      const total = mockData.reduce((sum, h) => sum + (h.value || 0), 0);
+      setTotalValue(total);
+      setLoading(false);
+    }, 300);
+    
+    const interval = setInterval(() => {
+      const mockData = generateMockHoldings(filterDate);
+      setHoldings(mockData);
+      const total = mockData.reduce((sum, h) => sum + (h.value || 0), 0);
+      setTotalValue(total);
+    }, 30000);
     return () => clearInterval(interval);
   }, [filterDate]);
 
-  const fetchHoldings = async () => {
-    try {
-      setLoading(true);
-      const clientId = user?.userId || 'CLIENT-001';
-      const params = filterDate ? { date: filterDate } : {};
-      const response = await clientService.getHoldings(clientId, params);
-      const holdingsData = response.holdings || response.data || [];
-      setHoldings(holdingsData);
-      
-      const total = holdingsData.reduce((sum, h) => sum + (h.value || 0), 0);
-      setTotalValue(total);
-    } catch (err) {
-      setError('Failed to load portfolio data');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleExport = () => {
-    // Export functionality
-    alert('Export functionality - will generate PDF/Excel');
+    // Mock export - simulate file download
+    const csvContent = [
+      ['ISIN', 'Instrument Name', 'Quantity', 'Price', 'Value'],
+      ...holdings.map(h => [
+        h.isin || '-',
+        h.instrumentName || '-',
+        h.quantity?.toLocaleString() || '0',
+        h.price?.toLocaleString() || '0',
+        h.value?.toLocaleString() || '0',
+      ]),
+    ].map(row => row.join(',')).join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `portfolio-valuation-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
   };
 
   if (loading && holdings.length === 0) {
@@ -174,40 +186,39 @@ export default function PortfolioValuation() {
         <Grid item xs={12} md={4}>
           <Card
             sx={{
-              background: 'rgba(255, 255, 255, 0.1)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
+              background: '#ffffff',
+              border: '1px solid hsl(214, 32%, 91%)',
             }}
           >
-            <CardContent>
+            <CardContent sx={{ py: 2 }}>
               <Typography 
-                variant="h6" 
+                variant="body2" 
                 gutterBottom
-              sx={{ 
-                color: 'hsl(222, 20%, 40%)',
-                fontSize: '0.75rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                mb: 0.5,
-              }}
-            >
-              Total Holdings
-            </Typography>
-            <Typography 
-              variant="h4"
-              sx={{ 
-                fontFamily: '"Space Grotesk", sans-serif',
-                color: 'hsl(222, 47%, 11%)', 
-                fontWeight: 700,
-                fontSize: '1.5rem',
-              }}
-            >
-              {holdings.length}
-            </Typography>
-          </CardContent>
-        </Card>
-      </Grid>
-      <Grid item xs={12} md={4}>
+                sx={{ 
+                  color: 'hsl(222, 20%, 40%)',
+                  fontSize: '0.75rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  mb: 0.5,
+                }}
+              >
+                Total Holdings
+              </Typography>
+              <Typography 
+                variant="h4"
+                sx={{ 
+                  fontFamily: '"Space Grotesk", sans-serif',
+                  color: 'hsl(222, 47%, 11%)', 
+                  fontWeight: 700,
+                  fontSize: '1.5rem',
+                }}
+              >
+                {holdings.length}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
         <Card
           sx={{
             background: '#ffffff',
@@ -350,5 +361,32 @@ export default function PortfolioValuation() {
       </Card>
     </Box>
   );
+}
+
+function generateMockHoldings(filterDate) {
+  const instruments = [
+    { symbol: 'ZENITHBANK', name: 'Zenith Bank Plc', basePrice: 35 },
+    { symbol: 'GTCO', name: 'Guaranty Trust Holding Company', basePrice: 28 },
+    { symbol: 'DANGCEM', name: 'Dangote Cement Plc', basePrice: 320 },
+    { symbol: 'UBA', name: 'United Bank for Africa Plc', basePrice: 22 },
+    { symbol: 'MTNN', name: 'MTN Nigeria Communications Plc', basePrice: 245 },
+    { symbol: 'WAPCO', name: 'Lafarge Africa Plc', basePrice: 28 },
+    { symbol: 'ACCESS', name: 'Access Bank Plc', basePrice: 18 },
+    { symbol: 'FBNH', name: 'FBN Holdings Plc', basePrice: 20 },
+  ];
+
+  return instruments.map((inst, idx) => {
+    const quantity = Math.floor(Math.random() * 1000000) + 500000;
+    const price = inst.basePrice + (Math.random() * 5 - 2.5);
+    const value = quantity * price;
+    
+    return {
+      isin: `NG${(100000 + idx * 137).toString().padStart(6, '0')}`,
+      instrumentName: inst.name,
+      quantity,
+      price: Math.round(price * 100) / 100,
+      value: Math.round(value),
+    };
+  });
 }
 

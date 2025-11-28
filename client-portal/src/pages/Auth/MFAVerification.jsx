@@ -49,7 +49,7 @@ export default function MFAVerification() {
       await verifyMFA(userId, token);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.error || 'Invalid MFA token. Please try again.');
+      setError(err.message || 'Invalid MFA token. Please try again.');
     } finally {
       setLoading(false);
     }

@@ -19,6 +19,7 @@ import {
   Button,
   TextField,
   InputAdornment,
+  Grid,
 } from '@mui/material';
 import { Eye as ViewIcon, Search as SearchIcon } from 'lucide-react';
 import { instructionService } from '../../services/instructionService';
@@ -44,7 +45,11 @@ export default function Instructions() {
       setLoading(true);
       const params = filterStatus !== 'all' ? { status: filterStatus } : {};
         const response = await instructionService.getInstructions(params);
-      setInstructions(response.instructions || response.data || []);
+        const data =
+          response.instructions ||
+          response.data ||
+          (Array.isArray(response) ? response : []);
+        setInstructions(data);
     } catch (err) {
       setError('Failed to load instructions');
       console.error(err);

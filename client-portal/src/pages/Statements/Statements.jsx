@@ -20,7 +20,6 @@ import {
   Grid,
 } from '@mui/material';
 import { Download as DownloadIcon } from 'lucide-react';
-import { reportService } from '../../services/reportService';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Statements() {
@@ -32,42 +31,26 @@ export default function Statements() {
   const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
-    fetchStatements();
+    setLoading(true);
+    setTimeout(() => {
+      setStatements(generateMockStatements(startDate, endDate));
+      setLoading(false);
+    }, 300);
   }, [startDate, endDate]);
 
-  const fetchStatements = async () => {
-    try {
-      setLoading(true);
-      const clientId = user?.userId || 'CLIENT-001';
-      const params = {};
-      if (startDate) params.startDate = startDate;
-      if (endDate) params.endDate = endDate;
-      
-      const response = await reportService.getStatements(clientId, params);
-      setStatements(response.statements || response.data || []);
-    } catch (err) {
-      setError('Failed to load statements');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDownload = async (statementId, format = 'pdf') => {
-    try {
-      const blob = await reportService.downloadStatement(statementId, format);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `statement-${statementId}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (err) {
-      alert('Failed to download statement');
-      console.error(err);
-    }
+  const handleDownload = (statementId, format = 'pdf') => {
+    // Mock download - simulate file generation
+    const mockContent = `Statement ${statementId}\nGenerated on ${new Date().toLocaleDateString()}\n\nThis is a mock statement file.`;
+    const blob = new Blob([mockContent], { type: format === 'pdf' ? 'application/pdf' : 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `statement-${statementId}.${format}`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    alert(`Statement ${statementId} downloaded successfully!`);
   };
 
   if (loading && statements.length === 0) {
@@ -280,4 +263,36 @@ export default function Statements() {
       </Card>
     </Box>
   );
+}
+
+function generateMockStatements(startDate, endDate) {
+  const types = ['Monthly', 'Quarterly', 'Annual', 'Transaction'];
+  const today = new Date();
+  
+  return Array.from({ length: 12 }, (_, idx) => {
+    const statementDate = new Date(today);
+    statementDate.setMonth(statementDate.getMonth() - idx);
+    const start = new Date(statementDate.getFullYear(), statementDate.getMonth(), 1);
+    const end = new Date(statementDate.getFullYear(), statementDate.getMonth() + 1, 0);
+    
+    return {
+      id: `STMT-${202400 + idx}`,
+      statementId: `STMT-${202400 + idx}`,
+      type: types[idx % types.length],
+      period: {
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+      },
+      date: statementDate.toISOString(),
+      status: idx < 3 ? 'available' : 'pending',
+    };
+  }).filter(stmt => {
+    if (!startDate && !endDate) return true;
+    const stmtDate = new Date(stmt.date);
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+    if (start && stmtDate < start) return false;
+    if (end && stmtDate > end) return false;
+    return true;
+  });
 }

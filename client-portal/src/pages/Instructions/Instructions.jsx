@@ -19,8 +19,16 @@ import {
   Alert,
 } from '@mui/material';
 import { Plus as AddIcon, Eye as ViewIcon } from 'lucide-react';
-import { tradeService } from '../../services/tradeService';
 import { useAuth } from '../../contexts/AuthContext';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  MenuItem,
+  Stack,
+} from '@mui/material';
 
 const statusColors = {
   draft: 'default',
@@ -32,29 +40,63 @@ const statusColors = {
 };
 
 export default function Instructions() {
-  const [instructions, setInstructions] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [instructions, setInstructions] = useState(() => generateMockInstructions());
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    type: 'buy',
+    isin: '',
+    quantity: '',
+    price: '',
+    settlementDate: '',
+  });
   const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchInstructions();
-    const interval = setInterval(fetchInstructions, 30000);
+    // Auto-refresh every 30 seconds
+    const interval = setInterval(() => {
+      setInstructions(prev => prev.map(inst => {
+        // Simulate status updates
+        if (inst.status === 'pending' && Math.random() > 0.7) {
+          return { ...inst, status: 'approved' };
+        }
+        if (inst.status === 'approved' && Math.random() > 0.8) {
+          return { ...inst, status: 'completed' };
+        }
+        return inst;
+      }));
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
-  const fetchInstructions = async () => {
-    try {
-      setLoading(true);
-      const response = await tradeService.getInstructions({ clientId: user?.userId });
-      setInstructions(response.instructions || response.data || []);
-    } catch (err) {
-      setError('Failed to load instructions');
-      console.error(err);
-    } finally {
-      setLoading(false);
+  const handleFormChange = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = () => {
+    if (!formData.isin || !formData.quantity) {
+      alert('Please fill in ISIN and Quantity');
+      return;
     }
+    
+    const newInstruction = {
+      id: `INS-${Math.floor(Math.random() * 90000) + 10000}`,
+      instructionId: `INS-${Math.floor(Math.random() * 90000) + 10000}`,
+      type: formData.type,
+      isin: formData.isin,
+      quantity: parseInt(formData.quantity),
+      price: formData.price ? parseFloat(formData.price) : null,
+      settlementDate: formData.settlementDate || null,
+      status: 'draft',
+      createdAt: new Date().toISOString(),
+    };
+    
+    setInstructions(prev => [newInstruction, ...prev]);
+    setFormOpen(false);
+    setFormData({ type: 'buy', isin: '', quantity: '', price: '', settlementDate: '' });
+    alert(`Instruction ${newInstruction.instructionId} created successfully!`);
   };
 
   if (loading && instructions.length === 0) {
@@ -81,7 +123,7 @@ export default function Instructions() {
         <Button
           variant="contained"
           startIcon={<AddIcon size={18} />}
-          onClick={() => navigate('/instructions/new')}
+          onClick={() => setFormOpen(true)}
           sx={{
             background: 'hsl(221, 83%, 53%)',
             boxShadow: 'none',
@@ -230,7 +272,80 @@ export default function Instructions() {
           </TableContainer>
         </CardContent>
       </Card>
+
+      <Dialog open={formOpen} onClose={() => setFormOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Create New Instruction</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              select
+              label="Instruction Type"
+              value={formData.type}
+              onChange={(e) => handleFormChange('type', e.target.value)}
+              fullWidth
+            >
+              <MenuItem value="buy">Buy</MenuItem>
+              <MenuItem value="sell">Sell</MenuItem>
+              <MenuItem value="transfer">Transfer</MenuItem>
+            </TextField>
+            <TextField
+              label="ISIN"
+              value={formData.isin}
+              onChange={(e) => handleFormChange('isin', e.target.value)}
+              placeholder="NG000123456"
+              fullWidth
+              required
+            />
+            <TextField
+              label="Quantity"
+              type="number"
+              value={formData.quantity}
+              onChange={(e) => handleFormChange('quantity', e.target.value)}
+              fullWidth
+              required
+            />
+            <TextField
+              label="Price (Optional)"
+              type="number"
+              value={formData.price}
+              onChange={(e) => handleFormChange('price', e.target.value)}
+              fullWidth
+            />
+            <TextField
+              label="Settlement Date (Optional)"
+              type="date"
+              value={formData.settlementDate}
+              onChange={(e) => handleFormChange('settlementDate', e.target.value)}
+              InputLabelProps={{ shrink: true }}
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setFormOpen(false)}>Cancel</Button>
+          <Button variant="contained" onClick={handleSubmit}>
+            Submit Instruction
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
+}
+
+function generateMockInstructions() {
+  const statuses = ['draft', 'submitted', 'pending', 'approved', 'completed'];
+  const types = ['buy', 'sell', 'transfer'];
+  const isins = ['NG000123456', 'NG000234567', 'NG000345678', 'NG000456789'];
+  
+  return Array.from({ length: 8 }, (_, idx) => ({
+    id: `INS-${10000 + idx}`,
+    instructionId: `INS-${10000 + idx}`,
+    type: types[idx % types.length],
+    isin: isins[idx % isins.length],
+    quantity: Math.floor(Math.random() * 100000) + 10000,
+    price: Math.floor(Math.random() * 50) + 20,
+    status: statuses[Math.min(idx % statuses.length, 3)],
+    createdAt: new Date(Date.now() - idx * 86400000).toISOString(),
+  }));
 }
 

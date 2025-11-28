@@ -25,7 +25,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { reportService } from '../../services/reportService';
+// Using mock data - no backend API calls
 import {
   ResponsiveContainer,
   AreaChart,
@@ -69,19 +69,11 @@ export default function Dashboard() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const fetchSummary = async () => {
-      try {
-        setLoading(true);
-        const data = await reportService.getDashboardSummary();
-        setSummary(data);
-      } catch (err) {
-        setError(err.response?.data?.error || 'Failed to load dashboard data');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSummary();
+    setLoading(true);
+    setTimeout(() => {
+      setSummary(generateMockDashboardSummary());
+      setLoading(false);
+    }, 300);
   }, []);
 
   if (loading) {
@@ -260,6 +252,80 @@ export default function Dashboard() {
       </Grid>
     </Box>
   );
+}
+
+function generateMockDashboardSummary() {
+  const today = new Date();
+  const settlementSeries = Array.from({ length: 7 }, (_, idx) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() - (6 - idx));
+    return {
+      date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      value: Math.floor(Math.random() * 500000000) + 200000000,
+    };
+  });
+
+  const recentActivity = [
+    {
+      type: 'trade',
+      title: 'Trade TRD-000123 settled',
+      description: 'SWIFT confirmation received for Zenith Pensions',
+      timestamp: new Date(Date.now() - 15 * 60000),
+      status: 'settled',
+    },
+    {
+      type: 'exception',
+      title: 'Exception raised for TRD-000124',
+      description: 'Settlement failed - manual review required',
+      timestamp: new Date(Date.now() - 45 * 60000),
+      status: 'open',
+    },
+    {
+      type: 'corporate_action',
+      title: 'New dividend event from NGX',
+      description: 'DIVIDEND FOR NG000123456 - Ex-date: 2024-02-15',
+      timestamp: new Date(Date.now() - 2 * 3600000),
+      status: 'pending',
+    },
+    {
+      type: 'reconciliation',
+      title: 'Daily reconciliation completed',
+      description: 'All positions matched - no breaks detected',
+      timestamp: new Date(Date.now() - 4 * 3600000),
+      status: 'completed',
+    },
+    {
+      type: 'instruction',
+      title: 'Instruction INS-004567 approved',
+      description: 'Client: Unity Insurance - Buy 10,000 units',
+      timestamp: new Date(Date.now() - 6 * 3600000),
+      status: 'approved',
+    },
+  ];
+
+  return {
+    totals: {
+      assets: 8500000000,
+      cash: 1200000000,
+      clients: 45,
+    },
+    instructions: {
+      pendingApproval: 12,
+      completed: 234,
+    },
+    trades: {
+      pendingSettlements: 8,
+      settlementRate: 98.5,
+      todaysVolume: 1250000000,
+    },
+    alerts: {
+      openExceptions: 3,
+      pendingReconciliations: 2,
+      upcomingCorporateActions: 5,
+    },
+    settlementSeries,
+    recentActivity,
+  };
 }
 
 

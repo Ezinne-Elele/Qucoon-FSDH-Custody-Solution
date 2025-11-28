@@ -35,6 +35,8 @@ import {
   LogOut as LogoutIcon,
   UserCircle as AccountIcon,
   Bell as NotificationsIcon,
+  PiggyBank as IncomeIcon,
+  CreditCard as BillingIcon,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -43,9 +45,12 @@ const drawerWidth = 260;
 const menuItems = [
   { text: 'Dashboard', icon: <DashboardIcon />, path: '/', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Trade Operations', icon: <TradeIcon />, path: '/trades', roles: ['admin', 'maker', 'checker', 'viewer'] },
+  { text: 'Instrument Coverage', icon: <CorporateIcon />, path: '/instruments', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Instructions', icon: <InstructionsIcon />, path: '/instructions', roles: ['admin', 'maker', 'checker'] },
   { text: 'Corporate Actions', icon: <CorporateIcon />, path: '/corporate-actions', roles: ['admin', 'maker', 'checker', 'viewer'] },
+  { text: 'Income & Tax', icon: <IncomeIcon />, path: '/income-tax', roles: ['admin', 'checker'] },
   { text: 'Clients', icon: <UsersIcon />, path: '/clients', roles: ['admin', 'maker', 'viewer'] },
+  { text: 'Billing & Invoicing', icon: <BillingIcon />, path: '/billing', roles: ['admin', 'maker', 'checker'] },
   { text: 'Reconciliations', icon: <ReconciliationIcon />, path: '/reconciliations', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Exceptions', icon: <ExceptionsIcon />, path: '/exceptions', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Reports', icon: <ReportsIcon />, path: '/reports', roles: ['admin', 'checker', 'viewer'] },

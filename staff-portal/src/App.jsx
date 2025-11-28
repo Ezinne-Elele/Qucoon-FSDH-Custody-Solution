@@ -9,6 +9,7 @@ import TradeOperations from './pages/Trades/TradeOperations';
 import Instructions from './pages/Instructions/Instructions';
 import InstructionDetail from './pages/Instructions/InstructionDetail';
 import CorporateActions from './pages/CorporateActions/CorporateActions';
+import InstrumentCoverage from './pages/Instruments/InstrumentCoverage';
 import Reconciliations from './pages/Reconciliations/Reconciliations';
 import Exceptions from './pages/Exceptions/Exceptions';
 import Clients from './pages/Clients/Clients';
@@ -16,6 +17,8 @@ import Users from './pages/Users/Users';
 import Reports from './pages/Reports/Reports';
 import Compliance from './pages/Compliance/Compliance';
 import Settings from './pages/Settings/Settings';
+import IncomeTaxProcessing from './pages/IncomeTax/IncomeTaxProcessing';
+import Billing from './pages/Billing/Billing';
 
 const PrivateRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
@@ -43,6 +46,7 @@ function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="trades" element={<TradeOperations />} />
+        <Route path="instruments" element={<InstrumentCoverage />} />
         <Route path="instructions" element={<Instructions />} />
         <Route path="instructions/:id" element={<InstructionDetail />} />
         <Route path="corporate-actions" element={<CorporateActions />} />
@@ -51,6 +55,8 @@ function App() {
         <Route path="clients" element={<Clients />} />
         <Route path="users" element={<Users />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="billing" element={<Billing />} />
+        <Route path="income-tax" element={<IncomeTaxProcessing />} />
         <Route path="compliance" element={<Compliance />} />
         <Route path="settings" element={<Settings />} />
       </Route>

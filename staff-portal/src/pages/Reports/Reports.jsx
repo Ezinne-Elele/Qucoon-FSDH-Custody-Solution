@@ -13,6 +13,8 @@ import {
   TableRow,
   TableCell,
   TableBody,
+  TableContainer,
+  Paper,
 } from '@mui/material';
 import { FileText } from 'lucide-react';
 import { reportService } from '../../services/reportService';
@@ -127,16 +129,27 @@ export default function Reports() {
             </Box>
             {generatedReport.data?.summary && (
               <Grid container spacing={2} mb={2}>
-                {Object.entries(generatedReport.data.summary).map(([key, value]) => (
-                  <Grid item xs={12} sm={3} key={key}>
-                    <Typography variant="caption" color="text.secondary" textTransform="capitalize">
-                      {key}
-                    </Typography>
-                    <Typography variant="h6">
-                      {typeof value === 'number' ? value.toLocaleString() : value}
-                    </Typography>
-                  </Grid>
-                ))}
+                {Object.entries(generatedReport.data.summary).map(([key, value]) => {
+                  let displayValue = value;
+                  if (typeof value === 'number') {
+                    displayValue = value.toLocaleString();
+                  } else if (typeof value === 'object' && value !== null) {
+                    displayValue = Object.entries(value)
+                      .map(([innerKey, innerValue]) => `${innerKey}: ${innerValue}`)
+                      .join(' • ');
+                  }
+
+                  return (
+                    <Grid item xs={12} sm={3} key={key}>
+                      <Typography variant="caption" color="text.secondary" textTransform="capitalize">
+                        {key.replace(/([A-Z])/g, ' $1')}
+                      </Typography>
+                      <Typography variant="h6">
+                        {displayValue}
+                      </Typography>
+                    </Grid>
+                  );
+                })}
               </Grid>
             )}
             {generatedReport.data?.trades && (

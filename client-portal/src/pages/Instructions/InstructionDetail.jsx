@@ -16,8 +16,6 @@ import {
   Paper,
 } from '@mui/material';
 import { ArrowLeft as BackIcon } from 'lucide-react';
-import { tradeService } from '../../services/tradeService';
-import { auditService } from '../../services/auditService';
 
 const steps = ['Draft', 'Submitted', 'Pending Approval', 'Approved', 'Completed'];
 
@@ -30,34 +28,30 @@ export default function InstructionDetail() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchInstruction();
-    fetchAuditLogs();
+    setLoading(true);
+    setTimeout(() => {
+      const mockInstruction = generateMockInstruction(id);
+      const mockLogs = generateMockAuditLogs(id);
+      setInstruction(mockInstruction);
+      setAuditLogs(mockLogs);
+      setLoading(false);
+    }, 300);
+    
+    // Simulate status updates
     const interval = setInterval(() => {
-      fetchInstruction();
-    }, 10000);
+      setInstruction(prev => {
+        if (!prev) return prev;
+        if (prev.status === 'pending' && Math.random() > 0.7) {
+          return { ...prev, status: 'approved' };
+        }
+        if (prev.status === 'approved' && Math.random() > 0.8) {
+          return { ...prev, status: 'completed' };
+        }
+        return prev;
+      });
+    }, 15000);
     return () => clearInterval(interval);
   }, [id]);
-
-  const fetchInstruction = async () => {
-    try {
-      const data = await tradeService.getInstruction(id);
-      setInstruction(data);
-    } catch (err) {
-      setError('Failed to load instruction details');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchAuditLogs = async () => {
-    try {
-      const logs = await auditService.getInstructionAudit(id);
-      setAuditLogs(logs.data || logs || []);
-    } catch (err) {
-      console.error('Failed to load audit logs:', err);
-    }
-  };
 
   if (loading) {
     return (
@@ -189,5 +183,44 @@ export default function InstructionDetail() {
       </Grid>
     </Box>
   );
+}
+
+function generateMockInstruction(id) {
+  const statuses = ['draft', 'submitted', 'pending', 'approved', 'completed'];
+  const status = statuses[Math.floor(Math.random() * statuses.length)];
+  
+  return {
+    id,
+    instructionId: id,
+    type: 'buy',
+    isin: 'NG000123456',
+    quantity: 10000,
+    price: 35.50,
+    status,
+    createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+  };
+}
+
+function generateMockAuditLogs(instructionId) {
+  return [
+    {
+      action: 'Instruction created',
+      description: `Instruction ${instructionId} was created`,
+      timestamp: new Date(Date.now() - 2 * 86400000).toISOString(),
+      userId: 'CLIENT-001',
+    },
+    {
+      action: 'Instruction submitted',
+      description: `Instruction ${instructionId} was submitted for approval`,
+      timestamp: new Date(Date.now() - 1 * 86400000).toISOString(),
+      userId: 'CLIENT-001',
+    },
+    {
+      action: 'Under review',
+      description: `Instruction ${instructionId} is under review by operations team`,
+      timestamp: new Date(Date.now() - 12 * 3600000).toISOString(),
+      userId: 'SYSTEM',
+    },
+  ];
 }
 
