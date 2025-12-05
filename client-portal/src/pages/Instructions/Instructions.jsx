@@ -33,10 +33,19 @@ import {
 const statusColors = {
   draft: 'default',
   submitted: 'info',
+  pending_approval: 'info', // Show as "submitted" to client
   pending: 'warning',
   approved: 'success',
   rejected: 'error',
   completed: 'success',
+};
+
+// Map backend status to client-facing status
+const getClientStatus = (status) => {
+  if (status === 'pending_approval' || status === 'submitted') {
+    return 'submitted';
+  }
+  return status || 'draft';
 };
 
 export default function Instructions() {
@@ -96,7 +105,7 @@ export default function Instructions() {
     setInstructions(prev => [newInstruction, ...prev]);
     setFormOpen(false);
     setFormData({ type: 'buy', isin: '', quantity: '', price: '', settlementDate: '' });
-    alert(`Instruction ${newInstruction.instructionId} created successfully!`);
+    alert(`Instruction ${newInstruction.instructionId} created successfully! You can now submit it for approval.`);
   };
 
   if (loading && instructions.length === 0) {
@@ -221,27 +230,28 @@ export default function Instructions() {
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={instruction.status || 'draft'}
-                          color={statusColors[instruction.status] || 'default'}
+                          label={getClientStatus(instruction.status)}
+                          color={statusColors[getClientStatus(instruction.status)] || 'default'}
                           size="small"
                           sx={{
-                            background: statusColors[instruction.status] === 'success' 
+                            background: statusColors[getClientStatus(instruction.status)] === 'success' 
                               ? 'hsla(142, 52%, 45%, 0.1)'
-                              : statusColors[instruction.status] === 'warning'
+                              : statusColors[getClientStatus(instruction.status)] === 'warning'
                               ? 'hsla(38, 92%, 50%, 0.1)'
-                              : statusColors[instruction.status] === 'error'
+                              : statusColors[getClientStatus(instruction.status)] === 'error'
                               ? 'hsla(0, 65%, 55%, 0.1)'
                               : 'hsla(221, 83%, 53%, 0.1)',
-                            color: statusColors[instruction.status] === 'success' 
+                            color: statusColors[getClientStatus(instruction.status)] === 'success' 
                               ? 'hsl(142, 52%, 45%)'
-                              : statusColors[instruction.status] === 'warning'
+                              : statusColors[getClientStatus(instruction.status)] === 'warning'
                               ? 'hsl(38, 92%, 50%)'
-                              : statusColors[instruction.status] === 'error'
+                              : statusColors[getClientStatus(instruction.status)] === 'error'
                               ? 'hsl(0, 65%, 55%)'
                               : 'hsl(221, 83%, 53%)',
                             fontWeight: 500,
                             fontSize: '0.75rem',
                             height: 24,
+                            textTransform: 'capitalize',
                           }}
                         />
                       </TableCell>

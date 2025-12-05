@@ -26,6 +26,7 @@ export default function InstructionDetail() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -65,7 +66,15 @@ export default function InstructionDetail() {
     return <Alert severity="error">{error || 'Instruction not found'}</Alert>;
   }
 
+  const getClientStatus = (status) => {
+    if (status === 'pending_approval' || status === 'submitted') {
+      return 'submitted';
+    }
+    return status || 'draft';
+  };
+
   const getActiveStep = () => {
+    const clientStatus = getClientStatus(instruction.status);
     const statusMap = {
       draft: 0,
       submitted: 1,
@@ -73,7 +82,37 @@ export default function InstructionDetail() {
       approved: 3,
       completed: 4,
     };
-    return statusMap[instruction.status] || 0;
+    return statusMap[clientStatus] || 0;
+  };
+
+  const handleSubmitInstruction = async () => {
+    if (!instruction || instruction.status !== 'draft') {
+      return;
+    }
+    
+    setSubmitting(true);
+    try {
+      // In a real implementation, this would call the API
+      // For now, update local state
+      setInstruction(prev => ({
+        ...prev,
+        status: 'pending_approval', // Backend status
+      }));
+      
+      setAuditLogs(prev => [{
+        action: 'Instruction submitted',
+        description: `Instruction ${instruction.instructionId} was submitted for approval`,
+        timestamp: new Date().toISOString(),
+        userId: 'CLIENT-001',
+      }, ...prev]);
+      
+      alert('Instruction submitted successfully! Status will show as "Submitted" in your view.');
+    } catch (err) {
+      alert('Failed to submit instruction. Please try again.');
+      console.error(err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -145,7 +184,27 @@ export default function InstructionDetail() {
                   <Typography variant="body2" color="text.secondary">
                     Status
                   </Typography>
-                  <Chip label={instruction.status || 'draft'} size="small" />
+                  <Chip 
+                    label={getClientStatus(instruction.status)} 
+                    size="small"
+                    color={
+                      getClientStatus(instruction.status) === 'submitted' ? 'info' :
+                      getClientStatus(instruction.status) === 'approved' ? 'success' :
+                      getClientStatus(instruction.status) === 'rejected' ? 'error' :
+                      'default'
+                    }
+                  />
+                  {instruction.status === 'draft' && (
+                    <Button
+                      variant="contained"
+                      size="small"
+                      sx={{ ml: 2 }}
+                      onClick={handleSubmitInstruction}
+                      disabled={submitting}
+                    >
+                      {submitting ? 'Submitting...' : 'Submit for Approval'}
+                    </Button>
+                  )}
                 </Grid>
               </Grid>
             </CardContent>
