@@ -1,0 +1,48 @@
+{
+  "name": "fsdh-custody-core-solution",
+  "version": "1.0.0",
+  "description": "Custody Core Solution - Backend microservices for FSDH Holding Company Limited",
+  "main": "index.js",
+  "scripts": {
+    "install:all": "npm install && npm run install:services",
+    "install:services": "cd services/trade-service && npm install && cd ../reconciliation-service && npm install && cd ../client-service && npm install && cd ../reporting-service && npm install && cd ../admin-service && npm install && cd ../collateral-service && npm install && cd ../mock-integrations-service && npm install && cd ../gateway && npm install && cd ../../",
+    "seed": "node scripts/seed.js",
+    "start:gateway": "cd services/gateway && npm start",
+    "start:trade": "cd services/trade-service && npm start",
+    "start:reconciliation": "cd services/reconciliation-service && npm start",
+    "start:client": "cd services/client-service && npm start",
+    "start:reporting": "cd services/reporting-service && npm start",
+    "start:admin": "cd services/admin-service && npm start",
+    "start:collateral": "cd services/collateral-service && npm start",
+    "start:mock-integrations": "cd services/mock-integrations-service && npm start",
+    "start:all": "concurrently \"npm run start:gateway\" \"npm run start:trade\" \"npm run start:reconciliation\" \"npm run start:client\" \"npm run start:reporting\" \"npm run start:admin\" \"npm run start:collateral\" \"npm run start:mock-integrations\"",
+    "test": "jest",
+    "test:watch": "jest --watch"
+  },
+  "keywords": [
+    "custody",
+    "financial",
+    "microservices",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "FSDH Holding Company Limited",
+  "license": "ISC",
+  "dependencies": {
+    "@faker-js/faker": "^8.3.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.1.1",
+    "winston": "^3.11.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3"
+  }
+}
