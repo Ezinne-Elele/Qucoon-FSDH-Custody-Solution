@@ -29,10 +29,11 @@ export const authorizationService = {
   },
 
   // Approve authorization
-  async approveAuthorization(authorizationId, comments) {
+  async approveAuthorization(authorizationId, comments, type = 'client_instruction') {
     try {
       const response = await api.post(`/api/authorizations/${authorizationId}/approve`, {
         comments,
+        type,
       });
       return response.data;
     } catch (error) {
@@ -42,10 +43,11 @@ export const authorizationService = {
   },
 
   // Reject authorization
-  async rejectAuthorization(authorizationId, rejectionReason) {
+  async rejectAuthorization(authorizationId, rejectionReason, type = 'client_instruction') {
     try {
       const response = await api.post(`/api/authorizations/${authorizationId}/reject`, {
         rejectionReason,
+        type,
       });
       return response.data;
     } catch (error) {

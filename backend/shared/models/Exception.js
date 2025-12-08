@@ -37,7 +37,7 @@ const exceptionSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['open', 'assigned', 'in_progress', 'resolved', 'closed'],
+    enum: ['open', 'resolved', 'escalated'],
     default: 'open',
     index: true,
   },

@@ -9,12 +9,18 @@ const logger = require('../../../shared/config/logger');
 router.get('/', authenticate, authorize('admin'), async (req, res) => {
   try {
     const { role, isActive, page = 1, limit = 50 } = req.query;
-    const users = await userService.getUsers({
+    const queryParams = {
       role,
-      isActive: isActive === 'true',
       page: parseInt(page),
       limit: parseInt(limit),
-    });
+    };
+    
+    // Only add isActive filter if explicitly provided in query
+    if (isActive !== undefined) {
+      queryParams.isActive = isActive === 'true';
+    }
+    
+    const users = await userService.getUsers(queryParams);
     res.json(users);
   } catch (error) {
     logger.error('Error fetching users:', error);

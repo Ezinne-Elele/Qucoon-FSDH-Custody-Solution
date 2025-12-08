@@ -81,9 +81,23 @@ export default function UserManagement() {
       setLoading(true);
       setError('');
       const response = await userService.getUsers({ limit: 100 });
-      setUsers(response.users || response.data || []);
+      console.log('Users API response:', response); // Debug log
+      
+      // Handle different response formats
+      if (Array.isArray(response)) {
+        setUsers(response);
+      } else if (response?.users) {
+        setUsers(response.users);
+      } else if (response?.data) {
+        setUsers(Array.isArray(response.data) ? response.data : []);
+      } else {
+        setUsers([]);
+      }
     } catch (err) {
-      setError(err.message || 'Failed to load users');
+      console.error('Error fetching users:', err);
+      const errorMessage = err.response?.data?.error || err.message || 'Failed to load users';
+      setError(errorMessage);
+      setUsers([]);
     } finally {
       setLoading(false);
     }
@@ -295,29 +309,25 @@ export default function UserManagement() {
                         />
                       </TableCell>
                       <TableCell>
-                        <Box display="flex" gap={0.5} flexWrap="wrap">
-                          {(user.permissions || []).slice(0, 2).map((perm) => (
-                            <Chip
-                              key={perm}
-                              label={perm.replace(/_/g, ' ')}
-                              size="small"
-                              sx={{
-                                background: 'hsla(142, 52%, 45%, 0.1)',
-                                color: 'hsl(142, 52%, 45%)',
-                                fontSize: '0.7rem',
-                              }}
-                            />
-                          ))}
-                          {(user.permissions || []).length > 2 && (
-                            <Chip
-                              label={`+${(user.permissions || []).length - 2}`}
-                              size="small"
-                              sx={{
-                                background: 'hsla(222, 20%, 40%, 0.1)',
-                                color: 'hsl(222, 20%, 40%)',
-                                fontSize: '0.7rem',
-                              }}
-                            />
+                        <Box display="flex" gap={0.5} flexWrap="wrap" sx={{ maxWidth: '300px' }}>
+                          {(user.permissions || []).length > 0 ? (
+                            (user.permissions || []).map((perm) => (
+                              <Chip
+                                key={perm}
+                                label={perm.replace(/_/g, ' ')}
+                                size="small"
+                                sx={{
+                                  background: 'hsla(142, 52%, 45%, 0.1)',
+                                  color: 'hsl(142, 52%, 45%)',
+                                  fontSize: '0.7rem',
+                                  fontWeight: 500,
+                                }}
+                              />
+                            ))
+                          ) : (
+                            <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', fontStyle: 'italic' }}>
+                              No permissions
+                            </Typography>
                           )}
                         </Box>
                       </TableCell>

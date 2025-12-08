@@ -1,4 +1,6 @@
 const Client = require('../../../shared/models/Client');
+const AccountClosureRequest = require('../../../shared/models/AccountClosureRequest');
+const User = require('../../../shared/models/User');
 const mockAML = require('../../../shared/mocks/aml');
 const mockFlexcube = require('../../../shared/mocks/flexcube');
 const logger = require('../../../shared/config/logger');
@@ -40,21 +42,31 @@ const clientService = {
   async createClient(clientData) {
     const clientId = generateClientId();
     
-    // Validate KYC with AML (mock)
-    const kycValidation = await mockAML.validateKYC({
-      clientId,
-      ...clientData.kycData,
-    });
+    let kycStatus = 'approved'; // Default for existing clients
+    
+    // If it's a new client, validate KYC with AML (mock)
+    if (clientData.isNewClient !== false) {
+      const kycValidation = await mockAML.validateKYC({
+        clientId,
+        ...clientData.kycData,
+      });
+      kycStatus = kycValidation.valid ? 'approved' : 'pending';
+    }
     
     const client = new Client({
       clientId,
       ...clientData,
-      kycStatus: kycValidation.valid ? 'approved' : 'pending',
+      kycStatus,
     });
     
     await client.save();
     
-    logger.info('Client created', { clientId, name: client.clientName, kycStatus: client.kycStatus });
+    logger.info('Client created', { 
+      clientId, 
+      name: client.clientName, 
+      kycStatus: client.kycStatus,
+      isNewClient: clientData.isNewClient !== false 
+    });
     
     return client;
   },
@@ -127,7 +139,7 @@ const clientService = {
     return client;
   },
 
-  async requestClosure(clientId, userId) {
+  async requestClosure(clientId, userId, reason) {
     const client = await Client.findOne({ clientId });
     if (!client) {
       throw new Error('Client not found');
@@ -137,12 +149,43 @@ const clientService = {
       throw new Error('Client already closed');
     }
     
+    // Get user info for display
+    const user = await User.findOne({ userId });
+    const username = user ? `${user.firstName} ${user.lastName}` : userId;
+    
+    // Generate request ID
+    const requestId = `ACR-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    
+    // Create account closure request in authorization queue
+    const closureRequest = new AccountClosureRequest({
+      requestId,
+      clientId: client.clientId,
+      clientName: client.clientName,
+      requestedBy: userId,
+      requestedByUsername: username,
+      status: 'pending_approval',
+      reason: reason || 'Account closure requested',
+      history: [{
+        status: 'pending_approval',
+        userId,
+        timestamp: new Date(),
+        notes: `Account closure requested by ${username}`,
+      }],
+    });
+    
+    await closureRequest.save();
+    
+    // Update client status to pending_closure
     client.status = 'pending_closure';
     await client.save();
     
-    logger.info('Client closure requested', { clientId, userId });
+    logger.info('Account closure request created in authorization queue', { 
+      requestId, 
+      clientId, 
+      userId 
+    });
     
-    return client;
+    return { client, closureRequest };
   },
 
   async approveClosure(clientId, userId) {

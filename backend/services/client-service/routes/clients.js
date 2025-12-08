@@ -119,8 +119,13 @@ router.post(
   authorize('admin', 'maker'),
   async (req, res) => {
     try {
-      const client = await clientService.requestClosure(req.params.clientId, req.user.userId);
-      res.json(client);
+      const { reason } = req.body;
+      const result = await clientService.requestClosure(
+        req.params.clientId, 
+        req.user.userId,
+        reason
+      );
+      res.json(result);
     } catch (error) {
       logger.error('Error requesting closure:', error);
       res.status(500).json({ error: error.message });

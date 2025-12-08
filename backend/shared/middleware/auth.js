@@ -95,9 +95,16 @@ const authorize = (...roles) => {
     }
     
     // Check permission-based authorization for authorization queue
-    // If checker role is required, also allow users with 'approve_instructions' permission
-    if (roles.includes('checker') && userPermissions.includes('approve_instructions')) {
-      logger.info('Permission-based access granted', { userId: req.user.userId, role: userRole, permissions: userPermissions });
+    // If checker role is required, also allow users with 'approve_instructions' or 'approve_account_closures' permission
+    if (roles.includes('checker') && (
+      userPermissions.includes('approve_instructions') || 
+      userPermissions.includes('approve_account_closures')
+    )) {
+      logger.info('Permission-based access granted', { 
+        userId: req.user.userId, 
+        role: userRole, 
+        permissions: userPermissions.filter(p => p.includes('approve'))
+      });
       return next();
     }
     

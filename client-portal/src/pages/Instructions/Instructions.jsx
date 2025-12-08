@@ -38,12 +38,16 @@ const statusColors = {
   approved: 'success',
   rejected: 'error',
   completed: 'success',
+  settled: 'success', // Show as success (green) when settled
 };
 
 // Map backend status to client-facing status
 const getClientStatus = (status) => {
   if (status === 'pending_approval' || status === 'submitted') {
     return 'submitted';
+  }
+  if (status === 'settled') {
+    return 'settled';
   }
   return status || 'draft';
 };
@@ -343,7 +347,7 @@ export default function Instructions() {
 }
 
 function generateMockInstructions() {
-  const statuses = ['draft', 'submitted', 'pending', 'approved', 'completed'];
+  const statuses = ['draft', 'submitted', 'pending', 'approved', 'completed', 'settled'];
   const types = ['buy', 'sell', 'transfer'];
   const isins = ['NG000123456', 'NG000234567', 'NG000345678', 'NG000456789'];
   
@@ -354,7 +358,7 @@ function generateMockInstructions() {
     isin: isins[idx % isins.length],
     quantity: Math.floor(Math.random() * 100000) + 10000,
     price: Math.floor(Math.random() * 50) + 20,
-    status: statuses[Math.min(idx % statuses.length, 3)],
+    status: statuses[Math.min(idx % statuses.length, 4)],
     createdAt: new Date(Date.now() - idx * 86400000).toISOString(),
   }));
 }

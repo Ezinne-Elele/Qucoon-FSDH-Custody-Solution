@@ -55,7 +55,7 @@ const instructionSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['draft', 'submitted', 'pending_approval', 'approved', 'rejected', 'completed'],
+    enum: ['draft', 'submitted', 'pending_approval', 'approved', 'rejected', 'completed', 'settled'],
     default: 'draft',
     index: true,
   },

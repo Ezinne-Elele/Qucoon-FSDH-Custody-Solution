@@ -311,6 +311,7 @@ function generateMockNotifications() {
 
 function generateSingleNotification() {
   const titles = [
+    'Trade Settlement Completed',
     'New Trade Confirmation',
     'Corporate Action Reminder',
     'Statement Generated',
@@ -318,6 +319,7 @@ function generateSingleNotification() {
     'Market Alert',
   ];
   const messages = [
+    'Your trade has been successfully settled. Securities and cash have been processed.',
     'A new trade has been confirmed in your portfolio',
     'Corporate action deadline approaching',
     'Your monthly statement is ready',

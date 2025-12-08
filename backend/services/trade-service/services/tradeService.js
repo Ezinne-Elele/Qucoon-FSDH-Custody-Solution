@@ -7,6 +7,8 @@ const Exception = require('../../../shared/models/Exception');
 const AuditLog = require('../../../shared/models/AuditLog');
 const Counterparty = require('../../../shared/models/Counterparty');
 const SettlementInstruction = require('../../../shared/models/SettlementInstruction');
+const Client = require('../../../shared/models/Client');
+const Instruction = require('../../../shared/models/Instruction');
 const logger = require('../../../shared/config/logger');
 const axios = require('axios');
 
@@ -458,35 +460,51 @@ const generateSettlementInstruction = async (trade) => {
 };
 
 // ============================================
-// 3. FAILED SETTLEMENT EXCEPTION TRIGGERING
+// 3. AUTOMATIC EXCEPTION CREATION FOR TRADE FAILURES
 // ============================================
 
-const createFailedSettlementException = async (trade, reason) => {
+// Generic function to create exceptions for any trade failure
+const createTradeException = async (trade, reason, category = 'trade_settlement', severity = 'high', failurePoint = 'settlement') => {
   const exception = new Exception({
     exceptionId: `EXC-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
-    category: 'trade_settlement',
-    severity: 'high',
+    category,
+    severity,
     source: 'auto',
     tradeId: trade.tradeId,
     relatedEntity: {
       entityType: 'trade',
       entityId: trade.tradeId,
     },
-    description: `Failed settlement for trade ${trade.tradeId}: ${reason}`,
+    description: `Trade ${trade.tradeId} failed at ${failurePoint}: ${reason}`,
     status: 'open',
     sla: {
-      targetResolutionTime: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+      targetResolutionTime: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours SLA
     },
+    createdAt: new Date(),
   });
   
   await exception.save();
   
-  trade.exceptions.push({ exceptionId: exception.exceptionId, category: 'trade_settlement' });
+  // Link exception to trade
+  if (!trade.exceptions) {
+    trade.exceptions = [];
+  }
+  trade.exceptions.push({ exceptionId: exception.exceptionId, category });
   await trade.save();
   
-  logger.error('Failed settlement exception created', { tradeId: trade.tradeId, exceptionId: exception.exceptionId });
+  logger.error('Trade exception created', { 
+    tradeId: trade.tradeId, 
+    exceptionId: exception.exceptionId,
+    failurePoint,
+    reason 
+  });
   
   return exception;
+};
+
+// Legacy function for backward compatibility
+const createFailedSettlementException = async (trade, reason) => {
+  return createTradeException(trade, reason, 'trade_settlement', 'high', 'settlement');
 };
 
 // ============================================
@@ -592,18 +610,57 @@ const postGLEntry = async (trade) => {
 
 const sendSettlementNotification = async (trade) => {
   try {
+    // Get client email from Client model
+    const client = await Client.findOne({ clientId: trade.clientId });
+    if (!client || !client.kycData?.email) {
+      logger.warn('Client email not found for settlement notification', { 
+        tradeId: trade.tradeId, 
+        clientId: trade.clientId 
+      });
+      return;
+    }
+    
+    const recipientEmail = client.kycData.email;
     const account = await Account.findOne({ accountId: trade.accountId });
-    // In real system, get email from client record
-    const recipientEmail = `client-${trade.clientId}@example.com`;
+    const instrument = await Instrument.findOne({ isin: trade.isin });
+    
+    // Create detailed email body
+    const emailBody = `
+      Trade Settlement Complete
+
+      Trade ID: ${trade.tradeId}
+      Trade Date: ${new Date(trade.tradeDate).toLocaleDateString()}
+      Settlement Date: ${new Date(trade.settlementDate).toLocaleDateString()}
+      
+      Security: ${instrument?.name || trade.isin}
+      ISIN: ${trade.isin}
+      Quantity: ${trade.quantity.toLocaleString()} units
+      Price: ₦${trade.price.toLocaleString()}
+      Total Value: ₦${trade.totalValue.toLocaleString()}
+      
+      Trade Type: ${trade.tradeType === 'buy' ? 'Purchase' : 'Sale'}
+      Settlement Status: Settled
+      
+      Your trade has been successfully settled. The securities and cash have been processed.
+      
+      If you have any questions, please contact your relationship manager.
+      
+      Best regards,
+      FSDH Custody Services
+    `;
     
     await axios.post(`${MOCK_API_BASE}/smtp/send`, {
       recipientList: [recipientEmail],
       subject: `Trade Settlement Complete - ${trade.tradeId}`,
-      bodyContent: `Your trade ${trade.tradeId} has been successfully settled.`,
+      bodyContent: emailBody,
       attachment: null,
     });
     
-    logger.info('Settlement notification sent', { tradeId: trade.tradeId });
+    logger.info('Settlement notification sent to client', { 
+      tradeId: trade.tradeId, 
+      clientId: trade.clientId,
+      email: recipientEmail 
+    });
   } catch (error) {
     logger.error('Settlement notification failed', { tradeId: trade.tradeId, error: error.message });
     // Don't throw - notification failure shouldn't block settlement
@@ -745,6 +802,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -761,6 +820,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -784,6 +845,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -807,6 +870,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -830,6 +895,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -845,6 +912,8 @@ const tradeService = {
         afterState: { status: 'draft', reason: errorMsg },
         timestamp: new Date(),
       });
+      // Create exception for validation failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'validation');
       throw new Error(errorMsg);
     }
     
@@ -911,7 +980,15 @@ const tradeService = {
       trade.settlementStatus = 'matched';
       await trade.save();
     } else {
-      throw new Error('Trade matching failed');
+      const errorMsg = 'Trade matching failed - no external confirmation received';
+      // Create exception for matching failure
+      await createTradeException(trade, errorMsg, 'trade_settlement', 'high', 'matching');
+      // Update trade status to failed
+      await updateTradeLifecycle(trade, 'failed', userId, errorMsg, ipAddress);
+      trade.status = 'failed';
+      trade.settlementStatus = 'failed';
+      await trade.save();
+      throw new Error(errorMsg);
     }
     
     logger.info('Trade matched', { tradeId, userId });
@@ -1011,7 +1088,35 @@ const tradeService = {
       // Post to GL
       await postGLEntry(trade);
       
-      // Send notification
+      // Update instruction status to settled if trade was created from an instruction
+      if (trade.instructionId) {
+        try {
+          const instruction = await Instruction.findOne({ instructionId: trade.instructionId });
+          if (instruction) {
+            instruction.status = 'settled';
+            instruction.completedBy = userId || 'system';
+            instruction.history.push({
+              status: 'settled',
+              userId: userId || 'system',
+              timestamp: new Date(),
+              notes: `Trade ${trade.tradeId} settled successfully`,
+            });
+            await instruction.save();
+            logger.info('Instruction status updated to settled', { 
+              instructionId: trade.instructionId, 
+              tradeId 
+            });
+          }
+        } catch (error) {
+          logger.error('Failed to update instruction status', { 
+            instructionId: trade.instructionId, 
+            error: error.message 
+          });
+          // Don't fail settlement if instruction update fails
+        }
+      }
+      
+      // Send notification to client
       await sendSettlementNotification(trade);
       
       logger.info('Trade settled and post-settlement updates completed', { tradeId, userId });

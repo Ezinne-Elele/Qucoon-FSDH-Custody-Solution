@@ -49,7 +49,6 @@ const menuItems = [
   { text: 'Trade Operations', icon: <TradeIcon />, path: '/trades', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Instrument Coverage', icon: <CorporateIcon />, path: '/instruments', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Client Instructions', icon: <InstructionsIcon />, path: '/instructions', roles: ['admin', 'maker', 'checker', 'viewer'] },
-  { text: 'Authorization Queue', icon: <AuthorizationIcon />, path: '/authorization-queue', roles: ['admin', 'checker'] },
   { text: 'Settlement Instructions', icon: <SettlementIcon />, path: '/settlement-authorization', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Corporate Actions', icon: <CorporateIcon />, path: '/corporate-actions', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Income & Tax', icon: <IncomeIcon />, path: '/income-tax', roles: ['admin', 'checker'] },
@@ -59,6 +58,7 @@ const menuItems = [
   { text: 'Exceptions', icon: <ExceptionsIcon />, path: '/exceptions', roles: ['admin', 'maker', 'checker', 'viewer'] },
   { text: 'Reports', icon: <ReportsIcon />, path: '/reports', roles: ['admin', 'checker', 'viewer'] },
   { text: 'Compliance', icon: <ComplianceIcon />, path: '/compliance', roles: ['admin', 'checker'] },
+  { text: 'Authorization Queue', icon: <AuthorizationIcon />, path: '/authorization-queue', roles: ['admin', 'checker'] },
   { text: 'Users', icon: <UsersIcon />, path: '/users', roles: ['admin'] },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings', roles: ['admin'] },
 ];

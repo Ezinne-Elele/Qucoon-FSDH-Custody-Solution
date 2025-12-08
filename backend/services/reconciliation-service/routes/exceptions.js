@@ -95,17 +95,22 @@ router.post(
   }
 );
 
-// Approve exception closure
+// Escalate exception
 router.post(
-  '/:exceptionId/approve',
+  '/:exceptionId/escalate',
   authenticate,
-  authorize('admin'),
+  authorize('admin', 'checker'),
   async (req, res) => {
     try {
-      const exception = await exceptionService.approveClosure(req.params.exceptionId, req.user.userId);
+      const { reason } = req.body;
+      const exception = await exceptionService.escalateException(
+        req.params.exceptionId,
+        req.user.userId,
+        reason
+      );
       res.json(exception);
     } catch (error) {
-      logger.error('Error approving exception closure:', error);
+      logger.error('Error escalating exception:', error);
       res.status(500).json({ error: error.message });
     }
   }

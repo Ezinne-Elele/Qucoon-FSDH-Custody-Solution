@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Tabs, Tab, Typography } from '@mui/material';
 import UserManagement from './UserManagement';
+import ViewUsers from './ViewUsers';
 
 function TabPanel({ children, value, index }) {
   return (
@@ -32,10 +33,15 @@ export default function Users() {
       </Typography>
 
       <Tabs value={tabValue} onChange={handleTabChange} sx={{ mb: 3 }}>
+        <Tab label="View Users" />
         <Tab label="Manage Users" />
       </Tabs>
 
       <TabPanel value={tabValue} index={0}>
+        <ViewUsers />
+      </TabPanel>
+
+      <TabPanel value={tabValue} index={1}>
         <UserManagement />
       </TabPanel>
     </Box>

@@ -23,6 +23,11 @@ import {
   DialogContent,
   DialogActions,
   InputAdornment,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Collapse,
 } from '@mui/material';
 import {
   Search,
@@ -31,6 +36,8 @@ import {
   Eye,
   RefreshCw,
   Clock,
+  Filter,
+  X,
 } from 'lucide-react';
 import { authorizationService } from '../../services/authorizationService';
 
@@ -60,6 +67,13 @@ export default function AuthorizationQueue() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  
+  // Filter states
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [moduleFilter, setModuleFilter] = useState('all');
+  const [actionFilter, setActionFilter] = useState('all');
+  const [makerFilter, setMakerFilter] = useState('');
 
   useEffect(() => {
     fetchAuthorizations();
@@ -72,34 +86,88 @@ export default function AuthorizationQueue() {
     setError('');
     try {
       const response = await authorizationService.getPendingAuthorizations({ page: 1, limit: 100 });
-      setAuthorizations(response.authorizations || response.instructions || []);
+      // Handle different response formats
+      const auths = response?.authorizations || response?.instructions || response || [];
+      setAuthorizations(Array.isArray(auths) ? auths : []);
     } catch (err) {
+      console.error('Error fetching authorizations:', err);
       if (err.response?.status === 403) {
         setError('Access denied. You need checker or admin role to view authorizations.');
+      } else if (err.code === 'ERR_NETWORK' || !err.response) {
+        setError('Unable to connect to the server. Please check if the backend is running.');
       } else {
         setError(err.message || 'Failed to load pending authorizations');
       }
-      console.error('Error fetching authorizations:', err);
+      setAuthorizations([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
   };
 
   const filteredAuthorizations = useMemo(() => {
+    if (!Array.isArray(authorizations)) return [];
     return authorizations.filter((auth) => {
+      if (!auth) return false;
+      // Search filter
       const searchLower = searchTerm.toLowerCase();
       const matchesSearch =
+        !searchTerm ||
         auth.instructionId?.toLowerCase().includes(searchLower) ||
+        auth.requestId?.toLowerCase().includes(searchLower) ||
         auth.clientId?.toLowerCase().includes(searchLower) ||
+        auth.clientName?.toLowerCase().includes(searchLower) ||
         auth.maker?.toLowerCase().includes(searchLower) ||
         auth.module?.toLowerCase().includes(searchLower) ||
         auth.action?.toLowerCase().includes(searchLower) ||
         auth.isin?.toLowerCase().includes(searchLower) ||
         auth.instrumentName?.toLowerCase().includes(searchLower) ||
         auth.status?.toLowerCase().includes(searchLower);
-      return matchesSearch;
+      
+      // Status filter
+      const matchesStatus = statusFilter === 'all' || auth.status === statusFilter;
+      
+      // Module filter
+      const matchesModule = moduleFilter === 'all' || auth.module === moduleFilter;
+      
+      // Action filter
+      const matchesAction = actionFilter === 'all' || auth.action === actionFilter;
+      
+      // Maker filter
+      const makerLower = (auth.maker || '').toLowerCase();
+      const matchesMaker = !makerFilter || makerLower.includes(makerFilter.toLowerCase());
+      
+      return matchesSearch && matchesStatus && matchesModule && matchesAction && matchesMaker;
     });
-  }, [authorizations, searchTerm]);
+  }, [authorizations, searchTerm, statusFilter, moduleFilter, actionFilter, makerFilter]);
+  
+  // Get unique values for filter options
+  const uniqueStatuses = useMemo(() => {
+    if (!Array.isArray(authorizations)) return [];
+    const statuses = [...new Set(authorizations.map(auth => auth?.status).filter(Boolean))];
+    return statuses.sort();
+  }, [authorizations]);
+  
+  const uniqueModules = useMemo(() => {
+    if (!Array.isArray(authorizations)) return [];
+    const modules = [...new Set(authorizations.map(auth => auth?.module).filter(Boolean))];
+    return modules.sort();
+  }, [authorizations]);
+  
+  const uniqueActions = useMemo(() => {
+    if (!Array.isArray(authorizations)) return [];
+    const actions = [...new Set(authorizations.map(auth => auth?.action).filter(Boolean))];
+    return actions.sort();
+  }, [authorizations]);
+  
+  const clearFilters = () => {
+    setStatusFilter('all');
+    setModuleFilter('all');
+    setActionFilter('all');
+    setMakerFilter('');
+    setSearchTerm('');
+  };
+  
+  const hasActiveFilters = statusFilter !== 'all' || moduleFilter !== 'all' || actionFilter !== 'all' || makerFilter || searchTerm;
 
   const handleViewDetails = (auth) => {
     setSelectedAuth(auth);
@@ -126,11 +194,23 @@ export default function AuthorizationQueue() {
     
     setActionLoading(true);
     try {
-      const result = await authorizationService.approveAuthorization(selectedAuth.instructionId, comments);
-      addNotification(
-        `Instruction ${selectedAuth.instructionId} approved. Trade ${result.trade?.tradeId} created.`,
-        'success'
+      const result = await authorizationService.approveAuthorization(
+        selectedAuth.instructionId || selectedAuth.requestId, 
+        comments,
+        selectedAuth.type
       );
+      const authId = selectedAuth.instructionId || selectedAuth.requestId;
+      if (selectedAuth.type === 'account_closure') {
+        addNotification(
+          `Account closure request ${authId} approved. Client account has been closed.`,
+          'success'
+        );
+      } else {
+        addNotification(
+          `Instruction ${authId} approved. Trade ${result.trade?.tradeId} created.`,
+          'success'
+        );
+      }
       setApproveDialogOpen(false);
       setViewDialogOpen(false);
       setSelectedAuth(null);
@@ -151,8 +231,17 @@ export default function AuthorizationQueue() {
     
     setActionLoading(true);
     try {
-      await authorizationService.rejectAuthorization(selectedAuth.instructionId, rejectionReason);
-      addNotification(`Instruction ${selectedAuth.instructionId} rejected`, 'info');
+      await authorizationService.rejectAuthorization(
+        selectedAuth.instructionId || selectedAuth.requestId, 
+        rejectionReason,
+        selectedAuth.type
+      );
+      const authId = selectedAuth.instructionId || selectedAuth.requestId;
+      if (selectedAuth.type === 'account_closure') {
+        addNotification(`Account closure request ${authId} rejected`, 'info');
+      } else {
+        addNotification(`Instruction ${authId} rejected`, 'info');
+      }
       setRejectDialogOpen(false);
       setViewDialogOpen(false);
       setSelectedAuth(null);
@@ -233,13 +322,13 @@ export default function AuthorizationQueue() {
 
       <Card>
         <CardContent>
-          <Box display="flex" gap={2} mb={2}>
+          <Box display="flex" gap={2} mb={2} flexWrap="wrap" alignItems="center">
             <TextField
               placeholder="Search by instruction ID, maker, module, action, status..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               size="small"
-              fullWidth
+              sx={{ flexGrow: 1, minWidth: '250px' }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -248,7 +337,103 @@ export default function AuthorizationQueue() {
                 ),
               }}
             />
+            <Button
+              variant={filtersOpen ? 'contained' : 'outlined'}
+              startIcon={<Filter size={16} />}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+              size="small"
+            >
+              Filters
+            </Button>
+            {hasActiveFilters && (
+              <Button
+                variant="outlined"
+                color="inherit"
+                startIcon={<X size={16} />}
+                onClick={clearFilters}
+                size="small"
+              >
+                Clear
+              </Button>
+            )}
           </Box>
+
+          {/* Filter Panel */}
+          <Collapse in={filtersOpen}>
+            <Box
+              sx={{
+                p: 2,
+                mb: 2,
+                border: '1px solid hsl(214, 32%, 91%)',
+                borderRadius: 1,
+                backgroundColor: 'hsl(210, 40%, 98%)',
+              }}
+            >
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={6} md={3}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Status</InputLabel>
+                    <Select
+                      value={statusFilter}
+                      label="Status"
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                    >
+                      <MenuItem value="all">All Statuses</MenuItem>
+                      {uniqueStatuses.map((status) => (
+                        <MenuItem key={status} value={status}>
+                          {status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Module</InputLabel>
+                    <Select
+                      value={moduleFilter}
+                      label="Module"
+                      onChange={(e) => setModuleFilter(e.target.value)}
+                    >
+                      <MenuItem value="all">All Modules</MenuItem>
+                      {uniqueModules.map((module) => (
+                        <MenuItem key={module} value={module}>
+                          {module}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Action</InputLabel>
+                    <Select
+                      value={actionFilter}
+                      label="Action"
+                      onChange={(e) => setActionFilter(e.target.value)}
+                    >
+                      <MenuItem value="all">All Actions</MenuItem>
+                      {uniqueActions.map((action) => (
+                        <MenuItem key={action} value={action}>
+                          {action}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6} md={3}>
+                  <TextField
+                    label="Maker"
+                    value={makerFilter}
+                    onChange={(e) => setMakerFilter(e.target.value)}
+                    size="small"
+                    fullWidth
+                    placeholder="Filter by maker..."
+                  />
+                </Grid>
+              </Grid>
+            </Box>
+          </Collapse>
 
           <TableContainer component={Paper} sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
             <Table size="small">
@@ -281,16 +466,17 @@ export default function AuthorizationQueue() {
                         })
                       : '-';
                     
-                    // Determine maker: if it's a client instruction, show clientId, otherwise show submittedBy/createdBy
-                    const maker = auth.clientId || auth.submittedBy || auth.createdBy || 'N/A';
-                    const module = 'Client Instruction Module';
-                    const action = 'Instruction Approval';
-                    
                     // Generate Queue ID based on index (1-based)
                     const queueId = `QUEUE-${String(index + 1).padStart(3, '0')}`;
+                    const authId = auth.instructionId || auth.requestId || auth.id;
+                    
+                    // Get maker, module, and action from auth object
+                    const maker = auth.maker || auth.clientId || auth.requestedByUsername || auth.requestedBy || 'N/A';
+                    const module = auth.module || 'N/A';
+                    const action = auth.action || 'N/A';
 
                     return (
-                      <TableRow key={auth.instructionId}>
+                      <TableRow key={authId}>
                         <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>
                           {queueId}
                         </TableCell>
@@ -348,14 +534,14 @@ export default function AuthorizationQueue() {
       <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>
           <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-            Client Instruction Details
+            {selectedAuth?.type === 'account_closure' ? 'Account Closure Request Details' : 'Client Instruction Details'}
           </Typography>
           <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', fontFamily: 'monospace' }}>
-            {selectedAuth?.instructionId}
+            {selectedAuth?.instructionId || selectedAuth?.requestId}
           </Typography>
         </DialogTitle>
         <DialogContent>
-          {selectedAuth && (
+          {selectedAuth && selectedAuth.type === 'account_closure' ? (
             <Box sx={{ mt: 2 }}>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
@@ -368,10 +554,64 @@ export default function AuthorizationQueue() {
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
+                    Client Name
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    {selectedAuth.clientName}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
+                    Requested By
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    {selectedAuth.maker || selectedAuth.requestedByUsername || selectedAuth.requestedBy}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
+                    Status
+                  </Typography>
+                  <Chip
+                    label={selectedAuth.status?.replace('_', ' ')}
+                    size="small"
+                    sx={{
+                      background: statusColors[selectedAuth.status]?.bg || statusColors.pending_approval.bg,
+                      color: statusColors[selectedAuth.status]?.color || statusColors.pending_approval.color,
+                      fontWeight: 600,
+                      textTransform: 'capitalize',
+                    }}
+                  />
+                </Grid>
+                {selectedAuth.reason && (
+                  <Grid item xs={12}>
+                    <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
+                      Reason for Closure
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 0.5, color: 'hsl(222, 20%, 40%)' }}>
+                      {selectedAuth.reason}
+                    </Typography>
+                  </Grid>
+                )}
+              </Grid>
+            </Box>
+          ) : selectedAuth ? (
+            <Box sx={{ mt: 2 }}>
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
+                    Client ID
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    {selectedAuth.clientId || 'N/A'}
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
                     Instruction Type
                   </Typography>
                   <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.instructionType?.toUpperCase()}
+                    {selectedAuth.instructionType?.toUpperCase() || 'N/A'}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
@@ -382,7 +622,7 @@ export default function AuthorizationQueue() {
                     {selectedAuth.instrumentName || 'N/A'}
                   </Typography>
                   <Typography variant="caption" sx={{ fontFamily: 'monospace', color: 'hsl(222, 20%, 40%)' }}>
-                    {selectedAuth.isin}
+                    {selectedAuth.isin || 'N/A'}
                   </Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
@@ -450,6 +690,12 @@ export default function AuthorizationQueue() {
                 )}
               </Grid>
             </Box>
+          ) : (
+            <Box sx={{ mt: 2, p: 2 }}>
+              <Typography variant="body2" color="text.secondary">
+                No details available
+              </Typography>
+            </Box>
           )}
         </DialogContent>
         <DialogActions sx={{ p: 2, gap: 1 }}>
@@ -475,13 +721,17 @@ export default function AuthorizationQueue() {
 
       {/* Approve Dialog */}
       <Dialog open={approveDialogOpen} onClose={() => setApproveDialogOpen(false)}>
-        <DialogTitle>Approve Client Instruction</DialogTitle>
+        <DialogTitle>Approve {selectedAuth?.type === 'account_closure' ? 'Account Closure' : 'Client Instruction'}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            Instruction ID: <strong>{selectedAuth?.instructionId}</strong>
+            {selectedAuth?.type === 'account_closure' 
+              ? `Request ID: ${selectedAuth?.requestId}`
+              : `Instruction ID: ${selectedAuth?.instructionId}`}
           </Typography>
           <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            This will create a trade in draft status. The trade will need to be validated before settlement.
+            {selectedAuth?.type === 'account_closure'
+              ? 'This will permanently close the client account. This action cannot be undone.'
+              : 'This will create a trade in draft status. The trade will need to be validated before settlement.'}
           </Typography>
           <TextField
             label="Comments (Optional)"
@@ -498,17 +748,19 @@ export default function AuthorizationQueue() {
             Cancel
           </Button>
           <Button onClick={submitApproval} variant="contained" color="success" disabled={actionLoading}>
-            {actionLoading ? <CircularProgress size={20} /> : 'Approve & Create Trade'}
+            {actionLoading ? <CircularProgress size={20} /> : selectedAuth?.type === 'account_closure' ? 'Approve Closure' : 'Approve & Create Trade'}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Reject Dialog */}
       <Dialog open={rejectDialogOpen} onClose={() => setRejectDialogOpen(false)}>
-        <DialogTitle>Reject Client Instruction</DialogTitle>
+        <DialogTitle>Reject {selectedAuth?.type === 'account_closure' ? 'Account Closure' : 'Client Instruction'}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            Instruction ID: <strong>{selectedAuth?.instructionId}</strong>
+            {selectedAuth?.type === 'account_closure' 
+              ? `Request ID: ${selectedAuth?.requestId}`
+              : `Instruction ID: ${selectedAuth?.instructionId}`}
           </Typography>
           <TextField
             label="Rejection Reason *"

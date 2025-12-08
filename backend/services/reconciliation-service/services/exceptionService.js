@@ -100,12 +100,12 @@ const exceptionService = {
       throw new Error('Exception not found');
     }
     
-    if (exception.status === 'closed') {
-      throw new Error('Cannot assign closed exception');
+    if (exception.status === 'resolved') {
+      throw new Error('Cannot assign resolved exception');
     }
     
     exception.assignedTo = assignedTo;
-    exception.status = 'assigned';
+    // Keep status as 'open' when assigned (status only changes to resolved or escalated)
     
     exception.history.push({
       action: 'assigned',
@@ -117,6 +117,33 @@ const exceptionService = {
     await exception.save();
     
     logger.info('Exception assigned', { exceptionId, assignedTo, userId });
+    
+    return exception;
+  },
+
+  async escalateException(exceptionId, userId, reason) {
+    const exception = await Exception.findOne({ exceptionId });
+    if (!exception) {
+      throw new Error('Exception not found');
+    }
+    
+    if (exception.status === 'resolved') {
+      throw new Error('Cannot escalate resolved exception');
+    }
+    
+    exception.status = 'escalated';
+    exception.escalationLevel = (exception.escalationLevel || 0) + 1;
+    
+    exception.history.push({
+      action: 'escalated',
+      userId,
+      timestamp: new Date(),
+      notes: reason || `Exception escalated to level ${exception.escalationLevel}`,
+    });
+    
+    await exception.save();
+    
+    logger.info('Exception escalated', { exceptionId, escalationLevel: exception.escalationLevel, userId });
     
     return exception;
   },
@@ -156,40 +183,11 @@ const exceptionService = {
     return exception;
   },
 
-  async approveClosure(exceptionId, userId) {
-    const exception = await Exception.findOne({ exceptionId });
-    if (!exception) {
-      throw new Error('Exception not found');
-    }
-    
-    if (exception.status !== 'resolved') {
-      throw new Error('Exception must be resolved before closure approval');
-    }
-    
-    exception.status = 'closed';
-    exception.approvedBy = userId;
-    
-    exception.history.push({
-      action: 'closed',
-      userId,
-      timestamp: new Date(),
-      notes: 'Exception closed and approved',
-    });
-    
-    await exception.save();
-    
-    logger.info('Exception closed', { exceptionId, userId });
-    
-    return exception;
-  },
-
   async getDashboardSummary() {
-    const [open, assigned, inProgress, resolved, closed] = await Promise.all([
+    const [open, resolved, escalated] = await Promise.all([
       Exception.countDocuments({ status: 'open' }),
-      Exception.countDocuments({ status: 'assigned' }),
-      Exception.countDocuments({ status: 'in_progress' }),
       Exception.countDocuments({ status: 'resolved' }),
-      Exception.countDocuments({ status: 'closed' }),
+      Exception.countDocuments({ status: 'escalated' }),
     ]);
     
     const byCategory = await Exception.aggregate([
@@ -202,17 +200,15 @@ const exceptionService = {
     
     const slaBreached = await Exception.countDocuments({
       'sla.breached': true,
-      status: { $ne: 'closed' },
+      status: { $ne: 'resolved' },
     });
     
     return {
       summary: {
         open,
-        assigned,
-        inProgress,
         resolved,
-        closed,
-        total: open + assigned + inProgress + resolved + closed,
+        escalated,
+        total: open + resolved + escalated,
         slaBreached,
       },
       byCategory: byCategory.reduce((acc, item) => {

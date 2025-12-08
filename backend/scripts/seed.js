@@ -20,6 +20,7 @@ const Collateral = require('../shared/models/Collateral');
 const Instruction = require('../shared/models/Instruction');
 const SettlementInstruction = require('../shared/models/SettlementInstruction');
 const Counterparty = require('../shared/models/Counterparty');
+const AccountClosureRequest = require('../shared/models/AccountClosureRequest');
 
 const generateISIN = () => {
   return faker.string.alphanumeric(12).toUpperCase();
@@ -36,7 +37,7 @@ const seedUsers = async () => {
       firstName: 'System',
       lastName: 'Administrator',
       role: 'admin',
-      permissions: ['approve_instructions', 'manage_users', 'view_all', 'manage_settings'],
+      permissions: ['approve_instructions', 'approve_account_closures', 'manage_users', 'view_all', 'manage_settings'],
       mfaEnabled: true,
       isActive: true,
     },
@@ -645,7 +646,7 @@ const seedExceptions = async () => {
       severity: faker.helpers.arrayElement(['low', 'medium', 'high']),
       source: 'auto',
       description: faker.lorem.sentence(),
-      status: faker.helpers.arrayElement(['open', 'assigned', 'in_progress', 'resolved']),
+      status: faker.helpers.arrayElement(['open', 'resolved', 'escalated']),
       assignedTo: faker.helpers.arrayElement(['settlement-team', 'reconciliation-team', 'operations-team']),
       sla: {
         targetResolutionTime: faker.date.future({ days: 1 }),
@@ -1001,6 +1002,74 @@ const seedSettlementInstructions = async () => {
   logger.info(`Seeded ${trades.length} settlement instructions`);
 };
 
+const seedAccountClosureRequests = async () => {
+  logger.info('Seeding account closure requests...');
+  
+  // Clear existing closure requests
+  await AccountClosureRequest.deleteMany({});
+  
+  // Get some active clients
+  const clients = await Client.find({ status: 'active' }).limit(5);
+  if (clients.length === 0) {
+    logger.warn('No active clients found, skipping account closure request seeding');
+    return;
+  }
+  
+  // Get some users who can request closures (makers/admins)
+  const users = await User.find({ 
+    role: { $in: ['maker', 'admin'] },
+    isActive: true 
+  }).limit(3);
+  
+  if (users.length === 0) {
+    logger.warn('No maker/admin users found, skipping account closure request seeding');
+    return;
+  }
+  
+  const closureReasons = [
+    'Client requested account closure due to business restructuring',
+    'Account closure requested - client no longer requires custody services',
+    'Client account closure - portfolio consolidation',
+    'Account closure due to regulatory requirements',
+    'Client requested closure - moving to another custodian',
+  ];
+  
+  // Create 5 pending account closure requests
+  for (let i = 0; i < Math.min(5, clients.length); i++) {
+    const client = clients[i];
+    const user = faker.helpers.arrayElement(users);
+    const username = `${user.firstName} ${user.lastName}`;
+    
+    // Generate request ID
+    const requestId = `ACR-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    
+    const closureRequest = new AccountClosureRequest({
+      requestId,
+      clientId: client.clientId,
+      clientName: client.clientName,
+      requestedBy: user.userId,
+      requestedByUsername: username,
+      status: 'pending_approval',
+      reason: faker.helpers.arrayElement(closureReasons),
+      history: [{
+        status: 'pending_approval',
+        userId: user.userId,
+        timestamp: new Date(Date.now() - i * 86400000), // Stagger creation dates
+        notes: `Account closure requested by ${username}`,
+      }],
+      createdAt: new Date(Date.now() - i * 86400000),
+    });
+    
+    await closureRequest.save();
+    
+    // Update client status to pending_closure
+    client.status = 'pending_closure';
+    await client.save();
+  }
+  
+  logger.info(`Seeded ${Math.min(5, clients.length)} account closure requests`);
+};
+
 const seed = async () => {
   try {
     await connectDB();
@@ -1021,6 +1090,7 @@ const seed = async () => {
       CashBalance.deleteMany({}),
       Account.deleteMany({}),
       SettlementInstruction.deleteMany({}),
+      AccountClosureRequest.deleteMany({}),
     ]);
     await Promise.all([
       User.deleteMany({}),
@@ -1044,6 +1114,7 @@ const seed = async () => {
     await seedBilling();
     await seedCollateral();
     await seedSettlementInstructions();
+    await seedAccountClosureRequests();
     
     logger.info('Database seeding completed successfully!');
     

@@ -39,21 +39,33 @@ router.get('/:authorizationId', authenticate, authorize(['checker', 'admin']), a
   }
 });
 
-// Approve client instruction
+// Approve authorization (instruction or account closure)
 router.post('/:authorizationId/approve', authenticate, authorize(['checker', 'admin']), async (req, res) => {
   try {
-    const { comments } = req.body;
+    const { comments, type } = req.body;
     const userId = req.user.userId || req.user.id;
     const userRole = req.user.role || 'checker';
     const ipAddress = req.ip || req.connection.remoteAddress;
     
-    const result = await authorizationService.approveClientInstruction(
-      req.params.authorizationId,
-      userId,
-      userRole,
-      comments,
-      ipAddress
-    );
+    let result;
+    if (type === 'account_closure') {
+      result = await authorizationService.approveAccountClosure(
+        req.params.authorizationId,
+        userId,
+        userRole,
+        comments,
+        ipAddress
+      );
+    } else {
+      // Default to client instruction
+      result = await authorizationService.approveClientInstruction(
+        req.params.authorizationId,
+        userId,
+        userRole,
+        comments,
+        ipAddress
+      );
+    }
     
     res.json(result);
   } catch (error) {
@@ -62,10 +74,10 @@ router.post('/:authorizationId/approve', authenticate, authorize(['checker', 'ad
   }
 });
 
-// Reject client instruction
+// Reject authorization (instruction or account closure)
 router.post('/:authorizationId/reject', authenticate, authorize(['checker', 'admin']), async (req, res) => {
   try {
-    const { rejectionReason } = req.body;
+    const { rejectionReason, type } = req.body;
     if (!rejectionReason) {
       return res.status(400).json({ error: 'Rejection reason is required' });
     }
@@ -74,15 +86,27 @@ router.post('/:authorizationId/reject', authenticate, authorize(['checker', 'adm
     const userRole = req.user.role || 'checker';
     const ipAddress = req.ip || req.connection.remoteAddress;
     
-    const instruction = await authorizationService.rejectClientInstruction(
-      req.params.authorizationId,
-      userId,
-      userRole,
-      rejectionReason,
-      ipAddress
-    );
+    let result;
+    if (type === 'account_closure') {
+      result = await authorizationService.rejectAccountClosure(
+        req.params.authorizationId,
+        userId,
+        userRole,
+        rejectionReason,
+        ipAddress
+      );
+    } else {
+      // Default to client instruction
+      result = await authorizationService.rejectClientInstruction(
+        req.params.authorizationId,
+        userId,
+        userRole,
+        rejectionReason,
+        ipAddress
+      );
+    }
     
-    res.json(instruction);
+    res.json(result);
   } catch (error) {
     logger.error('Error rejecting authorization:', error);
     res.status(500).json({ error: error.message });

@@ -2,41 +2,46 @@ const Instruction = require('../../../shared/models/Instruction');
 const Trade = require('../../../shared/models/Trade');
 const AuditLog = require('../../../shared/models/AuditLog');
 const Account = require('../../../shared/models/Account');
+const AccountClosureRequest = require('../../../shared/models/AccountClosureRequest');
+const Client = require('../../../shared/models/Client');
 const logger = require('../../../shared/config/logger');
 const tradeService = require('./tradeService');
 
 const authorizationService = {
-  // Get all pending authorizations (instructions that need approval)
+  // Get all pending authorizations (instructions and account closures that need approval)
   async getPendingAuthorizations({ page = 1, limit = 50 }) {
-    const query = {
-      status: 'pending_approval', // Only show pending_approval status
-    };
-    
     const skip = (page - 1) * limit;
     
-    const [instructions, total] = await Promise.all([
-      Instruction.find(query)
+    // Get pending instructions
+    const [instructions, instructionCount] = await Promise.all([
+      Instruction.find({ status: 'pending_approval' })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit),
-      Instruction.countDocuments(query),
+      Instruction.countDocuments({ status: 'pending_approval' }),
     ]);
     
-    return {
-      authorizations: instructions.map(inst => {
-        // Determine maker: for client instructions, show clientId; for staff-initiated, show submittedBy/createdBy
+    // Get pending account closure requests
+    const [closureRequests, closureCount] = await Promise.all([
+      AccountClosureRequest.find({ status: 'pending_approval' })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      AccountClosureRequest.countDocuments({ status: 'pending_approval' }),
+    ]);
+    
+    // Combine and sort by creation date
+    const allAuthorizations = [
+      ...instructions.map(inst => {
         const maker = inst.clientId || inst.submittedBy || inst.createdBy || 'N/A';
-        const module = 'Client Instruction Module';
-        const action = 'Instruction Approval';
-        
         return {
           id: inst.instructionId,
           type: 'client_instruction',
           instructionId: inst.instructionId,
           clientId: inst.clientId,
-          maker, // The user/client that initiated the request
-          module, // Module where request originated
-          action, // Action name
+          maker,
+          module: 'Client Instruction Module',
+          action: 'Instruction Approval',
           instructionType: inst.instructionType,
           isin: inst.isin,
           instrumentName: inst.instrumentName,
@@ -54,6 +59,29 @@ const authorizationService = {
           history: inst.history,
         };
       }),
+      ...closureRequests.map(req => ({
+        id: req.requestId,
+        type: 'account_closure',
+        requestId: req.requestId,
+        clientId: req.clientId,
+        clientName: req.clientName,
+        maker: req.requestedByUsername || req.requestedBy,
+        module: 'Client Account Management',
+        action: 'Account Closure Approval',
+        status: req.status,
+        reason: req.reason,
+        createdAt: req.createdAt,
+        requestedBy: req.requestedBy,
+        requestedByUsername: req.requestedByUsername,
+        checkerComments: req.checkerComments,
+        history: req.history,
+      })),
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    const total = instructionCount + closureCount;
+    
+    return {
+      authorizations: allAuthorizations.slice(0, limit),
       pagination: {
         page,
         limit,
@@ -67,6 +95,9 @@ const authorizationService = {
   async getAuthorizationById(authorizationId, type = 'client_instruction') {
     if (type === 'client_instruction') {
       return Instruction.findOne({ instructionId: authorizationId });
+    }
+    if (type === 'account_closure') {
+      return AccountClosureRequest.findOne({ requestId: authorizationId });
     }
     throw new Error('Unknown authorization type');
   },
@@ -189,6 +220,103 @@ const authorizationService = {
     logger.info('Client instruction rejected', { instructionId, userId, reason: rejectionReason });
     
     return instruction;
+  },
+
+  // Approve account closure request
+  async approveAccountClosure(requestId, userId, userRole, comments, ipAddress) {
+    const request = await AccountClosureRequest.findOne({ requestId });
+    
+    if (!request) {
+      throw new Error('Account closure request not found');
+    }
+    
+    if (request.status !== 'pending_approval') {
+      throw new Error(`Account closure cannot be approved. Current status: ${request.status}`);
+    }
+    
+    // Update client status to closed
+    const client = await Client.findOne({ clientId: request.clientId });
+    if (!client) {
+      throw new Error('Client not found');
+    }
+    
+    client.status = 'closed';
+    await client.save();
+    
+    // Update request status
+    request.status = 'approved';
+    request.approvedBy = userId;
+    request.checkerComments = comments || 'Account closure approved';
+    request.history.push({
+      status: 'approved',
+      userId,
+      timestamp: new Date(),
+      notes: `Approved by ${userRole}: ${comments || 'Account closure approved'}`,
+    });
+    await request.save();
+    
+    // Log audit
+    await AuditLog.create({
+      action: 'account_closure_approved',
+      userId,
+      userRole,
+      ipAddress,
+      beforeState: { status: request.status, requestId, clientId: request.clientId },
+      afterState: { status: 'approved', clientStatus: 'closed' },
+      timestamp: new Date(),
+    });
+    
+    logger.info('Account closure approved', { requestId, clientId: request.clientId, userId });
+    
+    return { request, client };
+  },
+
+  // Reject account closure request
+  async rejectAccountClosure(requestId, userId, userRole, rejectionReason, ipAddress) {
+    const request = await AccountClosureRequest.findOne({ requestId });
+    
+    if (!request) {
+      throw new Error('Account closure request not found');
+    }
+    
+    if (request.status !== 'pending_approval') {
+      throw new Error(`Account closure cannot be rejected. Current status: ${request.status}`);
+    }
+    
+    // Update client status back to active
+    const client = await Client.findOne({ clientId: request.clientId });
+    if (client && client.status === 'pending_closure') {
+      client.status = 'active';
+      await client.save();
+    }
+    
+    // Update request status
+    request.status = 'rejected';
+    request.rejectedBy = userId;
+    request.rejectionReason = rejectionReason;
+    request.checkerComments = rejectionReason;
+    request.history.push({
+      status: 'rejected',
+      userId,
+      timestamp: new Date(),
+      notes: `Rejected by ${userRole}: ${rejectionReason}`,
+    });
+    await request.save();
+    
+    // Log audit
+    await AuditLog.create({
+      action: 'account_closure_rejected',
+      userId,
+      userRole,
+      ipAddress,
+      beforeState: { status: request.status, requestId, clientId: request.clientId },
+      afterState: { status: 'rejected', reason: rejectionReason },
+      timestamp: new Date(),
+    });
+    
+    logger.info('Account closure rejected', { requestId, clientId: request.clientId, userId, reason: rejectionReason });
+    
+    return { request, client };
   },
 };
 
