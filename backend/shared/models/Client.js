@@ -39,14 +39,34 @@ const clientSchema = new mongoose.Schema({
   portfolios: [{
     portfolioId: { type: String, required: true },
     portfolioName: { type: String, required: true },
+    aum: { type: Number, default: 0 },
     subAccounts: [{
       subAccountId: { type: String },
       subAccountName: { type: String },
     }],
   }],
+  assets: [{
+    name: { type: String, required: true },
+    isin: { type: String },
+    assetType: { type: String },
+    value: { type: Number, default: 0 },
+    currency: { type: String, default: 'NGN' },
+  }],
   restrictions: [{
     type: String,
   }],
+  accountManager: {
+    type: String,
+  },
+  contactEmail: {
+    type: String,
+  },
+  contactPhone: {
+    type: String,
+  },
+  address: {
+    type: String,
+  },
   status: {
     type: String,
     enum: ['active', 'suspended', 'closed', 'pending_closure'],

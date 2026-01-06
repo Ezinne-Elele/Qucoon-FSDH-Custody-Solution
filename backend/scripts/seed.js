@@ -113,9 +113,77 @@ const seedUsers = async () => {
 const seedClients = async () => {
   logger.info('Seeding clients...');
   
+  const portfolioNames = ['Core Holdings', 'Liquidity Sleeve', 'Growth Portfolio', 'Income Portfolio'];
+  const subAccountTypes = ['NGX-CUSTODY', 'CSCS-SETTLEMENT', 'FX-ALT', 'BOND-CUSTODY'];
+  
   for (let i = 0; i < 10; i++) {
-    const portfolioValue = faker.number.float({ min: 5_000_000, max: 150_000_000, fractionDigits: 2 });
     const cashBalance = faker.number.float({ min: 500_000, max: 25_000_000, fractionDigits: 2 });
+
+    const assetSplits = [0.4, 0.35, 0.25];
+    const baseValue = faker.number.float({ min: 5_000_000, max: 150_000_000, fractionDigits: 2 });
+    const assets = [
+      {
+        name: 'FGN Bond',
+        isin: `NGFGN-${faker.string.alphanumeric(6).toUpperCase()}`,
+        assetType: 'bond',
+        value: Math.round(baseValue * assetSplits[0]),
+        currency: 'NGN',
+      },
+      {
+        name: 'Blue Chip Equity',
+        isin: `NGEQT-${faker.string.alphanumeric(6).toUpperCase()}`,
+        assetType: 'equity',
+        value: Math.round(baseValue * assetSplits[1]),
+        currency: 'NGN',
+      },
+      {
+        name: 'Liquidity Fund',
+        isin: `NGFUND-${faker.string.alphanumeric(6).toUpperCase()}`,
+        assetType: 'fund',
+        value: Math.max(0, Math.round(baseValue * assetSplits[2])),
+        currency: 'NGN',
+      },
+    ];
+    const assetsTotal = assets.reduce((sum, a) => sum + a.value, 0);
+    const portfolioValue = assetsTotal;
+
+    // Create multiple portfolios with hierarchy
+    const numPortfolios = faker.number.int({ min: 2, max: 4 });
+    const portfolios = [];
+    
+    for (let p = 0; p < numPortfolios; p++) {
+      const portfolioName = portfolioNames[p] || `Portfolio ${p + 1}`;
+      const numSubAccounts = faker.number.int({ min: 2, max: 4 });
+      const subAccounts = [];
+      
+      for (let s = 0; s < numSubAccounts; s++) {
+        const subAccountType = subAccountTypes[s % subAccountTypes.length];
+        subAccounts.push({
+          subAccountId: `${subAccountType}-${i + 1}-${p + 1}-${s + 1}`,
+          subAccountName: `${subAccountType}-${s + 1}`,
+        });
+      }
+      
+      // Distribute AUM across portfolios
+      const portfolioAUM = Math.round(portfolioValue * (p === numPortfolios - 1 ? 1 - (p * 0.3) : 0.3));
+      
+      portfolios.push({
+        portfolioId: `PF-${i + 1}-${p + 1}`,
+        portfolioName,
+        aum: portfolioAUM,
+        subAccounts,
+      });
+    }
+
+    // Set hierarchy level (some clients are parent, some are child)
+    const isParent = i < 3;
+    const hierarchy = isParent ? {
+      parentClientId: null,
+      level: 0,
+    } : {
+      parentClientId: `CLIENT-${String((i % 3) + 1).padStart(3, '0')}`,
+      level: 1,
+    };
 
     const client = new Client({
       clientId: `CLIENT-${String(i + 1).padStart(3, '0')}`,
@@ -131,19 +199,18 @@ const seedClients = async () => {
         bankAccount: faker.finance.accountNumber(),
         identificationNumber: faker.string.alphanumeric(12),
       },
-      portfolios: [{
-        portfolioId: `PORT-${i + 1}`,
-        portfolioName: `Portfolio ${i + 1}`,
-        subAccounts: [{
-          subAccountId: `SUB-${i + 1}-1`,
-          subAccountName: `Sub Account 1`,
-        }],
-      }],
-      status: 'active',
+      assets,
+      portfolios,
+      hierarchy,
+      status: i === 3 ? 'pending_closure' : 'active',
       portfolioValue,
       cashBalance,
       lastValuationDate: faker.date.recent({ days: 5 }),
       createdBy: 'ADMIN-001',
+      accountManager: faker.person.fullName(),
+      contactEmail: faker.internet.email(),
+      contactPhone: faker.phone.number(),
+      address: faker.location.city() + ', ' + faker.location.country(),
     });
     await client.save();
   }

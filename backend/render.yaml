@@ -1,38 +1,21 @@
-# Render Blueprint for FSDH Custody Core Solution
-# This file allows you to deploy all services at once
-
 services:
-  # API Gateway
   - type: web
-    name: fsdh-gateway
+    name: fsdh-custody-backend
     env: node
-    plan: free
-    buildCommand: cd services/gateway && npm install
-    startCommand: cd services/gateway && npm start
+    buildCommand: npm install && npm run install:services
+    startCommand: npm run start:all
     envVars:
-      - key: MONGO_URI
-        sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: ENCRYPTION_KEY
-        sync: false
-      - key: GATEWAY_PORT
-        value: 10000
-      - key: TRADE_SERVICE_PORT
-        value: 10001
-      - key: RECONCILIATION_SERVICE_PORT
-        value: 10002
-      - key: CLIENT_SERVICE_PORT
-        value: 10003
-      - key: REPORTING_SERVICE_PORT
-        value: 10004
-      - key: ADMIN_SERVICE_PORT
-        value: 10005
-      - key: COLLATERAL_SERVICE_PORT
-        value: 10006
       - key: NODE_ENV
         value: production
-
-  # Note: Render free tier allows only 1 web service
-  # For multiple services, deploy them separately or use Railway
-
+      - key: PORT
+        fromService:
+          type: web
+          name: fsdh-custody-backend
+          property: port
+      - key: GATEWAY_PORT
+        fromService:
+          type: web
+          name: fsdh-custody-backend
+          property: port
+    healthCheckPath: /health
+    plan: free

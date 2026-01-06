@@ -31,14 +31,24 @@ const PORT = process.env.PORT || process.env.GATEWAY_PORT || 3000;
 // Body parsing will be handled by target services
 app.use(cors());
 
-// Service URLs
+// Service URLs - Use localhost for local dev, or environment variables for production
+const getServiceUrl = (serviceName, defaultPort) => {
+  // Check for explicit service URL (for production deployments)
+  const envVar = `${serviceName.toUpperCase()}_SERVICE_URL`;
+  if (process.env[envVar]) {
+    return process.env[envVar];
+  }
+  // Use localhost for local development
+  return `http://localhost:${process.env[`${serviceName.toUpperCase()}_SERVICE_PORT`] || defaultPort}`;
+};
+
 const services = {
-  trade: `http://localhost:${process.env.TRADE_SERVICE_PORT || 3001}`,
-  reconciliation: `http://localhost:${process.env.RECONCILIATION_SERVICE_PORT || 3002}`,
-  client: `http://localhost:${process.env.CLIENT_SERVICE_PORT || 3003}`,
-  reporting: `http://localhost:${process.env.REPORTING_SERVICE_PORT || 3004}`,
-  admin: `http://localhost:${process.env.ADMIN_SERVICE_PORT || 3005}`,
-  collateral: `http://localhost:${process.env.COLLATERAL_SERVICE_PORT || 3006}`,
+  trade: getServiceUrl('trade', 3001),
+  reconciliation: getServiceUrl('reconciliation', 3002),
+  client: getServiceUrl('client', 3003),
+  reporting: getServiceUrl('reporting', 3004),
+  admin: getServiceUrl('admin', 3005),
+  collateral: getServiceUrl('collateral', 3006),
 };
 
 // Health check
