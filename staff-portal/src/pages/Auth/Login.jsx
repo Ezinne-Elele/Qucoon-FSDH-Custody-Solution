@@ -8,9 +8,9 @@ import {
   Button,
   Typography,
   Alert,
-  Link,
+  InputAdornment,
 } from '@mui/material';
-import { Building2 as AccountBalance } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Login() {
@@ -34,7 +34,7 @@ export default function Login() {
         navigate('/');
       }
     } catch (err) {
-      setError(err.message || 'Invalid credentials. Please try again.');
+      setError(err.message || 'Invalid credentials. Please attempt again.');
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,9 @@ export default function Login() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'hsl(210, 40%, 98%)',
+        bgcolor: '#F3F4F6',
+        backgroundImage: 'linear-gradient(rgba(0, 51, 153, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 51, 153, 0.05) 1px, transparent 1px)',
+        backgroundSize: '40px 40px',
       }}
     >
       <Container component="main" maxWidth="xs">
@@ -56,66 +58,45 @@ export default function Login() {
           sx={{
             p: 5,
             width: '100%',
-            background: '#ffffff',
-            border: '1px solid hsl(214, 32%, 91%)',
-            borderRadius: 8,
-            boxShadow: 'none',
+            bgcolor: '#ffffff',
+            border: '1px solid #E5E7EB',
+            borderRadius: 1,
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05)',
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
-            <AccountBalance 
-              size={48}
-              style={{ 
-                color: 'hsl(221, 83%, 53%)',
-                marginBottom: 16,
-              }} 
-            />
-            <Typography 
-              component="h1" 
-              variant="h4" 
-              sx={{ 
-                fontFamily: '"Space Grotesk", sans-serif',
-                color: 'hsl(222, 47%, 11%)',
-                fontWeight: 700,
-                mb: 1,
-                letterSpacing: '-0.01em',
-              }}
-            >
-              FSDH Staff Portal
-            </Typography>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                color: 'hsl(222, 20%, 40%)',
-              }}
-            >
-              Sign in to your account
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Box component="img" src="/fsdh-logo.png" alt="FSDH Logo" sx={{ height: 56, mb: 4 }} />
+
+            <Typography variant="h5" sx={{ color: '#111827', fontWeight: 700, mb: 1 }}>Staff Authentication</Typography>
+            <Typography variant="body2" sx={{ color: '#6B7280', mb: 4, textAlign: 'center' }}>
+              Access the FSDH Custody institutional gateway
             </Typography>
 
             {error && (
-              <Alert severity="error" sx={{ mt: 2, width: '100%' }}>
+              <Alert severity="error" variant="filled" sx={{ mb: 3, width: '100%', borderRadius: 1 }}>
                 {error}
               </Alert>
             )}
 
-            <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3, width: '100%' }}>
+            <Box component="form" onSubmit={handleSubmit} sx={{ width: '100%' }}>
               <TextField
                 margin="normal"
                 required
                 fullWidth
                 id="email"
-                label="Email Address"
+                label="Corporate Email"
                 name="email"
                 autoComplete="email"
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Mail size={16} color="#9CA3AF" />
+                    </InputAdornment>
+                  ),
+                }}
                 sx={{ mb: 2 }}
               />
               <TextField
@@ -123,13 +104,20 @@ export default function Login() {
                 required
                 fullWidth
                 name="password"
-                label="Password"
+                label="Access Key"
                 type="password"
                 id="password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                sx={{ mb: 2 }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Lock size={16} color="#9CA3AF" />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{ mb: 4 }}
               />
               <Button
                 type="submit"
@@ -137,26 +125,25 @@ export default function Login() {
                 variant="contained"
                 disabled={loading}
                 sx={{
-                  mt: 2,
-                  mb: 2,
-                  py: 1.25,
-                  background: 'hsl(221, 83%, 53%)',
-                  boxShadow: 'none',
-                  '&:hover': {
-                    background: 'hsl(221, 83%, 48%)',
-                  },
-                  '&:disabled': {
-                    background: 'hsl(221, 83%, 80%)',
-                  },
+                  py: 1.5,
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  bgcolor: '#003399',
+                  '&:hover': { bgcolor: '#00256B' }
                 }}
               >
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Authenticating Gateway...' : 'Secure Sign In'}
               </Button>
+              <Typography variant="caption" sx={{ mt: 3, display: 'block', textAlign: 'center', color: '#9CA3AF' }}>
+                Authorized Personnel Only
+              </Typography>
             </Box>
           </Box>
         </Paper>
+        <Typography variant="caption" sx={{ textAlign: 'center', color: '#9CA3AF', mt: 4, display: 'block' }}>
+          &copy; {new Date().getFullYear()} FSDH Merchant Bank Limited. All rights reserved.
+        </Typography>
       </Container>
     </Box>
   );
 }
-

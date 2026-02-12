@@ -15,16 +15,56 @@ import {
   Stack,
   TextField,
   Typography,
+  IconButton,
 } from '@mui/material';
-import { Bell, Calendar, CheckCircle2, Download } from 'lucide-react';
+import {
+  Bell,
+  Calendar,
+  CheckCircle2,
+  Download,
+  ArrowRight,
+  History,
+  Info,
+  Layers,
+  Zap
+} from 'lucide-react';
 import { generateMockCorporateAction, generateMockCorporateActions } from '../../mocks/corporateActions';
 
 const statusColors = {
-  pending: 'hsla(38, 92%, 50%, 0.15)',
-  active: 'hsla(221, 83%, 53%, 0.15)',
-  closed: 'hsla(142, 52%, 45%, 0.15)',
-  cancelled: 'hsla(0, 65%, 55%, 0.15)',
+  pending: { bg: 'hsla(38, 92%, 50%, 0.1)', color: 'warning.main' },
+  active: { bg: 'hsla(221, 83%, 45%, 0.1)', color: 'primary.main' },
+  closed: { bg: 'hsla(158, 64%, 42%, 0.1)', color: 'success.main' },
+  cancelled: { bg: 'hsla(1, 83%, 62%, 0.1)', color: 'error.main' },
 };
+
+const StatCard = ({ title, value, icon, color = 'primary' }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: `${color}.main`,
+            color: 'white',
+          }}
+        >
+          {React.cloneElement(icon, { size: 20 })}
+        </Box>
+      </Box>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.025em' }}>
+        {title}
+      </Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        {value}
+      </Typography>
+    </CardContent>
+  </Card>
+);
 
 export default function CorporateActionsPage() {
   const [actions, setActions] = useState([]);
@@ -33,389 +73,138 @@ export default function CorporateActionsPage() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [openElection, setOpenElection] = useState(null);
   const [electionChoice, setElectionChoice] = useState('cash');
-  const [error, setError] = useState('');
 
   useEffect(() => {
-    setLoading(true);
-    setError('');
     const timer = setTimeout(() => {
-      try {
-        setActions(generateMockCorporateActions());
-      } catch (err) {
-        setError('Failed to load mock corporate actions');
-      } finally {
-        setLoading(false);
-      }
-    }, 250);
+      setActions(generateMockCorporateActions());
+      setLoading(false);
+    }, 500);
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const newAction = generateMockCorporateAction();
-      setActions((prev) => [newAction, ...prev].slice(0, 20));
-      addNotification(`New ${newAction.actionType} from ${newAction.source}`, 'info');
-      recordAudit('auto_generated', newAction.actionId, 'Mock feed injected event');
-    }, 20000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const stats = useMemo(
-    () =>
-      actions.reduce(
-        (acc, action) => {
-          acc.total += 1;
-          acc[action.status] = (acc[action.status] || 0) + 1;
-          return acc;
-        },
-        { total: 0, pending: 0, active: 0, closed: 0 }
-      ),
-    [actions]
-  );
-
-  const addNotification = (message, severity = 'info') => {
-    setNotifications((prev) => [{ id: randomId(), message, severity, timestamp: new Date() }, ...prev].slice(0, 5));
-  };
-
-  const dismissNotification = (id) => {
-    setNotifications((prev) => prev.filter((note) => note.id !== id));
-  };
-
-  const recordAudit = (action, targetId, notes) => {
-    setAuditLogs((prev) => [{ id: randomId(), action, targetId, notes, timestamp: new Date() }, ...prev].slice(0, 8));
-  };
-
-  const handleGenerateEvent = () => {
-    const action = generateMockCorporateAction();
-    setActions((prev) => [action, ...prev]);
-    addNotification(`Generated ${action.actionType} (${action.actionId})`, 'success');
-    recordAudit('manual_generate', action.actionId, 'User triggered SWIFT mock');
-  };
-
-  const handleNotify = (action, channel) => {
-    const message = `Notified clients via ${channel.toUpperCase()} for ${action.actionId}`;
-    addNotification(message, channel === 'email' ? 'info' : 'success');
-    recordAudit('notification', action.actionId, message);
-  };
-
-  const handleRemind = (action) => {
-    addNotification(`Reminder scheduled for ${action.actionId}`, 'warning');
-    recordAudit('reminder', action.actionId, 'Timer-based reminder');
-  };
-
-  const handleReconcile = (action) => {
-    const matched = Math.random() > 0.2;
-    if (matched) {
-      addNotification(`Reconciled entitlements for ${action.actionId}`, 'success');
-      recordAudit('reconciled', action.actionId, 'Ledger matched mock upstream');
-    } else {
-      addNotification(`Mismatch detected for ${action.actionId}`, 'error');
-      recordAudit('reconciliation_failed', action.actionId, 'Mock mismatch flagged');
-    }
-  };
-
-  const handleOpenElection = (action) => {
-    setOpenElection(action);
-    setElectionChoice('cash');
-  };
-
-  const handleSubmitElection = () => {
-    if (!openElection) return;
-    setActions((prev) =>
-      prev.map((action) =>
-        action.actionId === openElection.actionId
-          ? { ...action, electionStatus: 'submitted', chosenOption: electionChoice }
-          : action
-      )
-    );
-    addNotification(`Election submitted for ${openElection.actionId}`, 'success');
-    recordAudit('election', openElection.actionId, `Client opted for ${electionChoice}`);
-    setOpenElection(null);
-  };
+  const stats = useMemo(() => {
+    return actions.reduce((acc, a) => {
+      acc.total++;
+      acc[a.status] = (acc[a.status] || 0) + 1;
+      return acc;
+    }, { total: 0, pending: 0, active: 0, closed: 0 });
+  }, [actions]);
 
   if (loading) {
     return (
-      <Box display="flex" alignItems="center" justifyContent="center" minHeight="420px">
-        <CircularProgress />
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress thickness={3} />
       </Box>
     );
   }
 
-  if (error) {
-    return <Alert severity="error">{error}</Alert>;
-  }
-
   return (
-    <Box>
-      <Header onGenerate={handleGenerateEvent} />
-      <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} md={7}>
-          <Grid container spacing={2}>
-            {actions.length === 0 ? (
-              <Grid item xs={12}>
-                <Card>
-                  <CardContent>
-                    <Typography color="text.secondary">No corporate actions available.</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ) : (
-              actions.map((action) => (
-                <Grid item xs={12} md={6} key={action.actionId}>
-                  <ActionCard
-                    action={action}
-                    onOpenElection={handleOpenElection}
-                    onNotify={handleNotify}
-                    onRemind={handleRemind}
-                    onReconcile={handleReconcile}
-                  />
-                </Grid>
-              ))
-            )}
-          </Grid>
+    <Box sx={{ animation: 'fadeIn 0.6s ease-out' }}>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant="h4" sx={{ mb: 0.5 }}>Corporate Mandates</Typography>
+          <Typography variant="body2">Merchant Bank Event Tracking • Mandatory Elective Repository</Typography>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button variant="outlined" startIcon={<Download size={14} />} size="small">Export Schedule</Button>
+          <Button variant="contained" startIcon={<Zap size={14} />} size="small">SWIFT Sync</Button>
+        </Stack>
+      </Box>
+
+      <Grid container spacing={3} mb={6}>
+        <Grid item xs={12} md={3}>
+          <StatCard title="Total Events" value={stats.total} icon={<Layers size={22} />} />
         </Grid>
-        <Grid item xs={12} md={5}>
-          <Stack spacing={2}>
-            <StatsCard stats={stats} />
-            <NotificationCenter notifications={notifications} onDismiss={dismissNotification} />
-            <AuditLogCard auditLogs={auditLogs} />
-          </Stack>
+        <Grid item xs={12} md={3}>
+          <StatCard title="Awaiting Allocation" value={stats.pending} icon={<Zap size={22} />} color="warning" />
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <StatCard title="Live Distributions" value={stats.active} icon={<History size={22} />} color="secondary" />
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <StatCard title="Settled Actions" value={stats.closed} icon={<CheckCircle2 size={22} />} color="success" />
         </Grid>
       </Grid>
 
-      <ElectionDialog
-        action={openElection}
-        choice={electionChoice}
-        onChange={setElectionChoice}
-        onClose={() => setOpenElection(null)}
-        onSubmit={handleSubmitElection}
-      />
-    </Box>
-  );
-}
-
-function Header({ onGenerate }) {
-  return (
-    <Box
-      display="flex"
-      flexDirection={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
-      alignItems={{ xs: 'flex-start', md: 'center' }}
-      gap={2}
-      mb={3}
-    >
-      <Box>
-        <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: 'hsl(222, 47%, 11%)' }}>
-          Corporate Actions
-        </Typography>
-        <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)' }}>
-          Monitor dividends, bonus issues, splits, and entitlements across all custodial accounts.
-        </Typography>
-      </Box>
-      <Stack direction="row" spacing={1}>
-        <Button variant="outlined" startIcon={<Download size={16} />}>
-          Export Schedule
-        </Button>
-        <Button variant="contained" startIcon={<Bell size={16} />} onClick={onGenerate}>
-          Generate Event
-        </Button>
-      </Stack>
-    </Box>
-  );
-}
-
-function ActionCard({ action, onOpenElection, onNotify, onRemind, onReconcile }) {
-  const statusColor = statusColors[action.status] || 'hsl(214, 32%, 91%)';
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-          <Chip
-            label={action.source || action.actionType?.toUpperCase()}
-            size="small"
-            sx={{ background: 'hsla(221, 83%, 53%, 0.1)', color: 'hsl(221, 83%, 53%)', fontWeight: 600 }}
-          />
-          <Chip label={action.status} size="small" sx={{ background: statusColor, textTransform: 'capitalize' }} />
-        </Box>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600 }}>
-          {action.title || `${action.actionType?.toUpperCase()} – ${action.isin}`}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          ISIN: {action.isin}
-        </Typography>
-        <Box display="flex" justifyContent="space-between" mb={1}>
-          <DateLabel label="Ex-Date" date={action.exDate} />
-          <DateLabel label="Payment Date" date={action.paymentDate} />
-        </Box>
-        <Typography variant="body2" sx={{ mt: 1 }}>
-          Entitlement: {action.entitlement || 'N/A'}
-        </Typography>
-        <Stack direction="row" spacing={1} mt={2} flexWrap="wrap">
-          <Button size="small" onClick={() => onOpenElection(action)} disabled={action.status !== 'pending'}>
-            Election Form
-          </Button>
-          <Button size="small" onClick={() => onNotify(action, 'portal')}>
-            Portal Alert
-          </Button>
-          <Button size="small" onClick={() => onNotify(action, 'email')}>
-            Email Clients
-          </Button>
-          <Button size="small" onClick={() => onRemind(action)}>
-            Reminder
-          </Button>
-          <Button size="small" onClick={() => onReconcile(action)}>
-            Reconcile
-          </Button>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
-
-function StatsCard({ stats }) {
-  const items = [
-    { label: 'Total', value: stats.total, color: 'hsl(221, 83%, 53%)' },
-    { label: 'Pending', value: stats.pending, color: 'hsl(38, 92%, 50%)' },
-    { label: 'Active', value: stats.active, color: 'hsl(221, 83%, 53%)' },
-    { label: 'Closed', value: stats.closed, color: 'hsl(142, 52%, 45%)' },
-  ];
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-          Lifecycle Status
-        </Typography>
-        <Grid container spacing={1}>
-          {items.map((item) => (
-            <Grid item xs={6} key={item.label}>
-              <Box>
-                <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', color: item.color }}>
-                  {item.value}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {item.label}
-                </Typography>
-              </Box>
-            </Grid>
-          ))}
+      <Grid container spacing={4}>
+        <Grid item xs={12} md={8}>
+          <Typography variant="h6" sx={{ mb: 3 }}>Mandatory Event Feed</Typography>
+          <Stack spacing={2}>
+            {actions.map((action) => {
+              const status = statusColors[action.status] || statusColors.pending;
+              return (
+                <Card key={action.actionId} sx={{ position: 'relative' }}>
+                  <CardContent sx={{ p: 2.5 }}>
+                    <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
+                      <Box>
+                        <Chip label={action.actionType?.replace('_', ' ')} color="primary" size="small" sx={{ fontWeight: 800, textTransform: 'uppercase', mb: 1 }} />
+                        <Typography variant="h5" sx={{ fontWeight: 800 }}>{action.title}</Typography>
+                        <Typography variant="body2" sx={{ color: 'text.disabled', fontFamily: 'monospace' }}>ISIN: {action.isin}</Typography>
+                      </Box>
+                      <Chip label={action.status} sx={{ bgcolor: status.bg, color: status.color, fontWeight: 800, textTransform: 'uppercase', fontSize: '0.65rem' }} />
+                    </Box>
+                    <Grid container spacing={2} mb={3}>
+                      <Grid item xs={4}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800 }}>EX-DATE</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{new Date(action.exDate).toLocaleDateString()}</Typography>
+                      </Grid>
+                      <Grid item xs={4}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800 }}>PAYMENT DATE</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{new Date(action.paymentDate).toLocaleDateString()}</Typography>
+                      </Grid>
+                      <Grid item xs={4}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800 }}>SOURCE</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{action.source || 'SWIFT MT564'}</Typography>
+                      </Grid>
+                    </Grid>
+                    <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>Election Status: <strong>{action.electionStatus || 'Required'}</strong></Typography>
+                      <Button size="small" variant="contained" endIcon={<ArrowRight size={14} />}>Process Election</Button>
+                    </Box>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </Stack>
         </Grid>
-      </CardContent>
-    </Card>
-  );
-}
 
-function NotificationCenter({ notifications, onDismiss }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-          Notifications
-        </Typography>
-        {notifications.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            No notifications yet.
-          </Typography>
-        ) : (
-          <Stack spacing={1}>
-            {notifications.map((note) => (
-              <Alert
-                key={note.id}
-                icon={note.severity === 'success' ? <CheckCircle2 size={16} /> : <Bell size={16} />}
-                severity={note.severity === 'error' ? 'error' : note.severity === 'warning' ? 'warning' : 'info'}
-                action={
-                  <Button color="inherit" size="small" onClick={() => onDismiss(note.id)}>
-                    Dismiss
-                  </Button>
-                }
-              >
-                <Typography variant="body2">{note.message}</Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {note.timestamp.toLocaleTimeString()}
-                </Typography>
-              </Alert>
-            ))}
+        <Grid item xs={12} md={4}>
+          <Stack spacing={4}>
+            <Card>
+              <CardContent sx={{ p: 3 }}>
+                <Box display="flex" alignItems="center" gap={1.5} mb={3}>
+                  <Bell size={20} color="gray" />
+                  <Typography variant="h5" sx={{ fontWeight: 800 }}>Live Notifications</Typography>
+                </Box>
+                <Stack spacing={2}>
+                  <Box sx={{ p: 2, bgcolor: 'primary.light', borderRadius: 2, color: 'primary.main' }}>
+                    <Typography variant="body2" sx={{ fontWeight: 800 }}>New Dividend: MT-2045</Typography>
+                    <Typography variant="caption">Source: Nigeria Stock Exchange</Typography>
+                  </Box>
+                </Stack>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent sx={{ p: 3 }}>
+                <Box display="flex" alignItems="center" gap={1.5} mb={3}>
+                  <Info size={20} color="gray" />
+                  <Typography variant="h5" sx={{ fontWeight: 800 }}>Audit Log</Typography>
+                </Box>
+                <Stack spacing={1.5}>
+                  <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Box sx={{ height: 10, width: 10, borderRadius: '50%', bgcolor: 'success.main', mt: 0.5 }} />
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>Election Submission</Typography>
+                      <Typography variant="caption" color="text.secondary">Asset: Zenith Bank Plc • 09:25</Typography>
+                    </Box>
+                  </Box>
+                </Stack>
+              </CardContent>
+            </Card>
           </Stack>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function AuditLogCard({ auditLogs }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1 }}>
-          Audit Trail
-        </Typography>
-        {auditLogs.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            No activity recorded yet.
-          </Typography>
-        ) : (
-          <Stack spacing={1}>
-            {auditLogs.map((log) => (
-              <Box key={log.id} sx={{ borderBottom: '1px solid hsl(214, 32%, 91%)', pb: 1 }}>
-                <Typography variant="body2">
-                  <strong>{log.action}</strong> – {log.notes}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {log.timestamp.toLocaleTimeString()} • {log.targetId}
-                </Typography>
-              </Box>
-            ))}
-          </Stack>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function ElectionDialog({ action, choice, onChange, onClose, onSubmit }) {
-  return (
-    <Dialog open={Boolean(action)} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>Corporate Action Election</DialogTitle>
-      <DialogContent>
-        {action && (
-          <Stack spacing={2} mt={1}>
-            <Typography variant="body2">Event: {action.title}</Typography>
-            <Typography variant="body2">ISIN: {action.isin}</Typography>
-            <TextField
-              select
-              SelectProps={{ native: true }}
-              label="Election Choice"
-              value={choice}
-              onChange={(e) => onChange(e.target.value)}
-            >
-              <option value="cash">Cash Option</option>
-              <option value="stock">Stock Option</option>
-              <option value="default">Default Instruction</option>
-            </TextField>
-            <TextField label="Additional Notes (optional)" multiline minRows={2} />
-          </Stack>
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button variant="contained" onClick={onSubmit}>
-          Submit Election
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-}
-
-function DateLabel({ label, date }) {
-  return (
-    <Box display="flex" alignItems="center" gap={0.5}>
-      <Calendar size={14} />
-      <Typography variant="caption">
-        {label}: {new Date(date).toLocaleDateString()}
-      </Typography>
+        </Grid>
+      </Grid>
     </Box>
   );
-}
-
-function randomId() {
-  return `EV-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 }

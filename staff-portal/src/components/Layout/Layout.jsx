@@ -17,8 +17,12 @@ import {
   Menu,
   MenuItem,
   Badge,
+  Card,
+  CardContent,
   useMediaQuery,
   useTheme,
+  Tooltip,
+  Stack,
 } from '@mui/material';
 import {
   LayoutDashboard as DashboardIcon,
@@ -33,12 +37,13 @@ import {
   Settings as SettingsIcon,
   Menu as MenuIcon,
   LogOut as LogoutIcon,
-  UserCircle as AccountIcon,
   Bell as NotificationsIcon,
   PiggyBank as IncomeIcon,
   CreditCard as BillingIcon,
   CheckCircle2 as AuthorizationIcon,
   FileCheck as SettlementIcon,
+  ChevronRight,
+  Search,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -72,253 +77,99 @@ export default function Layout() {
   const location = useLocation();
   const { user, logout } = useAuth();
 
-  const handleDrawerToggle = () => {
-    setMobileOpen(!mobileOpen);
-  };
-
-  const handleMenuOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
+  const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
+  const handleMenuOpen = (e) => setAnchorEl(e.currentTarget);
+  const handleMenuClose = () => setAnchorEl(null);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  // Filter menu items based on user role and permissions
   const filteredMenuItems = menuItems.filter(item => {
     const userRole = user?.role || 'viewer';
-    const userPermissions = user?.permissions || [];
-    
-    // Check role-based access
-    if (item.roles.includes(userRole)) {
-      return true;
-    }
-    
-    // Check permission-based access for Authorization Queue
-    if (item.path === '/authorization-queue' && userPermissions.includes('approve_instructions')) {
-      return true;
-    }
-    
-    return false;
+    return item.roles.includes(userRole);
   });
 
   const drawer = (
-    <>
-      <Toolbar
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          px: 2,
-          py: 2,
-        }}
-      >
-        <Typography 
-          variant="h6" 
-          noWrap 
-          component="div"
-          sx={{ 
-            fontFamily: '"Space Grotesk", sans-serif',
-            color: 'hsl(222, 47%, 11%)',
-            fontWeight: 700,
-            fontSize: '1.25rem',
-            letterSpacing: '-0.01em',
-          }}
-        >
-          FSDH Staff
-        </Typography>
-      </Toolbar>
-      <Divider sx={{ borderColor: 'hsl(214, 32%, 91%)', mx: 2 }} />
-      <List sx={{ px: 1, py: 1 }}>
-        {filteredMenuItems.map((item) => (
-          <ListItem key={item.text} disablePadding>
-            <ListItemButton
-              selected={location.pathname === item.path}
-              onClick={() => {
-                navigate(item.path);
-                setMobileOpen(false);
-              }}
-              sx={{
-                color: location.pathname === item.path 
-                  ? 'hsl(221, 83%, 53%)' 
-                  : 'hsl(222, 20%, 40%)',
-                '& .MuiListItemIcon-root': {
-                  color: location.pathname === item.path 
-                    ? 'hsl(221, 83%, 53%)' 
-                    : 'hsl(222, 20%, 40%)',
-                },
-                '& .MuiListItemText-primary': {
-                  fontWeight: location.pathname === item.path ? 600 : 400,
-                  fontSize: '0.875rem',
-                },
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
-                {item.icon}
-              </ListItemIcon>
-              <ListItemText primary={item.text} />
-            </ListItemButton>
-          </ListItem>
-        ))}
-      </List>
-    </>
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#002666', color: 'white' }}>
+      <Box sx={{ p: 3, display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <Box component="img" src="/fsdh-logo.png" alt="FSDH Merchant Bank" sx={{ height: 40, width: 'auto', filter: 'brightness(0) invert(1)' }} />
+      </Box>
+
+      <Box sx={{ px: 2, py: 3, flexGrow: 1, overflowY: 'auto' }}>
+        <List disablePadding>
+          {filteredMenuItems.map((item) => {
+            const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
+            return (
+              <ListItem key={item.text} disablePadding sx={{ mb: 0.25 }}>
+                <ListItemButton
+                  selected={isActive}
+                  onClick={() => { navigate(item.path); setMobileOpen(false); }}
+                  sx={{
+                    borderRadius: 1, py: 1.25,
+                    color: isActive ? 'white' : 'rgba(255,255,255,0.7)',
+                    bgcolor: isActive ? 'primary.main' : 'transparent',
+                    '&:hover': { bgcolor: isActive ? 'primary.main' : 'rgba(255,255,255,0.08)' },
+                    '&.Mui-selected': { bgcolor: 'primary.main' },
+                    '&.Mui-selected:hover': { bgcolor: 'primary.main' }
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>
+                    {React.cloneElement(item.icon, { size: 18 })}
+                  </ListItemIcon>
+                  <ListItemText primary={item.text} primaryTypographyProps={{ fontWeight: isActive ? 700 : 500, fontSize: '0.8125rem' }} />
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
+        </List>
+      </Box>
+
+      <Box sx={{ p: 2, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <Box sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 1 }}>
+          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 700, display: 'block', mb: 1, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Session Instance</Typography>
+          <Box display="flex" alignItems="center" gap={1.25}>
+            <Avatar sx={{ width: 28, height: 28, bgcolor: 'primary.light', fontSize: '0.75rem', fontWeight: 700 }}>{user?.firstName?.[0]}</Avatar>
+            <Box>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: 'white', fontSize: '0.75rem' }}>{user?.firstName} {user?.lastName}</Typography>
+              <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', fontWeight: 600, fontSize: '0.7rem' }}>{user?.role?.toUpperCase()}</Typography>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
   );
 
   return (
-    <Box sx={{ display: 'flex' }}>
-      <AppBar
-        position="fixed"
-        sx={{
-          width: { sm: `calc(100% - ${drawerWidth}px)` },
-          ml: { sm: `${drawerWidth}px` },
-        }}
-      >
-        <Toolbar>
-          <IconButton
-            color="inherit"
-            aria-label="open drawer"
-            edge="start"
-            onClick={handleDrawerToggle}
-            sx={{ 
-              mr: 2, 
-              display: { sm: 'none' },
-              color: 'hsl(222, 47%, 11%)',
-            }}
-          >
-            <MenuIcon size={24} />
-          </IconButton>
-          <Typography 
-            variant="h6" 
-            noWrap 
-            component="div" 
-            sx={{ 
-              flexGrow: 1,
-              fontFamily: '"Space Grotesk", sans-serif',
-              color: 'hsl(222, 47%, 11%)',
-              fontWeight: 600,
-              fontSize: '1rem',
-            }}
-          >
-            Staff Portal
-          </Typography>
-          <IconButton
-            color="inherit"
-            onClick={() => navigate('/notifications')}
-            sx={{ 
-              mr: 2,
-              color: 'hsl(222, 47%, 11%)',
-            }}
-          >
-            <Badge 
-              badgeContent={0} 
-              sx={{
-                '& .MuiBadge-badge': {
-                  background: 'hsl(0, 65%, 55%)',
-                  color: '#ffffff',
-                  fontSize: '0.625rem',
-                },
-              }}
-            >
-              <NotificationsIcon size={20} />
-            </Badge>
-          </IconButton>
-          <IconButton onClick={handleMenuOpen} sx={{ p: 0 }}>
-            <Avatar 
-              sx={{ 
-                bgcolor: 'hsl(221, 83%, 53%)',
-                border: '1px solid hsl(214, 32%, 91%)',
-                fontWeight: 600,
-                color: '#ffffff',
-                width: 32,
-                height: 32,
-                fontSize: '0.875rem',
-              }}
-            >
-              {user?.firstName?.[0] || 'U'}
-            </Avatar>
-          </IconButton>
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleMenuClose}
-            PaperProps={{
-              sx: {
-                background: '#ffffff',
-                border: '1px solid hsl(214, 32%, 91%)',
-                mt: 1,
-                boxShadow: 'none',
-              },
-            }}
-          >
-            <MenuItem 
-              onClick={() => { navigate('/account'); handleMenuClose(); }}
-              sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem', display: 'flex', alignItems: 'center' }}
-            >
-              <AccountIcon size={16} style={{ marginRight: 8 }} /> Account
-            </MenuItem>
-            <MenuItem 
-              onClick={handleLogout}
-              sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem', display: 'flex', alignItems: 'center' }}
-            >
-              <LogoutIcon size={16} style={{ marginRight: 8 }} /> Logout
-            </MenuItem>
-          </Menu>
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+      <AppBar position="fixed" sx={{ width: { sm: `calc(100% - ${drawerWidth}px)` }, ml: { sm: `${drawerWidth}px` }, bgcolor: '#ffffff', borderBottom: '1px solid', borderColor: 'divider', color: 'text.primary', boxShadow: 'none' }}>
+        <Toolbar sx={{ justifyContent: 'space-between', px: 3, minHeight: 64 }}>
+          <IconButton onClick={handleDrawerToggle} sx={{ display: { sm: 'none' } }}><MenuIcon /></IconButton>
+          <Box display="flex" alignItems="center" gap={3} sx={{ flexGrow: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 0.75, bgcolor: '#F9FAFB', borderRadius: 1, border: '1px solid', borderColor: 'divider', width: 360 }}>
+              <Search size={16} color="#9CA3AF" />
+              <Typography variant="body2" sx={{ color: '#9CA3AF', fontSize: '0.8125rem' }}>System-wide resource search...</Typography>
+            </Box>
+          </Box>
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <IconButton size="small"><Badge badgeContent={4} color="error"><NotificationsIcon size={20} /></Badge></IconButton>
+            <Avatar onClick={handleMenuOpen} sx={{ width: 32, height: 32, bgcolor: 'background.paper', color: 'primary.main', border: '1px solid', borderColor: 'divider', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 700 }}>{user?.firstName?.[0]}</Avatar>
+            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+              <MenuItem onClick={handleLogout} sx={{ gap: 1.5, fontSize: '0.85rem' }}><LogoutIcon size={16} /> Sign Out</MenuItem>
+            </Menu>
+          </Stack>
         </Toolbar>
       </AppBar>
-      <Box
-        component="nav"
-        sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
-      >
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={handleDrawerToggle}
-          ModalProps={{
-            keepMounted: true,
-          }}
-          sx={{
-            display: { xs: 'block', sm: 'none' },
-            '& .MuiDrawer-paper': { 
-              boxSizing: 'border-box', 
-              width: drawerWidth,
-              background: '#ffffff',
-            },
-          }}
-        >
-          {drawer}
-        </Drawer>
-        <Drawer
-          variant="permanent"
-          sx={{
-            display: { xs: 'none', sm: 'block' },
-            '& .MuiDrawer-paper': { 
-              boxSizing: 'border-box', 
-              width: drawerWidth,
-              background: '#ffffff',
-            },
-          }}
-          open
-        >
-          {drawer}
-        </Drawer>
+
+      <Box component="nav" sx={{ width: { sm: drawerWidth } }}>
+        <Drawer variant="temporary" open={mobileOpen} onClose={handleDrawerToggle} sx={{ display: { xs: 'block', sm: 'none' }, '& .MuiDrawer-paper': { width: drawerWidth, border: 'none' } }}>{drawer}</Drawer>
+        <Drawer variant="permanent" sx={{ display: { xs: 'none', sm: 'block' }, '& .MuiDrawer-paper': { width: drawerWidth, border: 'none' } }} open>{drawer}</Drawer>
       </Box>
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          width: { sm: `calc(100% - ${drawerWidth}px)` },
-          mt: 8,
-        }}
-      >
+
+      <Box component="main" sx={{ flexGrow: 1, p: 4, mt: 8 }}>
         <Outlet />
       </Box>
     </Box>
   );
 }
-

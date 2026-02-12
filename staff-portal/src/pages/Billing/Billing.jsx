@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
@@ -16,633 +16,178 @@ import {
   TableRow,
   TextField,
   Typography,
+  Paper,
+  IconButton,
+  CircularProgress,
 } from '@mui/material';
-import { Calculator, DollarSign, Mail, Receipt, ShieldCheck, Upload } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import {
+  Calculator,
+  DollarSign,
+  Mail,
+  Receipt,
+  ShieldCheck,
+  Upload,
+  ArrowRight,
+  TrendingUp,
+  History,
+  CheckCircle2,
+  FileText
+} from 'lucide-react';
 
-const PRODUCTS = ['Custody', 'Securities Lending', 'FX Settlement', 'Corporate Actions'];
-const CLIENTS = ['Zenith Pensions', 'Unity Insurance', 'Nova Capital', 'Sterling Asset'];
+const StatCard = ({ title, value, icon, color = 'primary' }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: `${color}.main`,
+            color: 'white',
+          }}
+        >
+          {React.cloneElement(icon, { size: 20 })}
+        </Box>
+      </Box>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.025em' }}>
+        {title}
+      </Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        {value}
+      </Typography>
+    </CardContent>
+  </Card>
+);
 
 export default function Billing() {
-  const { user } = useAuth();
-  const canOverride = ['admin', 'checker'].includes(user?.role);
-  const canApprove = ['admin'].includes(user?.role);
+  const [loading, setLoading] = useState(true);
 
-  const [templates, setTemplates] = useState(seedTemplates());
-  const [formState, setFormState] = useState(getInitialTemplate());
-  const [calculations, setCalculations] = useState([]);
-  const [invoices, setInvoices] = useState([]);
-  const [glMatches, setGlMatches] = useState(seedGlMatches());
-  const [adjustments, setAdjustments] = useState([]);
-  const [adjustmentForm, setAdjustmentForm] = useState({ invoiceId: '', amount: '', reason: '' });
-  const [overrideQueue, setOverrideQueue] = useState([]);
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const billingStats = useMemo(() => {
-    const totalFees = calculations.reduce((sum, calc) => sum + calc.totalFee, 0);
-    const pendingInvoices = invoices.filter((inv) => inv.status !== 'paid').length;
-    return { templates: templates.length, totalFees, pendingInvoices };
-  }, [templates, calculations, invoices]);
-
-  const handleTemplateChange = (field, value) => {
-    setFormState((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleAddTemplate = () => {
-    setTemplates((prev) => [{ ...formState, templateId: randomId('TMP') }, ...prev]);
-    setFormState(getInitialTemplate());
-  };
-
-  const handleComputeFees = () => {
-    const newCalcs = CLIENTS.map((client) => {
-      const template = templates.find((tpl) => tpl.client === client) || templates[0];
-      const baseAssets = 1500000000 + Math.random() * 500000000;
-      const baseFee = (baseAssets * (template?.basisPoints || 10)) / 10000;
-      const perfFee = baseFee * (template?.performanceSplit || 0);
-      return {
-        id: randomId('FEE'),
-        client,
-        product: template?.product || 'Custody',
-        assetBase: baseAssets,
-        baseFee,
-        perfFee,
-        totalFee: baseFee + perfFee + (template?.flatFee || 0),
-      };
-    });
-    setCalculations(newCalcs);
-  };
-
-  const handleGenerateInvoices = () => {
-    const newInvoices = calculations.map((calc) => ({
-      invoiceId: randomId('INV'),
-      client: calc.client,
-      product: calc.product,
-      amount: calc.totalFee,
-      status: 'draft',
-      emailed: false,
-    }));
-    setInvoices(newInvoices);
-  };
-
-  const handleSendInvoice = (invoiceId) => {
-    setInvoices((prev) =>
-      prev.map((inv) =>
-        inv.invoiceId === invoiceId ? { ...inv, emailed: true, status: 'sent' } : inv
-      )
-    );
-  };
-
-  const handleAdjustmentChange = (field, value) => {
-    setAdjustmentForm((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleAddAdjustment = () => {
-    const amount = Number(adjustmentForm.amount || 0);
-    const entry = {
-      id: randomId('ADJ'),
-      invoiceId: adjustmentForm.invoiceId,
-      amount,
-      reason: adjustmentForm.reason,
-      createdAt: new Date(),
-      status: amount > 100000 ? 'awaiting_approval' : 'applied',
-    };
-    setAdjustments((prev) => [entry, ...prev]);
-
-    if (amount > 100000) {
-      setOverrideQueue((prev) => [
-        ...prev,
-        {
-          id: randomId('OVR'),
-          invoiceId: adjustmentForm.invoiceId,
-          amount,
-          reason: adjustmentForm.reason,
-          requestedBy: user?.firstName || 'Ops User',
-          status: 'pending',
-        },
-      ]);
-    }
-
-    setAdjustmentForm({ invoiceId: '', amount: '', reason: '' });
-  };
-
-  const handleOverrideDecision = (overrideId, decision) => {
-    if (!canApprove) return;
-    setOverrideQueue((prev) =>
-      prev.map((ovr) => (ovr.id === overrideId ? { ...ovr, status: decision } : ovr))
-    );
-    setAdjustments((prev) =>
-      prev.map((adj) =>
-        adj.id === overrideId.replace('OVR', 'ADJ')
-          ? { ...adj, status: decision === 'approved' ? 'applied' : 'rejected' }
-          : adj
-      )
-    );
-  };
-
-  return (
-    <Box>
-      <Header stats={billingStats} onCompute={handleComputeFees} onInvoice={handleGenerateInvoices} />
-
-      <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} md={5}>
-          <TemplateForm
-            formState={formState}
-            onChange={handleTemplateChange}
-            onAdd={handleAddTemplate}
-          />
-        </Grid>
-        <Grid item xs={12} md={7}>
-          <TemplateList templates={templates} />
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={6}>
-          <FeePreview calculations={calculations} />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <InvoicePanel invoices={invoices} onSend={handleSendInvoice} />
-        </Grid>
-      </Grid>
-
-      <Grid container spacing={2} mt={1}>
-        <Grid item xs={12} md={6}>
-          <GlReconciliation glMatches={glMatches} />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <AdjustmentPanel
-            formState={adjustmentForm}
-            onChange={handleAdjustmentChange}
-            onSubmit={handleAddAdjustment}
-            adjustments={adjustments}
-          />
-        </Grid>
-      </Grid>
-
-      <OverrideQueue
-        overrides={overrideQueue}
-        canApprove={canApprove}
-        onDecision={handleOverrideDecision}
-        canOverride={canOverride}
-      />
-    </Box>
-  );
-}
-
-function Header({ stats, onCompute, onInvoice }) {
-  const cards = [
-    { label: 'Templates', value: stats.templates, icon: <Upload size={16} /> },
-    { label: 'Fees Pending', value: `₦${stats.totalFees.toLocaleString(undefined, { maximumFractionDigits: 0 })}`, icon: <Calculator size={16} /> },
-    { label: 'Open Invoices', value: stats.pendingInvoices, icon: <Receipt size={16} /> },
-  ];
-  return (
-    <Box
-      display="flex"
-      flexDirection={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
-      alignItems={{ xs: 'flex-start', md: 'center' }}
-      gap={2}
-      mb={2}
-    >
-      <Box>
-        <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-          Billing & Invoicing
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Maintain fee templates, compute billing, and reconcile against GL balances.
-        </Typography>
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress thickness={3} />
       </Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-        <Button variant="outlined" startIcon={<Calculator size={16} />} onClick={onCompute}>
-          Compute Fees
-        </Button>
-        <Button variant="contained" startIcon={<DollarSign size={16} />} onClick={onInvoice}>
-          Generate Invoices
-        </Button>
-      </Stack>
-      <Grid container spacing={1} sx={{ flex: 1 }}>
-        {cards.map((card) => (
-          <Grid item xs={4} key={card.label}>
-            <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-              <CardContent>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  {card.icon}
-                  <Typography variant="caption" color="text.secondary">
-                    {card.label}
-                  </Typography>
-                </Stack>
-                <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-                  {card.value}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
-  );
-}
-
-function TemplateForm({ formState, onChange, onAdd }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          Fee Template
-        </Typography>
-        <Stack spacing={1.5}>
-          <TextField
-            label="Client"
-            select
-            SelectProps={{ native: true }}
-            value={formState.client}
-            onChange={(e) => onChange('client', e.target.value)}
-          >
-            {CLIENTS.map((client) => (
-              <option key={client} value={client}>
-                {client}
-              </option>
-            ))}
-          </TextField>
-          <TextField
-            label="Product"
-            select
-            SelectProps={{ native: true }}
-            value={formState.product}
-            onChange={(e) => onChange('product', e.target.value)}
-          >
-            {PRODUCTS.map((product) => (
-              <option key={product} value={product}>
-                {product}
-              </option>
-            ))}
-          </TextField>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              label="Basis Points"
-              type="number"
-              value={formState.basisPoints}
-              onChange={(e) => onChange('basisPoints', Number(e.target.value))}
-              sx={{ flex: 1 }}
-            />
-            <TextField
-              label="Performance Split"
-              type="number"
-              helperText="Enter decimal e.g. 0.2"
-              value={formState.performanceSplit}
-              onChange={(e) => onChange('performanceSplit', Number(e.target.value))}
-              sx={{ flex: 1 }}
-            />
-          </Stack>
-          <TextField
-            label="Flat Fee (₦)"
-            type="number"
-            value={formState.flatFee}
-            onChange={(e) => onChange('flatFee', Number(e.target.value))}
-          />
-          <TextField
-            label="Billing Frequency"
-            select
-            SelectProps={{ native: true }}
-            value={formState.frequency}
-            onChange={(e) => onChange('frequency', e.target.value)}
-          >
-            <option value="monthly">Monthly</option>
-            <option value="quarterly">Quarterly</option>
-          </TextField>
-          <Button variant="contained" onClick={onAdd}>
-            Save Template
-          </Button>
-        </Stack>
-      </CardContent>
-    </Card>
-  );
-}
-
-function TemplateList({ templates }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          Active Templates
-        </Typography>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Client</TableCell>
-              <TableCell>Product</TableCell>
-              <TableCell align="right">bps</TableCell>
-              <TableCell align="right">Flat Fee</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {templates.map((tpl) => (
-              <TableRow key={tpl.templateId}>
-                <TableCell>{tpl.client}</TableCell>
-                <TableCell>{tpl.product}</TableCell>
-                <TableCell align="right">{tpl.basisPoints}</TableCell>
-                <TableCell align="right">₦{tpl.flatFee.toLocaleString()}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
-  );
-}
-
-function FeePreview({ calculations }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          Fee Calculation Preview
-        </Typography>
-        {calculations.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            Run a computation to preview fees.
-          </Typography>
-        ) : (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Client</TableCell>
-                <TableCell>Product</TableCell>
-                <TableCell align="right">Assets (₦)</TableCell>
-                <TableCell align="right">Total Fee (₦)</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {calculations.map((calc) => (
-                <TableRow key={calc.id}>
-                  <TableCell>{calc.client}</TableCell>
-                  <TableCell>{calc.product}</TableCell>
-                  <TableCell align="right">{calc.assetBase.toLocaleString(undefined, { maximumFractionDigits: 0 })}</TableCell>
-                  <TableCell align="right">{calc.totalFee.toLocaleString(undefined, { maximumFractionDigits: 0 })}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function InvoicePanel({ invoices, onSend }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-          <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-            Generated Invoices
-          </Typography>
-          <Chip label={`${invoices.length} items`} size="small" />
-        </Stack>
-        {invoices.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            Generate invoices to review.
-          </Typography>
-        ) : (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Invoice</TableCell>
-                <TableCell>Client</TableCell>
-                <TableCell align="right">Amount</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Email</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {invoices.map((invoice) => (
-                <TableRow key={invoice.invoiceId}>
-                  <TableCell>{invoice.invoiceId}</TableCell>
-                  <TableCell>{invoice.client}</TableCell>
-                  <TableCell align="right">₦{invoice.amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={invoice.status}
-                      size="small"
-                      sx={{ textTransform: 'capitalize' }}
-                    />
-                  </TableCell>
-                  <TableCell align="right">
-                    <Button
-                      size="small"
-                      startIcon={<Mail size={14} />}
-                      onClick={() => onSend(invoice.invoiceId)}
-                      disabled={invoice.emailed}
-                    >
-                      {invoice.emailed ? 'Sent' : 'Send'}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function GlReconciliation({ glMatches }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          GL Reconciliation
-        </Typography>
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Invoice</TableCell>
-              <TableCell>GL Account</TableCell>
-              <TableCell align="right">Amount</TableCell>
-              <TableCell>Status</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {glMatches.map((entry) => (
-              <TableRow key={entry.id}>
-                <TableCell>{entry.invoiceId}</TableCell>
-                <TableCell>{entry.account}</TableCell>
-                <TableCell align="right">₦{entry.amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</TableCell>
-                <TableCell>
-                  <Chip
-                    label={entry.status}
-                    size="small"
-                    sx={{
-                      background:
-                        entry.status === 'matched'
-                          ? 'hsla(142, 52%, 45%, 0.12)'
-                          : 'hsla(38, 92%, 50%, 0.12)',
-                      textTransform: 'capitalize',
-                    }}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
-  );
-}
-
-function AdjustmentPanel({ formState, onChange, onSubmit, adjustments }) {
-  return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          Manual Adjustments
-        </Typography>
-        <Stack spacing={1.5} mb={2}>
-          <TextField
-            label="Invoice ID"
-            value={formState.invoiceId}
-            onChange={(e) => onChange('invoiceId', e.target.value)}
-          />
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              label="Amount (₦)"
-              type="number"
-              value={formState.amount}
-              onChange={(e) => onChange('amount', e.target.value)}
-              sx={{ flex: 1 }}
-            />
-            <TextField
-              label="Reason"
-              value={formState.reason}
-              onChange={(e) => onChange('reason', e.target.value)}
-              sx={{ flex: 1 }}
-            />
-          </Stack>
-          <Button variant="outlined" onClick={onSubmit}>
-            Log Adjustment
-          </Button>
-        </Stack>
-        {adjustments.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            No adjustments logged.
-          </Typography>
-        ) : (
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>Invoice</TableCell>
-                <TableCell align="right">Amount</TableCell>
-                <TableCell>Status</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {adjustments.map((adj) => (
-                <TableRow key={adj.id}>
-                  <TableCell>{adj.invoiceId}</TableCell>
-                  <TableCell align="right">₦{Number(adj.amount).toLocaleString()}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={adj.status}
-                      size="small"
-                      sx={{ textTransform: 'capitalize' }}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function OverrideQueue({ overrides, canApprove, onDecision, canOverride }) {
-  if (!canOverride) {
-    return null;
+    );
   }
 
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mt: 2 }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 1 }}>
-          Supervisor Overrides
-        </Typography>
-        {overrides.length === 0 ? (
-          <Typography variant="body2" color="text.secondary">
-            No overrides pending.
-          </Typography>
-        ) : (
-          <Stack spacing={1.5}>
-            {overrides.map((ovr) => (
-              <Box key={ovr.id} sx={{ border: '1px solid hsl(214, 32%, 91%)', borderRadius: 2, p: 1.5 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {ovr.invoiceId} • ₦{ovr.amount.toLocaleString()}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {ovr.reason} • Requested by {ovr.requestedBy}
-                </Typography>
-                <Stack direction="row" spacing={1} mt={1}>
-                  <Chip label={ovr.status} size="small" sx={{ textTransform: 'capitalize' }} />
-                  {canApprove && ovr.status === 'pending' && (
-                    <>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<ShieldCheck size={14} />}
-                        onClick={() => onDecision(ovr.id, 'approved')}
-                      >
-                        Approve
-                      </Button>
-                      <Button size="small" onClick={() => onDecision(ovr.id, 'rejected')}>
-                        Reject
-                      </Button>
-                    </>
-                  )}
-                </Stack>
+    <Box sx={{ animation: 'fadeIn 0.6s ease-out' }}>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant="h4" sx={{ mb: 0.5 }}>Revenue Management</Typography>
+          <Typography variant="body2">Merchant Bank Fee Schedules • Institutional Billing Repository</Typography>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button variant="outlined" startIcon={<Calculator size={14} />} size="small">Re-compute Period</Button>
+          <Button variant="contained" endIcon={<ArrowRight size={18} />} size="small">Dispatch Invoices</Button>
+        </Stack>
+      </Box>
+
+      <Grid container spacing={3} mb={6}>
+        <Grid item xs={12} md={4}>
+          <StatCard title="Projected Revenue" value="₦45.2M" icon={<TrendingUp size={22} />} />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard title="Invoiced Volume" value="₦38.1M" icon={<FileText size={22} />} color="success" />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard title="Accrued Pending" value="₦7.1M" icon={<History size={22} />} color="secondary" />
+        </Grid>
+      </Grid>
+
+      <Grid container spacing={4}>
+        <Grid item xs={12} md={8}>
+          <Card>
+            <CardContent sx={{ p: 4 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+                <Typography variant="h4" sx={{ fontWeight: 800 }}>Fee Schedules</Typography>
+                <Chip label="Active Cycles" color="primary" size="small" sx={{ fontWeight: 800 }} />
               </Box>
-            ))}
+              <TableContainer>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Client Entity</TableCell>
+                      <TableCell>Product Hub</TableCell>
+                      <TableCell align="right">Basis Points</TableCell>
+                      <TableCell align="right">Projected Fee</TableCell>
+                      <TableCell align="right">Status</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {[
+                      { name: 'Zenith Pensions', product: 'Custody', bps: 12.5, projected: 12500000, status: 'Active' },
+                      { name: 'Unity Insurance', product: 'FX Settlement', bps: 8.0, projected: 4200000, status: 'Draft' },
+                      { name: 'Sterling Asset', product: 'Lending', bps: 15.0, projected: 8750000, status: 'Active' },
+                    ].map((row, i) => (
+                      <TableRow key={i} hover>
+                        <TableCell sx={{ fontWeight: 800 }}>{row.name}</TableCell>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ fontWeight: 700 }}>{row.product}</Typography>
+                        </TableCell>
+                        <TableCell align="right">{row.bps} bps</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800 }}>₦{row.projected.toLocaleString()}</TableCell>
+                        <TableCell align="right">
+                          <Chip label={row.status} size="small" sx={{
+                            bgcolor: row.status === 'Active' ? 'hsla(158, 64%, 42%, 0.1)' : 'divider',
+                            color: row.status === 'Active' ? 'success.main' : 'text.disabled',
+                            fontWeight: 800, fontSize: '0.6rem'
+                          }} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} md={4}>
+          <Stack spacing={4}>
+            <Card sx={{ bgcolor: 'secondary.main', color: 'white' }}>
+              <CardContent sx={{ p: 3 }}>
+                <Box display="flex" alignItems="center" gap={1.5} mb={2}>
+                  <DollarSign size={24} />
+                  <Typography variant="h5" sx={{ fontWeight: 800 }}>GL Integration</Typography>
+                </Box>
+                <Stack spacing={2}>
+                  <Box sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.1)', borderRadius: 2 }}>
+                    <Typography variant="caption" sx={{ fontWeight: 800, opacity: 0.8 }}>ACC-3101: Custody Income</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>₦25,400,000 Linked</Typography>
+                  </Box>
+                </Stack>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent sx={{ p: 3 }}>
+                <Box display="flex" alignItems="center" gap={1.5} mb={3}>
+                  <ShieldCheck size={20} color="gray" />
+                  <Typography variant="h5" sx={{ fontWeight: 800 }}>Override Queue</Typography>
+                </Box>
+                <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 800, mb: 0.5 }}>Fee Waiver Request</Typography>
+                  <Typography variant="caption" sx={{ display: 'block', mb: 1 }}>Nova Capital • ₦45,000</Typography>
+                  <Stack direction="row" spacing={1}>
+                    <Button size="small" variant="contained">Approve</Button>
+                    <Button size="small" variant="text">Decline</Button>
+                  </Stack>
+                </Box>
+              </CardContent>
+            </Card>
           </Stack>
-        )}
-      </CardContent>
-    </Card>
+        </Grid>
+      </Grid>
+    </Box>
   );
 }
-
-function seedTemplates() {
-  return PRODUCTS.slice(0, 3).map((product, idx) => ({
-    templateId: randomId('TMP'),
-    client: CLIENTS[idx],
-    product,
-    basisPoints: 12 + idx * 2,
-    performanceSplit: 0.1 * idx,
-    flatFee: 250000 * (idx + 1),
-    frequency: 'monthly',
-  }));
-}
-
-function getInitialTemplate() {
-  return {
-    client: CLIENTS[0],
-    product: PRODUCTS[0],
-    basisPoints: 10,
-    performanceSplit: 0.2,
-    flatFee: 150000,
-    frequency: 'monthly',
-  };
-}
-
-function seedGlMatches() {
-  return Array.from({ length: 4 }, (_, idx) => ({
-    id: randomId('GL'),
-    invoiceId: `INV-${300 + idx}`,
-    account: idx % 2 === 0 ? '3101 - Custody Income' : '3103 - Lending Income',
-    amount: 2500000 + idx * 150000,
-    status: idx % 3 === 0 ? 'pending' : 'matched',
-  }));
-}
-
-function randomId(prefix) {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-

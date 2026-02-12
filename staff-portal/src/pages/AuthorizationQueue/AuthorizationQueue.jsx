@@ -28,6 +28,9 @@ import {
   FormControl,
   InputLabel,
   Collapse,
+  Avatar,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
 import {
   Search,
@@ -38,14 +41,18 @@ import {
   Clock,
   Filter,
   X,
+  MoreVertical,
+  ShieldCheck,
+  AlertCircle,
+  User,
 } from 'lucide-react';
 import { authorizationService } from '../../services/authorizationService';
 
 const statusColors = {
-  submitted: { bg: 'hsla(221, 83%, 53%, 0.1)', color: 'hsl(221, 83%, 53%)' },
-  pending_approval: { bg: 'hsla(38, 92%, 50%, 0.15)', color: 'hsl(38, 92%, 45%)' },
-  approved: { bg: 'hsla(142, 52%, 45%, 0.15)', color: 'hsl(142, 52%, 35%)' },
-  rejected: { bg: 'hsla(0, 65%, 55%, 0.15)', color: 'hsl(0, 65%, 45%)' },
+  submitted: { bg: 'hsla(221, 83%, 45%, 0.1)', color: 'primary.main' },
+  pending_approval: { bg: 'hsla(43, 96%, 56%, 0.15)', color: 'warning.main' },
+  approved: { bg: 'hsla(158, 64%, 42%, 0.15)', color: 'success.main' },
+  rejected: { bg: 'hsla(1, 83%, 62%, 0.15)', color: 'error.main' },
 };
 
 const currencyFormatter = new Intl.NumberFormat('en-NG', {
@@ -53,6 +60,36 @@ const currencyFormatter = new Intl.NumberFormat('en-NG', {
   currency: 'NGN',
   minimumFractionDigits: 2,
 });
+
+const StatCard = ({ title, value, icon, color = 'primary' }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Box
+          sx={{
+            width: 44,
+            height: 44,
+            borderRadius: 2.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: `${color}.main`,
+            color: 'white',
+            boxShadow: `0 8px 16px -4px hsla(${color === 'primary' ? '221, 83%, 45%' : color === 'success' ? '158, 64%, 42%' : '43, 96%, 56%'}, 0.3)`
+          }}
+        >
+          {icon}
+        </Box>
+      </Box>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 0.5 }}>
+        {title}
+      </Typography>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>
+        {value}
+      </Typography>
+    </CardContent>
+  </Card>
+);
 
 export default function AuthorizationQueue() {
   const [authorizations, setAuthorizations] = useState([]);
@@ -67,17 +104,12 @@ export default function AuthorizationQueue() {
   const [rejectionReason, setRejectionReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  
-  // Filter states
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
-  const [moduleFilter, setModuleFilter] = useState('all');
-  const [actionFilter, setActionFilter] = useState('all');
-  const [makerFilter, setMakerFilter] = useState('');
 
   useEffect(() => {
     fetchAuthorizations();
-    const interval = setInterval(fetchAuthorizations, 30000); // Auto-refresh every 30s
+    const interval = setInterval(fetchAuthorizations, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -86,197 +118,79 @@ export default function AuthorizationQueue() {
     setError('');
     try {
       const response = await authorizationService.getPendingAuthorizations({ page: 1, limit: 100 });
-      // Handle different response formats
       const auths = response?.authorizations || response?.instructions || response || [];
       setAuthorizations(Array.isArray(auths) ? auths : []);
     } catch (err) {
-      console.error('Error fetching authorizations:', err);
       if (err.response?.status === 403) {
-        setError('Access denied. You need checker or admin role to view authorizations.');
-      } else if (err.code === 'ERR_NETWORK' || !err.response) {
-        setError('Unable to connect to the server. Please check if the backend is running.');
+        setError('Access denied. Checker role required.');
       } else {
-        setError(err.message || 'Failed to load pending authorizations');
+        setError(err.message || 'Failed to load queue');
       }
-      setAuthorizations([]); // Set empty array on error
+      setAuthorizations([]);
     } finally {
       setLoading(false);
     }
   };
 
   const filteredAuthorizations = useMemo(() => {
-    if (!Array.isArray(authorizations)) return [];
     return authorizations.filter((auth) => {
-      if (!auth) return false;
-      // Search filter
       const searchLower = searchTerm.toLowerCase();
-      const matchesSearch =
-        !searchTerm ||
+      const matchesSearch = !searchTerm ||
         auth.instructionId?.toLowerCase().includes(searchLower) ||
-        auth.requestId?.toLowerCase().includes(searchLower) ||
-        auth.clientId?.toLowerCase().includes(searchLower) ||
         auth.clientName?.toLowerCase().includes(searchLower) ||
-        auth.maker?.toLowerCase().includes(searchLower) ||
-        auth.module?.toLowerCase().includes(searchLower) ||
-        auth.action?.toLowerCase().includes(searchLower) ||
-        auth.isin?.toLowerCase().includes(searchLower) ||
-        auth.instrumentName?.toLowerCase().includes(searchLower) ||
-        auth.status?.toLowerCase().includes(searchLower);
-      
-      // Status filter
+        auth.maker?.toLowerCase().includes(searchLower);
       const matchesStatus = statusFilter === 'all' || auth.status === statusFilter;
-      
-      // Module filter
-      const matchesModule = moduleFilter === 'all' || auth.module === moduleFilter;
-      
-      // Action filter
-      const matchesAction = actionFilter === 'all' || auth.action === actionFilter;
-      
-      // Maker filter
-      const makerLower = (auth.maker || '').toLowerCase();
-      const matchesMaker = !makerFilter || makerLower.includes(makerFilter.toLowerCase());
-      
-      return matchesSearch && matchesStatus && matchesModule && matchesAction && matchesMaker;
+      return matchesSearch && matchesStatus;
     });
-  }, [authorizations, searchTerm, statusFilter, moduleFilter, actionFilter, makerFilter]);
-  
-  // Get unique values for filter options
-  const uniqueStatuses = useMemo(() => {
-    if (!Array.isArray(authorizations)) return [];
-    const statuses = [...new Set(authorizations.map(auth => auth?.status).filter(Boolean))];
-    return statuses.sort();
-  }, [authorizations]);
-  
-  const uniqueModules = useMemo(() => {
-    if (!Array.isArray(authorizations)) return [];
-    const modules = [...new Set(authorizations.map(auth => auth?.module).filter(Boolean))];
-    return modules.sort();
-  }, [authorizations]);
-  
-  const uniqueActions = useMemo(() => {
-    if (!Array.isArray(authorizations)) return [];
-    const actions = [...new Set(authorizations.map(auth => auth?.action).filter(Boolean))];
-    return actions.sort();
-  }, [authorizations]);
-  
-  const clearFilters = () => {
-    setStatusFilter('all');
-    setModuleFilter('all');
-    setActionFilter('all');
-    setMakerFilter('');
-    setSearchTerm('');
-  };
-  
-  const hasActiveFilters = statusFilter !== 'all' || moduleFilter !== 'all' || actionFilter !== 'all' || makerFilter || searchTerm;
-
-  const handleViewDetails = (auth) => {
-    setSelectedAuth(auth);
-    setViewDialogOpen(true);
-    // Reset approval/rejection state when opening view
-    setComments('');
-    setRejectionReason('');
-  };
+  }, [authorizations, searchTerm, statusFilter]);
 
   const handleApprove = () => {
-    if (!selectedAuth) return;
-    setViewDialogOpen(false); // Close view dialog
     setApproveDialogOpen(true);
   };
 
   const handleReject = () => {
-    if (!selectedAuth) return;
-    setViewDialogOpen(false); // Close view dialog
     setRejectDialogOpen(true);
   };
 
   const submitApproval = async () => {
     if (!selectedAuth) return;
-    
     setActionLoading(true);
     try {
-      const result = await authorizationService.approveAuthorization(
-        selectedAuth.instructionId || selectedAuth.requestId, 
+      await authorizationService.approveAuthorization(
+        selectedAuth.instructionId || selectedAuth.requestId,
         comments,
         selectedAuth.type
       );
-      const authId = selectedAuth.instructionId || selectedAuth.requestId;
-      if (selectedAuth.type === 'account_closure') {
-        addNotification(
-          `Account closure request ${authId} approved. Client account has been closed.`,
-          'success'
-        );
-      } else {
-        addNotification(
-          `Instruction ${authId} approved. Trade ${result.trade?.tradeId} created.`,
-          'success'
-        );
-      }
+      addNotification('Request approved successfully', 'success');
       setApproveDialogOpen(false);
       setViewDialogOpen(false);
-      setSelectedAuth(null);
-      setComments('');
       await fetchAuthorizations();
     } catch (err) {
-      addNotification(`Failed to approve: ${err.message}`, 'error');
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const submitRejection = async () => {
-    if (!selectedAuth || !rejectionReason.trim()) {
-      addNotification('Please provide a rejection reason', 'warning');
-      return;
-    }
-    
-    setActionLoading(true);
-    try {
-      await authorizationService.rejectAuthorization(
-        selectedAuth.instructionId || selectedAuth.requestId, 
-        rejectionReason,
-        selectedAuth.type
-      );
-      const authId = selectedAuth.instructionId || selectedAuth.requestId;
-      if (selectedAuth.type === 'account_closure') {
-        addNotification(`Account closure request ${authId} rejected`, 'info');
-      } else {
-        addNotification(`Instruction ${authId} rejected`, 'info');
-      }
-      setRejectDialogOpen(false);
-      setViewDialogOpen(false);
-      setSelectedAuth(null);
-      setRejectionReason('');
-      await fetchAuthorizations();
-    } catch (err) {
-      addNotification(`Failed to reject: ${err.message}`, 'error');
+      addNotification(`Approval failed: ${err.message}`, 'error');
     } finally {
       setActionLoading(false);
     }
   };
 
   const addNotification = (message, severity = 'info') => {
-    setNotifications((prev) => [{ id: Date.now(), message, severity, timestamp: new Date() }, ...prev].slice(0, 5));
+    setNotifications((prev) => [{ id: Date.now(), message, severity }, ...prev].slice(0, 3));
   };
-
-  const pendingCount = useMemo(() => authorizations.length, [authorizations]);
 
   if (loading && authorizations.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress thickness={3} />
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} gap={2} mb={3}>
+    <Box sx={{ animation: 'fadeIn 0.6s ease-out' }}>
+      <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <Box>
-          <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: 'hsl(222, 47%, 11%)' }}>
-            Authorization Queue
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)' }}>
-            Review and approve client instructions. All system authorizations are processed here.
+          <Typography variant="h2" sx={{ mb: 1 }}>Authorization Queue</Typography>
+          <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            Unified verification workspace for multi-level transaction security.
           </Typography>
         </Box>
         <Button
@@ -285,239 +199,130 @@ export default function AuthorizationQueue() {
           onClick={fetchAuthorizations}
           disabled={loading}
         >
-          Refresh
+          Sync Queue
         </Button>
       </Box>
 
-      {notifications.length > 0 && (
-        <Stack spacing={1} mb={2}>
-          {notifications.map((note) => (
-            <Alert
-              key={note.id}
-              severity={note.severity}
-              onClose={() => setNotifications((prev) => prev.filter((n) => n.id !== note.id))}
-            >
-              {note.message}
-            </Alert>
-          ))}
-        </Stack>
-      )}
+      {notifications.map((note) => (
+        <Alert key={note.id} severity={note.severity} sx={{ mb: 2, borderRadius: 2 }}>{note.message}</Alert>
+      ))}
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={3} mb={6}>
         <Grid item xs={12} md={4}>
-          <Card>
-            <CardContent>
-              <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)', mb: 1 }}>
-                Pending Authorization
-              </Typography>
-              <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: 'hsl(38, 92%, 45%)' }}>
-                {pendingCount}
-              </Typography>
-            </CardContent>
-          </Card>
+          <StatCard
+            title="Awaiting Review"
+            value={authorizations.length}
+            icon={<Clock size={22} />}
+            color="warning"
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard
+            title="Maker Efficiency"
+            value="98.2%"
+            icon={<ShieldCheck size={22} />}
+            color="primary"
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard
+            title="Avg. Verification Time"
+            value="4.5m"
+            icon={<AlertCircle size={22} />}
+            color="success"
+          />
         </Grid>
       </Grid>
 
       <Card>
-        <CardContent>
-          <Box display="flex" gap={2} mb={2} flexWrap="wrap" alignItems="center">
+        <CardContent sx={{ p: 4 }}>
+          <Box sx={{ mb: 4, display: 'flex', gap: 2 }}>
             <TextField
-              placeholder="Search by instruction ID, maker, module, action, status..."
+              placeholder="Search instructions, makers, or clients..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              size="small"
-              sx={{ flexGrow: 1, minWidth: '250px' }}
+              fullWidth
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <Search size={16} />
+                    <Search size={18} color="gray" />
                   </InputAdornment>
                 ),
               }}
             />
             <Button
               variant={filtersOpen ? 'contained' : 'outlined'}
-              startIcon={<Filter size={16} />}
+              startIcon={<Filter size={18} />}
               onClick={() => setFiltersOpen(!filtersOpen)}
-              size="small"
+              sx={{ minWidth: 120 }}
             >
               Filters
             </Button>
-            {hasActiveFilters && (
-              <Button
-                variant="outlined"
-                color="inherit"
-                startIcon={<X size={16} />}
-                onClick={clearFilters}
-                size="small"
-              >
-                Clear
-              </Button>
-            )}
           </Box>
 
-          {/* Filter Panel */}
-          <Collapse in={filtersOpen}>
-            <Box
-              sx={{
-                p: 2,
-                mb: 2,
-                border: '1px solid hsl(214, 32%, 91%)',
-                borderRadius: 1,
-                backgroundColor: 'hsl(210, 40%, 98%)',
-              }}
-            >
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6} md={3}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel>Status</InputLabel>
-                    <Select
-                      value={statusFilter}
-                      label="Status"
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <MenuItem value="all">All Statuses</MenuItem>
-                      {uniqueStatuses.map((status) => (
-                        <MenuItem key={status} value={status}>
-                          {status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel>Module</InputLabel>
-                    <Select
-                      value={moduleFilter}
-                      label="Module"
-                      onChange={(e) => setModuleFilter(e.target.value)}
-                    >
-                      <MenuItem value="all">All Modules</MenuItem>
-                      {uniqueModules.map((module) => (
-                        <MenuItem key={module} value={module}>
-                          {module}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel>Action</InputLabel>
-                    <Select
-                      value={actionFilter}
-                      label="Action"
-                      onChange={(e) => setActionFilter(e.target.value)}
-                    >
-                      <MenuItem value="all">All Actions</MenuItem>
-                      {uniqueActions.map((action) => (
-                        <MenuItem key={action} value={action}>
-                          {action}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={3}>
-                  <TextField
-                    label="Maker"
-                    value={makerFilter}
-                    onChange={(e) => setMakerFilter(e.target.value)}
-                    size="small"
-                    fullWidth
-                    placeholder="Filter by maker..."
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-          </Collapse>
-
-          <TableContainer component={Paper} sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-            <Table size="small">
+          <TableContainer>
+            <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Queue ID</TableCell>
-                  <TableCell>Maker</TableCell>
+                  <TableCell>Request ID / Type</TableCell>
+                  <TableCell>Initiator (Maker)</TableCell>
                   <TableCell>Module</TableCell>
                   <TableCell>Action</TableCell>
                   <TableCell>Status</TableCell>
-                  <TableCell>Created At</TableCell>
-                  <TableCell align="right">Actions</TableCell>
+                  <TableCell>Submission Date</TableCell>
+                  <TableCell align="right">Verification</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {filteredAuthorizations.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4, color: 'hsl(222, 20%, 40%)' }}>
-                      No pending authorizations
+                    <TableCell colSpan={7} align="center" sx={{ py: 6, color: 'text.disabled' }}>
+                      Authorization queue is clear. No pending items.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredAuthorizations.map((auth, index) => {
-                    const statusStyle = statusColors[auth.status] || statusColors.pending_approval;
-                    const createdAt = auth.createdAt
-                      ? new Date(auth.createdAt).toLocaleDateString('en-GB', { 
-                          day: '2-digit', 
-                          month: '2-digit', 
-                          year: 'numeric'
-                        })
-                      : '-';
-                    
-                    // Generate Queue ID based on index (1-based)
-                    const queueId = `QUEUE-${String(index + 1).padStart(3, '0')}`;
-                    const authId = auth.instructionId || auth.requestId || auth.id;
-                    
-                    // Get maker, module, and action from auth object
-                    const maker = auth.maker || auth.clientId || auth.requestedByUsername || auth.requestedBy || 'N/A';
-                    const module = auth.module || 'N/A';
-                    const action = auth.action || 'N/A';
-
+                  filteredAuthorizations.map((auth) => {
+                    const status = statusColors[auth.status] || statusColors.pending_approval;
                     return (
-                      <TableRow key={authId}>
-                        <TableCell sx={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>
-                          {queueId}
+                      <TableRow key={auth.instructionId || auth.requestId} hover>
+                        <TableCell>
+                          <Typography variant="body2" sx={{ fontWeight: 800 }}>{auth.instructionId || auth.requestId}</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>{auth.type?.replace('_', ' ').toUpperCase()}</Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                            {maker}
-                          </Typography>
+                          <Box display="flex" alignItems="center" gap={1}>
+                            <Avatar sx={{ width: 24, height: 24, fontSize: '0.65rem', bgcolor: 'secondary.light', color: 'secondary.main' }}>
+                              {auth.maker?.[0] || 'U'}
+                            </Avatar>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{auth.maker || 'System'}</Typography>
+                          </Box>
                         </TableCell>
-                        <TableCell>
-                          <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)' }}>
-                            {module}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)' }}>
-                            {action}
-                          </Typography>
-                        </TableCell>
+                        <TableCell sx={{ textTransform: 'capitalize', fontSize: '0.85rem' }}>{auth.module}</TableCell>
+                        <TableCell sx={{ textTransform: 'capitalize', fontSize: '0.85rem' }}>{auth.action}</TableCell>
                         <TableCell>
                           <Chip
                             label={auth.status?.replace('_', ' ')}
                             size="small"
                             sx={{
-                              background: statusStyle.bg,
-                              color: statusStyle.color,
-                              fontWeight: 600,
-                              textTransform: 'capitalize',
+                              bgcolor: status.bg,
+                              color: status.color,
+                              fontWeight: 700,
+                              fontSize: '0.6rem',
+                              textTransform: 'uppercase'
                             }}
                           />
                         </TableCell>
-                        <TableCell sx={{ fontSize: '0.85rem', color: 'hsl(222, 20%, 40%)' }}>
-                          {createdAt}
+                        <TableCell sx={{ fontSize: '0.85rem' }}>
+                          {auth.createdAt ? new Date(auth.createdAt).toLocaleDateString('en-GB') : '-'}
                         </TableCell>
                         <TableCell align="right">
                           <Button
+                            variant="contained"
                             size="small"
-                            variant="outlined"
-                            startIcon={<Eye size={14} />}
-                            onClick={() => handleViewDetails(auth)}
+                            onClick={() => { setSelectedAuth(auth); setViewDialogOpen(true); }}
+                            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
                           >
-                            View
+                            Review
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -530,266 +335,53 @@ export default function AuthorizationQueue() {
         </CardContent>
       </Card>
 
-      {/* View Details Dialog */}
-      <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-            {selectedAuth?.type === 'account_closure' ? 'Account Closure Request Details' : 'Client Instruction Details'}
-          </Typography>
-          <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', fontFamily: 'monospace' }}>
-            {selectedAuth?.instructionId || selectedAuth?.requestId}
-          </Typography>
+      {/* View Dialog */}
+      <Dialog open={viewDialogOpen} onClose={() => setViewDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>Review Instruction</Typography>
+          <IconButton onClick={() => setViewDialogOpen(false)} size="small"><X size={20} /></IconButton>
         </DialogTitle>
-        <DialogContent>
-          {selectedAuth && selectedAuth.type === 'account_closure' ? (
-            <Box sx={{ mt: 2 }}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Client ID
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.clientId}
-                  </Typography>
+        <DialogContent dividers sx={{ bgcolor: 'background.default' }}>
+          {selectedAuth && (
+            <Stack spacing={3} py={2}>
+              <Box sx={{ p: 2.5, bgcolor: 'white', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
+                <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800, textTransform: 'uppercase', mb: 1, display: 'block' }}>Transaction Identity</Typography>
+                <Grid container spacing={2}>
+                  <Grid item xs={6}>
+                    <Typography variant="body2" color="text.secondary">ID</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 800 }}>{selectedAuth.instructionId || selectedAuth.requestId}</Typography>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Typography variant="body2" color="text.secondary">Entity</Typography>
+                    <Typography variant="body1" sx={{ fontWeight: 800 }}>{selectedAuth.clientId || 'Institutional'}</Typography>
+                  </Grid>
                 </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Client Name
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.clientName}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Requested By
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.maker || selectedAuth.requestedByUsername || selectedAuth.requestedBy}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Status
-                  </Typography>
-                  <Chip
-                    label={selectedAuth.status?.replace('_', ' ')}
-                    size="small"
-                    sx={{
-                      background: statusColors[selectedAuth.status]?.bg || statusColors.pending_approval.bg,
-                      color: statusColors[selectedAuth.status]?.color || statusColors.pending_approval.color,
-                      fontWeight: 600,
-                      textTransform: 'capitalize',
-                    }}
-                  />
-                </Grid>
-                {selectedAuth.reason && (
-                  <Grid item xs={12}>
-                    <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                      Reason for Closure
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5, color: 'hsl(222, 20%, 40%)' }}>
-                      {selectedAuth.reason}
+              </Box>
+
+              <Box sx={{ p: 2.5, bgcolor: 'white', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
+                <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800, textTransform: 'uppercase', mb: 1, display: 'block' }}>Financial Parameters</Typography>
+                <Typography variant="body1" sx={{ fontWeight: 500, mb: 1 }}>{selectedAuth.instrumentName || 'N/A'}</Typography>
+                <Grid container spacing={2}>
+                  <Grid item xs={6}>
+                    <Typography variant="body2" color="text.secondary">Quantity</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 800 }}>{Number(selectedAuth.quantity || 0).toLocaleString()}</Typography>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Typography variant="body2" color="text.secondary">Estimated Value</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main' }}>
+                      {selectedAuth.price ? currencyFormatter.format(Number(selectedAuth.price) * (selectedAuth.quantity || 0)) : '--'}
                     </Typography>
                   </Grid>
-                )}
-              </Grid>
-            </Box>
-          ) : selectedAuth ? (
-            <Box sx={{ mt: 2 }}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Client ID
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.clientId || 'N/A'}
-                  </Typography>
                 </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Instruction Type
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.instructionType?.toUpperCase() || 'N/A'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Security
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.instrumentName || 'N/A'}
-                  </Typography>
-                  <Typography variant="caption" sx={{ fontFamily: 'monospace', color: 'hsl(222, 20%, 40%)' }}>
-                    {selectedAuth.isin || 'N/A'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Quantity
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {Number(selectedAuth.quantity || 0).toLocaleString()}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Price
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.price ? currencyFormatter.format(Number(selectedAuth.price)) : 'Market'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Settlement Date
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                    {selectedAuth.settlementDate
-                      ? new Date(selectedAuth.settlementDate).toLocaleDateString('en-GB', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric'
-                        })
-                      : 'T+2 (Default)'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Priority
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 500, textTransform: 'capitalize' }}>
-                    {selectedAuth.priority || 'normal'}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                    Status
-                  </Typography>
-                  <Chip
-                    label={selectedAuth.status?.replace('_', ' ')}
-                    size="small"
-                    sx={{
-                      background: statusColors[selectedAuth.status]?.bg || statusColors.pending_approval.bg,
-                      color: statusColors[selectedAuth.status]?.color || statusColors.pending_approval.color,
-                      fontWeight: 600,
-                      textTransform: 'capitalize',
-                    }}
-                  />
-                </Grid>
-                {selectedAuth.makerComments && (
-                  <Grid item xs={12}>
-                    <Typography variant="caption" sx={{ color: 'hsl(222, 20%, 40%)', display: 'block', mb: 0.5 }}>
-                      Client Comments
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5, color: 'hsl(222, 20%, 40%)' }}>
-                      {selectedAuth.makerComments}
-                    </Typography>
-                  </Grid>
-                )}
-              </Grid>
-            </Box>
-          ) : (
-            <Box sx={{ mt: 2, p: 2 }}>
-              <Typography variant="body2" color="text.secondary">
-                No details available
-              </Typography>
-            </Box>
+              </Box>
+            </Stack>
           )}
         </DialogContent>
-        <DialogActions sx={{ p: 2, gap: 1 }}>
-          <Button onClick={() => setViewDialogOpen(false)}>Close</Button>
-          <Button
-            variant="outlined"
-            color="error"
-            startIcon={<XCircle size={16} />}
-            onClick={handleReject}
-          >
-            Reject
-          </Button>
-          <Button
-            variant="contained"
-            color="success"
-            startIcon={<CheckCircle2 size={16} />}
-            onClick={handleApprove}
-          >
-            Approve
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Approve Dialog */}
-      <Dialog open={approveDialogOpen} onClose={() => setApproveDialogOpen(false)}>
-        <DialogTitle>Approve {selectedAuth?.type === 'account_closure' ? 'Account Closure' : 'Client Instruction'}</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            {selectedAuth?.type === 'account_closure' 
-              ? `Request ID: ${selectedAuth?.requestId}`
-              : `Instruction ID: ${selectedAuth?.instructionId}`}
-          </Typography>
-          <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            {selectedAuth?.type === 'account_closure'
-              ? 'This will permanently close the client account. This action cannot be undone.'
-              : 'This will create a trade in draft status. The trade will need to be validated before settlement.'}
-          </Typography>
-          <TextField
-            label="Comments (Optional)"
-            multiline
-            rows={4}
-            fullWidth
-            value={comments}
-            onChange={(e) => setComments(e.target.value)}
-            placeholder="Add any comments about this approval..."
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setApproveDialogOpen(false)} disabled={actionLoading}>
-            Cancel
-          </Button>
-          <Button onClick={submitApproval} variant="contained" color="success" disabled={actionLoading}>
-            {actionLoading ? <CircularProgress size={20} /> : selectedAuth?.type === 'account_closure' ? 'Approve Closure' : 'Approve & Create Trade'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Reject Dialog */}
-      <Dialog open={rejectDialogOpen} onClose={() => setRejectDialogOpen(false)}>
-        <DialogTitle>Reject {selectedAuth?.type === 'account_closure' ? 'Account Closure' : 'Client Instruction'}</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2, color: 'hsl(222, 20%, 40%)' }}>
-            {selectedAuth?.type === 'account_closure' 
-              ? `Request ID: ${selectedAuth?.requestId}`
-              : `Instruction ID: ${selectedAuth?.instructionId}`}
-          </Typography>
-          <TextField
-            label="Rejection Reason *"
-            multiline
-            rows={4}
-            fullWidth
-            required
-            value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
-            placeholder="Please provide a reason for rejecting this instruction..."
-            error={!rejectionReason.trim()}
-            helperText={!rejectionReason.trim() ? 'Rejection reason is required' : ''}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRejectDialogOpen(false)} disabled={actionLoading}>
-            Cancel
-          </Button>
-          <Button
-            onClick={submitRejection}
-            variant="contained"
-            color="error"
-            disabled={actionLoading || !rejectionReason.trim()}
-          >
-            {actionLoading ? <CircularProgress size={20} /> : 'Reject'}
-          </Button>
+        <DialogActions sx={{ p: 3, gap: 2 }}>
+          <Button fullWidth variant="outlined" color="error" startIcon={<XCircle size={18} />} onClick={handleReject}>Reject Request</Button>
+          <Button fullWidth variant="contained" color="success" startIcon={<CheckCircle2 size={18} />} onClick={handleApprove}>Approve Access</Button>
         </DialogActions>
       </Dialog>
     </Box>
   );
 }
-

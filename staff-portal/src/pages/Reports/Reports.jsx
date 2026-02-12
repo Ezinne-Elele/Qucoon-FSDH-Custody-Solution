@@ -15,9 +15,63 @@ import {
   TableBody,
   TableContainer,
   Paper,
+  Stack,
+  IconButton,
 } from '@mui/material';
-import { FileText } from 'lucide-react';
+import {
+  FileText,
+  Download,
+  BarChart3,
+  PieChart,
+  Calendar,
+  Layers,
+  ArrowRight,
+  ShieldAlert,
+} from 'lucide-react';
 import { reportService } from '../../services/reportService';
+
+const ReportTypeCard = ({ report, onGenerate, generating }) => (
+  <Card sx={{ height: '100%', position: 'relative', overflow: 'hidden' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={3}>
+        <Box
+          sx={{
+            width: 48,
+            height: 48,
+            borderRadius: 3,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: 'primary.light',
+            color: 'primary.main',
+          }}
+        >
+          <FileText size={24} />
+        </Box>
+        <Typography variant="caption" sx={{ bgcolor: 'secondary.light', color: 'secondary.main', px: 1, py: 0.5, borderRadius: 1, fontWeight: 800, textTransform: 'uppercase' }}>
+          {report.category}
+        </Typography>
+      </Box>
+      <Typography variant="h5" sx={{ mb: 1, fontWeight: 800 }}>{report.name}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3, minHeight: 40 }}>
+        Generate detailed data extracts for {report.name.toLowerCase()} analysis and compliance.
+      </Typography>
+      <Button
+        fullWidth
+        variant="contained"
+        endIcon={<ArrowRight size={18} />}
+        onClick={() => onGenerate(report)}
+        disabled={generating}
+        sx={{ borderRadius: 2.5 }}
+      >
+        Configure Report
+      </Button>
+    </CardContent>
+    <Box sx={{ position: 'absolute', bottom: -10, right: -10, opacity: 0.05 }}>
+      <Layers size={80} />
+    </Box>
+  </Card>
+);
 
 export default function Reports() {
   const [reportTypes, setReportTypes] = useState([]);
@@ -27,24 +81,24 @@ export default function Reports() {
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [types, summary] = await Promise.all([
-          reportService.getReportTypes(),
-          reportService.generateReport('trade_summary', { limit: 10 }, 'json').catch(() => null),
-        ]);
-        setReportTypes(types);
-        setGeneratedReport(summary);
-      } catch (err) {
-        setError('Failed to load reports');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchData();
   }, []);
+
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [types, summary] = await Promise.all([
+        reportService.getReportTypes(),
+        reportService.generateReport('trade_summary', { limit: 10 }, 'json').catch(() => null),
+      ]);
+      setReportTypes(types);
+      setGeneratedReport(summary);
+    } catch (err) {
+      setError('Failed to load report definitions');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleGenerate = async (reportType) => {
     try {
@@ -52,7 +106,7 @@ export default function Reports() {
       const result = await reportService.generateReport(reportType.id, {}, 'json');
       setGeneratedReport(result);
     } catch (err) {
-      setError(err.response?.data?.error || 'Failed to generate report');
+      setError('Failed to process report request');
     } finally {
       setGenerating(false);
     }
@@ -60,129 +114,111 @@ export default function Reports() {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress thickness={3} />
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Typography 
-        variant="h4"
-        sx={{
-          fontFamily: '"Space Grotesk", sans-serif',
-          color: 'hsl(222, 47%, 11%)',
-          fontWeight: 700,
-          mb: 3,
-        }}
-      >
-        Reporting & Analytics
-      </Typography>
+    <Box sx={{ animation: 'fadeIn 0.6s ease-out' }}>
+      <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Box>
+          <Typography variant="h2" sx={{ mb: 1 }}>Intelligence & Reporting</Typography>
+          <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            Institutional-grade data extraction and activity visualization.
+          </Typography>
+        </Box>
+        <Button variant="outlined" startIcon={<Download size={16} />}> Export Archive </Button>
+      </Box>
 
-      {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+      {error && <Alert severity="error" icon={<ShieldAlert size={20} />} sx={{ mb: 4, borderRadius: 3 }}>{error}</Alert>}
 
-      <Grid container spacing={2} mb={3}>
+      <Typography variant="h4" sx={{ mb: 3, fontWeight: 800 }}>Standard Definitions</Typography>
+      <Grid container spacing={3} mb={6}>
         {reportTypes.map((report) => (
           <Grid item xs={12} md={4} key={report.id}>
-            <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-              <CardContent>
-                <Box display="flex" alignItems="center" gap={2} mb={2}>
-                  <FileText size={20} />
-                  <Box>
-                    <Typography variant="subtitle1" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600 }}>
-                      {report.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Category: {report.category}
-                    </Typography>
-                  </Box>
-                </Box>
-                <Button
-                  variant="outlined"
-                  onClick={() => handleGenerate(report)}
-                  disabled={generating}
-                >
-                  Generate
-                </Button>
-              </CardContent>
-            </Card>
+            <ReportTypeCard report={report} onGenerate={handleGenerate} generating={generating} />
           </Grid>
         ))}
       </Grid>
 
       {generatedReport && (
-        <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-          <CardContent>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-              <Box>
-                <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600 }}>
-                  {generatedReport.reportType.replace('_', ' ').toUpperCase()}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Generated at {new Date(generatedReport.generatedAt).toLocaleString()}
-                </Typography>
+        <Box sx={{ animation: 'fadeIn 0.5s ease-out' }}>
+          <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+            <Typography variant="h4" sx={{ fontWeight: 800 }}>Recent Preview</Typography>
+            <Stack direction="row" spacing={1}>
+              <Chip label="PDF" size="small" sx={{ fontWeight: 800 }} onClick={() => { }} />
+              <Chip label="EXCEL" size="small" sx={{ fontWeight: 800 }} onClick={() => { }} />
+            </Stack>
+          </Box>
+          <Card>
+            <CardContent sx={{ p: 4 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+                <Box>
+                  <Typography variant="h5" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'primary.main' }}>
+                    {generatedReport.reportType.replace('_', ' ')}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Calendar size={14} /> Data Valid Until: {new Date().toLocaleDateString()}
+                  </Typography>
+                </Box>
               </Box>
-              <Typography variant="body2" color="text.secondary">
-                Format: {generatedReport.format?.toUpperCase()}
-              </Typography>
-            </Box>
-            {generatedReport.data?.summary && (
-              <Grid container spacing={2} mb={2}>
-                {Object.entries(generatedReport.data.summary).map(([key, value]) => {
-                  let displayValue = value;
-                  if (typeof value === 'number') {
-                    displayValue = value.toLocaleString();
-                  } else if (typeof value === 'object' && value !== null) {
-                    displayValue = Object.entries(value)
-                      .map(([innerKey, innerValue]) => `${innerKey}: ${innerValue}`)
-                      .join(' • ');
-                  }
 
-                  return (
+              {generatedReport.data?.summary && (
+                <Grid container spacing={3} mb={4}>
+                  {Object.entries(generatedReport.data.summary).map(([key, value]) => (
                     <Grid item xs={12} sm={3} key={key}>
-                      <Typography variant="caption" color="text.secondary" textTransform="capitalize">
-                        {key.replace(/([A-Z])/g, ' $1')}
-                      </Typography>
-                      <Typography variant="h6">
-                        {displayValue}
-                      </Typography>
+                      <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 3 }}>
+                        <Typography variant="caption" sx={{ color: 'text.disabled', fontWeight: 800, textTransform: 'uppercase', display: 'block', mb: 0.5 }}>
+                          {key.replace(/([A-Z])/g, ' $1')}
+                        </Typography>
+                        <Typography variant="h5" sx={{ fontWeight: 800 }}>
+                          {typeof value === 'number' ? value.toLocaleString() : String(value)}
+                        </Typography>
+                      </Box>
                     </Grid>
-                  );
-                })}
-              </Grid>
-            )}
-            {generatedReport.data?.trades && (
-              <TableContainer component={Paper} sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Trade ID</TableCell>
-                      <TableCell>Client</TableCell>
-                      <TableCell>Type</TableCell>
-                      <TableCell align="right">Value</TableCell>
-                      <TableCell>Status</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {generatedReport.data.trades.slice(0, 10).map((trade) => (
-                      <TableRow key={trade.tradeId}>
-                        <TableCell>{trade.tradeId}</TableCell>
-                        <TableCell>{trade.clientId}</TableCell>
-                        <TableCell>{trade.tradeType}</TableCell>
-                        <TableCell align="right">{trade.totalValue?.toLocaleString()}</TableCell>
-                        <TableCell>{trade.status}</TableCell>
+                  ))}
+                </Grid>
+              )}
+
+              {generatedReport.data?.trades && (
+                <TableContainer>
+                  <Table>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Identifier</TableCell>
+                        <TableCell>Entity</TableCell>
+                        <TableCell>Transaction</TableCell>
+                        <TableCell align="right">Value (NGN)</TableCell>
+                        <TableCell>Status State</TableCell>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
-          </CardContent>
-        </Card>
+                    </TableHead>
+                    <TableBody>
+                      {generatedReport.data.trades.slice(0, 5).map((trade) => (
+                        <TableRow key={trade.tradeId} hover>
+                          <TableCell sx={{ fontWeight: 800 }}>{trade.tradeId}</TableCell>
+                          <TableCell sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>{trade.clientId}</TableCell>
+                          <TableCell sx={{ textTransform: 'capitalize' }}>{trade.tradeType}</TableCell>
+                          <TableCell align="right" sx={{ fontWeight: 800 }}>{trade.totalValue?.toLocaleString()}</TableCell>
+                          <TableCell>
+                            <Chip
+                              label={trade.status}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontWeight: 800, fontSize: '0.6rem' }}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              )}
+            </CardContent>
+          </Card>
+        </Box>
       )}
     </Box>
   );
 }
-
-

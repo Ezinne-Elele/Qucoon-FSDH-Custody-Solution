@@ -1,245 +1,202 @@
 import { createTheme } from '@mui/material/styles';
 
+/**
+ * FSDH MERCHANT BANK - ENTERPRISE DESIGN SYSTEM
+ * 
+ * CORE PRINCIPLES:
+ * 1. Institutional Palette: Using deep navy and structured grays for a sober, banking feel.
+ * 2. Precision Shapes: Sharper corners (4px-6px) for an enterprise-grade aesthetic.
+ * 3. High Legibility Typography: Inter as the primary typeface for all elements.
+ * 4. Minimalist Interface: Focus on data clarity over decorative elements.
+ */
+
 export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: 'hsl(221, 83%, 53%)', // Royal Blue
-      light: 'hsl(221, 83%, 63%)',
-      dark: 'hsl(221, 83%, 43%)',
+      main: '#003399', // FSDH Royal Blue
+      light: '#335CAD',
+      dark: '#00256B',
+      contrastText: '#ffffff',
     },
     secondary: {
-      main: 'hsl(221, 83%, 53%)',
-      light: 'hsl(221, 83%, 63%)',
-      dark: 'hsl(221, 83%, 43%)',
+      main: '#1A2B44', // Slate Navy
+      light: '#3E4C60',
+      dark: '#0D1623',
     },
     success: {
-      main: 'hsl(142, 52%, 45%)', // Muted Emerald Green
-      light: 'hsl(142, 52%, 55%)',
-      dark: 'hsl(142, 52%, 35%)',
+      main: '#107C10', // Corporate Green
+      light: '#439443',
+      dark: '#005A00',
     },
     warning: {
-      main: 'hsl(38, 92%, 50%)', // Warm Amber
-      light: 'hsl(38, 92%, 60%)',
-      dark: 'hsl(38, 92%, 40%)',
+      main: '#FF8C00', // Institutional Orange
+      light: '#FFA333',
+      dark: '#CC7000',
     },
     error: {
-      main: 'hsl(0, 65%, 55%)', // Desaturated Red
-      light: 'hsl(0, 65%, 65%)',
-      dark: 'hsl(0, 65%, 45%)',
+      main: '#D83B01', // Professional Red
+      light: '#E06233',
+      dark: '#A82D01',
     },
     background: {
-      default: 'hsl(210, 40%, 98%)', // Very pale cool grey-blue
+      default: '#F5F7FA', // Soft Slate Background
       paper: '#ffffff',
     },
     text: {
-      primary: 'hsl(222, 47%, 11%)', // Deep Navy
-      secondary: 'hsl(222, 20%, 40%)',
+      primary: '#111827', // Neutral Black/Gray
+      secondary: '#4B5563', // Slate Gray
+      disabled: '#9CA3AF',
     },
+    divider: '#E5E7EB',
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Inter", sans-serif',
     h1: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '2.5rem',
       fontWeight: 700,
       letterSpacing: '-0.02em',
-      color: 'hsl(222, 47%, 11%)',
+      color: '#111827',
     },
     h2: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '2rem',
       fontWeight: 700,
       letterSpacing: '-0.01em',
-      color: 'hsl(222, 47%, 11%)',
+      color: '#111827',
     },
     h3: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
-      fontSize: '1.75rem',
-      fontWeight: 600,
-      color: 'hsl(222, 47%, 11%)',
+      fontSize: '1.5rem',
+      fontWeight: 700,
     },
     h4: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
-      fontSize: '1.5rem',
-      fontWeight: 600,
-      color: 'hsl(222, 47%, 11%)',
-    },
-    h5: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '1.25rem',
       fontWeight: 600,
-      color: 'hsl(222, 47%, 11%)',
+    },
+    h5: {
+      fontSize: '1.125rem',
+      fontWeight: 600,
     },
     h6: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '1rem',
       fontWeight: 600,
-      color: 'hsl(222, 47%, 11%)',
+    },
+    subtitle1: {
+      fontSize: '1rem',
+      fontWeight: 500,
+      color: '#4B5563',
     },
     body1: {
-      fontSize: '0.9375rem',
-      lineHeight: 1.5,
-      color: 'hsl(222, 47%, 11%)',
+      fontSize: '0.875rem',
+      lineHeight: 1.6,
     },
     body2: {
-      fontSize: '0.875rem',
-      lineHeight: 1.4,
-      color: 'hsl(222, 20%, 40%)',
+      fontSize: '0.8125rem',
+      lineHeight: 1.5,
+      color: '#4B5563',
     },
     button: {
-      fontFamily: '"Inter", sans-serif',
-      fontWeight: 600,
       textTransform: 'none',
+      fontWeight: 600,
+      fontSize: '0.875rem',
+    },
+    caption: {
+      fontSize: '0.75rem',
+      fontWeight: 500,
     },
   },
   shape: {
-    borderRadius: 8,
+    borderRadius: 6, // Enterprise standard
   },
+  shadows: [
+    'none',
+    '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
+    '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+    '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+    ...Array(20).fill('none'),
+  ],
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         body: {
-          background: 'hsl(210, 40%, 98%)',
-          minHeight: '100vh',
-          color: 'hsl(222, 47%, 11%)',
-        },
-      },
-    },
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          background: '#ffffff',
-          border: '1px solid hsl(214, 32%, 91%)',
-          boxShadow: 'none',
-          borderRadius: 8,
-        },
-      },
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          background: '#ffffff',
-          border: '1px solid hsl(214, 32%, 91%)',
-        },
-        elevation1: {
-          boxShadow: 'none',
-        },
-      },
-    },
-    MuiAppBar: {
-      styleOverrides: {
-        root: {
-          background: '#ffffff',
-          border: 'none',
-          borderBottom: '1px solid hsl(214, 32%, 91%)',
-          boxShadow: 'none',
-          color: 'hsl(222, 47%, 11%)',
-        },
-      },
-    },
-    MuiDrawer: {
-      styleOverrides: {
-        paper: {
-          background: '#ffffff',
-          border: 'none',
-          borderRight: '1px solid hsl(214, 32%, 91%)',
+          backgroundColor: '#F5F7FA',
+          scrollbarWidth: 'thin',
+          '&::-webkit-scrollbar': {
+            width: '6px',
+            height: '6px',
+          },
+          '&::-webkit-scrollbar-thumb': {
+            backgroundColor: '#D1D5DB',
+            borderRadius: '10px',
+          },
         },
       },
     },
     MuiButton: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
           borderRadius: 6,
           padding: '8px 16px',
-          fontWeight: 600,
-          fontSize: '0.875rem',
-          '&.MuiButton-contained': {
-            boxShadow: 'none',
-            '&:hover': {
-              boxShadow: 'none',
-            },
+          boxShadow: 'none',
+          '&:hover': {
+            boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+          },
+        },
+        containedPrimary: {
+          backgroundColor: '#003399',
+          '&:hover': {
+            backgroundColor: '#00256B',
           },
         },
       },
     },
-    MuiTable: {
-      styleOverrides: {
-        root: {
-          '& .MuiTableCell-root': {
-            padding: '8px 16px',
-            fontSize: '0.875rem',
-            borderColor: 'hsl(214, 32%, 91%)',
-          },
-          '& .MuiTableCell-head': {
-            fontWeight: 600,
-            fontSize: '0.75rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            color: 'hsl(222, 20%, 40%)',
-            backgroundColor: 'hsl(210, 40%, 98%)',
-          },
-        },
-      },
-    },
-    MuiTextField: {
-      styleOverrides: {
-        root: {
-          '& .MuiOutlinedInput-root': {
-            background: '#ffffff',
-            borderRadius: 6,
-            '& fieldset': {
-              borderColor: 'hsl(214, 32%, 91%)',
-            },
-            '&:hover fieldset': {
-              borderColor: 'hsl(221, 83%, 53%)',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: 'hsl(221, 83%, 53%)',
-            },
-          },
-          '& .MuiInputLabel-root': {
-            color: 'hsl(222, 20%, 40%)',
-          },
-          '& .MuiInputBase-input': {
-            color: 'hsl(222, 47%, 11%)',
-            fontFamily: '"Inter", sans-serif',
-          },
-        },
-      },
-    },
-    MuiChip: {
-      styleOverrides: {
-        root: {
-          background: 'hsla(221, 83%, 53%, 0.1)',
-          border: 'none',
-          color: 'hsl(221, 83%, 53%)',
-          fontWeight: 500,
-          fontSize: '0.75rem',
-          height: 24,
-        },
-      },
-    },
-    MuiListItemButton: {
+    MuiCard: {
       styleOverrides: {
         root: {
           borderRadius: 6,
-          margin: '2px 8px',
-          padding: '8px 12px',
-          '&.Mui-selected': {
-            background: 'hsla(221, 83%, 53%, 0.1)',
-            color: 'hsl(221, 83%, 53%)',
-            '&:hover': {
-              background: 'hsla(221, 83%, 53%, 0.15)',
-            },
-          },
+          border: '1px solid #E5E7EB',
+          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
           '&:hover': {
-            background: 'hsla(221, 83%, 53%, 0.05)',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
           },
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#ffffff',
+          borderBottom: '1px solid #E5E7EB',
+          color: '#111827',
+          boxShadow: 'none',
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        head: {
+          fontWeight: 600,
+          backgroundColor: '#F9FAFB',
+          color: '#6B7280',
+          fontSize: '0.75rem',
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          borderBottom: '2px solid #E5E7EB',
+        },
+        root: {
+          padding: '12px 16px',
+          borderBottom: '1px solid #F3F4F6',
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          fontWeight: 600,
+          textTransform: 'none',
+          minWidth: 100,
         },
       },
     },
   },
 });
-

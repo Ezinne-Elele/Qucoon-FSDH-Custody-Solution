@@ -20,10 +20,50 @@ import {
   TextField,
   InputAdornment,
   Grid,
+  Stack,
+  Tooltip,
 } from '@mui/material';
-import { Eye as ViewIcon, Search as SearchIcon } from 'lucide-react';
+import {
+  Eye as ViewIcon,
+  Search as SearchIcon,
+  ClipboardList,
+  FileCheck,
+  FileX,
+  ArrowRight,
+  Info
+} from 'lucide-react';
 import { instructionService } from '../../services/instructionService';
 import { useAuth } from '../../contexts/AuthContext';
+
+const StatCard = ({ title, value, icon, color = 'primary' }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+        <Box
+          sx={{
+            width: 44,
+            height: 44,
+            borderRadius: 2.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: `${color}.main`,
+            color: 'white',
+            boxShadow: `0 8px 16px -4px hsla(${color === 'primary' ? '221, 83%, 45%' : color === 'success' ? '158, 64%, 42%' : color === 'warning' ? '43, 96%, 56%' : '1, 83%, 62%'}, 0.3)`
+          }}
+        >
+          {icon}
+        </Box>
+      </Box>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 0.5 }}>
+        {title}
+      </Typography>
+      <Typography variant="h4" sx={{ fontWeight: 800 }}>
+        {value}
+      </Typography>
+    </CardContent>
+  </Card>
+);
 
 export default function Instructions() {
   const { user } = useAuth();
@@ -40,22 +80,16 @@ export default function Instructions() {
     return () => clearInterval(interval);
   }, [filterStatus]);
 
-    const fetchInstructions = async () => {
+  const fetchInstructions = async () => {
     try {
       setLoading(true);
-      // Only fetch pending and approved instructions
       const params = {};
-      if (filterStatus !== 'all') {
-        params.status = filterStatus;
-      }
-      // Backend will filter to only pending and approved by default
+      if (filterStatus !== 'all') params.status = filterStatus;
+
       const response = await instructionService.getInstructions(params);
-      const data =
-        response.instructions ||
-        response.data ||
-        (Array.isArray(response) ? response : []);
-      // Additional client-side filter to ensure only pending, approved, and rejected
-      const filtered = data.filter(inst => 
+      const data = response.instructions || response.data || (Array.isArray(response) ? response : []);
+
+      const filtered = data.filter(inst =>
         ['pending_approval', 'submitted', 'pending', 'approved', 'rejected'].includes(inst.status)
       );
       setInstructions(filtered);
@@ -69,233 +103,184 @@ export default function Instructions() {
 
   const getStatusColor = (status) => {
     const statusMap = {
-      draft: 'default',
-      submitted: 'primary',
-      pending_approval: 'warning',
-      pending: 'warning', // Alias for pending_approval
-      approved: 'success',
-      rejected: 'error',
-      completed: 'success',
+      approved: { bg: 'hsla(158, 64%, 42%, 0.1)', color: 'success.main' },
+      rejected: { bg: 'hsla(1, 83%, 62%, 0.1)', color: 'error.main' },
+      pending_approval: { bg: 'hsla(43, 96%, 56%, 0.1)', color: 'warning.main' },
+      pending: { bg: 'hsla(43, 96%, 56%, 0.1)', color: 'warning.main' },
+      submitted: { bg: 'hsla(221, 83%, 45%, 0.1)', color: 'primary.main' },
     };
-    return statusMap[status] || 'default';
-  };
-
-  const getDisplayStatus = (status) => {
-    // Map backend status to display status
-    if (status === 'pending_approval' || status === 'submitted') {
-      return 'Pending';
-    }
-    return status?.charAt(0).toUpperCase() + status?.slice(1) || status;
+    return statusMap[status] || { bg: 'hsla(210, 20%, 45%, 0.1)', color: 'text.secondary' };
   };
 
   const filteredInstructions = instructions.filter((instruction) => {
-    const matchesSearch = 
-      instruction.instructionId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      instruction.clientId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      instruction.isin?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
+    const term = searchTerm.toLowerCase();
+    return (
+      instruction.instructionId?.toLowerCase().includes(term) ||
+      instruction.clientId?.toLowerCase().includes(term) ||
+      instruction.isin?.toLowerCase().includes(term)
+    );
   });
 
   if (loading && instructions.length === 0) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress thickness={3} />
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+    <Box sx={{ animation: 'fadeIn 0.6s ease-out' }}>
+      <Box sx={{ mb: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <Box>
-          <Typography 
-            variant="h4"
-            sx={{
-              fontFamily: '"Space Grotesk", sans-serif',
-              color: 'hsl(222, 47%, 11%)',
-              fontWeight: 700,
-            }}
-          >
-            Client Instructions
-          </Typography>
-          <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)', mt: 0.5 }}>
-            View client instructions. Approve/reject in Authorization Queue.
+          <Typography variant="h2" sx={{ mb: 1 }}>Client Instructions</Typography>
+          <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            Management and tracking of client-initiated asset movements.
           </Typography>
         </Box>
-        <Button 
-          variant="outlined" 
+        <Button
+          variant="contained"
+          endIcon={<ArrowRight size={18} />}
           onClick={() => navigate('/authorization-queue')}
-          sx={{ whiteSpace: 'nowrap' }}
+          sx={{ px: 4 }}
         >
-          Go to Authorization Queue
+          Authorization Queue
         </Button>
       </Box>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
-      )}
-
-      <Alert severity="info" sx={{ mb: 3 }}>
-        <Typography variant="body2">
-          <strong>Note:</strong> This page displays all client instructions. To approve or reject instructions, 
-          please use the <strong>Authorization Queue</strong> page. Instructions with status "Pending" are awaiting your review.
-        </Typography>
-      </Alert>
-
-      <Grid container spacing={2} mb={3}>
-        {[
-          { label: 'Pending', value: instructions.filter((i) => i.status === 'pending_approval' || i.status === 'submitted' || i.status === 'pending').length },
-          { label: 'Approved', value: instructions.filter((i) => i.status === 'approved').length },
-          { label: 'Rejected', value: instructions.filter((i) => i.status === 'rejected').length },
-        ].map((item) => (
-          <Grid item xs={12} sm={6} md={4} key={item.label}>
-            <Card>
-              <CardContent>
-                <Typography variant="body2" color="text.secondary">
-                  {item.label}
-                </Typography>
-                <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-                  {item.value.toLocaleString()}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      <Card
+      <Alert
+        severity="info"
+        icon={<Info size={20} />}
         sx={{
-          background: '#ffffff',
-          border: '1px solid hsl(214, 32%, 91%)',
-          mb: 3,
+          mb: 6,
+          borderRadius: 3,
+          bgcolor: 'hsla(221, 83%, 45%, 0.05)',
+          border: '1px solid hsla(221, 83%, 45%, 0.1)',
+          color: 'primary.main',
+          '& .MuiAlert-icon': { color: 'primary.main' }
         }}
       >
-        <CardContent>
-          <Box display="flex" gap={2} mb={2} flexDirection={{ xs: 'column', sm: 'row' }}>
+        Instructions with status <strong>"Pending"</strong> are awaiting review in the Authorization Queue.
+      </Alert>
+
+      <Grid container spacing={3} mb={6}>
+        <Grid item xs={12} md={4}>
+          <StatCard
+            title="Pending Approval"
+            value={instructions.filter((i) => ['pending_approval', 'submitted', 'pending'].includes(i.status)).length}
+            icon={<ClipboardList size={22} />}
+            color="warning"
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard
+            title="Total Approved"
+            value={instructions.filter((i) => i.status === 'approved').length}
+            icon={<FileCheck size={22} />}
+            color="success"
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <StatCard
+            title="Total Rejected"
+            value={instructions.filter((i) => i.status === 'rejected').length}
+            icon={<FileX size={22} />}
+            color="error"
+          />
+        </Grid>
+      </Grid>
+
+      <Card>
+        <CardContent sx={{ p: 4 }}>
+          <Box sx={{ mb: 4, display: 'flex', gap: 2 }}>
             <TextField
-              placeholder="Search instructions..."
+              placeholder="Search by ID, Client, or ISIN..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              size="small"
+              fullWidth
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon size={18} />
+                    <SearchIcon size={18} color="gray" />
                   </InputAdornment>
                 ),
               }}
-              sx={{ flexGrow: 1 }}
             />
             <TextField
               select
               SelectProps={{ native: true }}
-              label="Status"
-              size="small"
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              sx={{ width: 200 }}
+              sx={{ minWidth: 200 }}
             >
-              <option value="all">All</option>
+              <option value="all">All Statuses</option>
               <option value="pending_approval">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
             </TextField>
           </Box>
 
-          <TableContainer component={Paper} sx={{ background: '#ffffff', border: '1px solid hsl(214, 32%, 91%)' }}>
-            <Table size="small">
+          <TableContainer>
+            <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Instruction ID</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Client ID</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Type</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>ISIN</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Quantity</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Status</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Created</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem' }}>Actions</TableCell>
+                  <TableCell>Instruction ID</TableCell>
+                  <TableCell>Client Reference</TableCell>
+                  <TableCell>Type</TableCell>
+                  <TableCell>ISIN / Security</TableCell>
+                  <TableCell align="right">Amount / Qty</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Timestamp</TableCell>
+                  <TableCell align="right">Action</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {filteredInstructions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ color: 'hsl(222, 20%, 40%)', py: 3 }}>
-                      No instructions found
+                    <TableCell colSpan={8} align="center" sx={{ py: 6, color: 'text.disabled' }}>
+                      No matching instructions found.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredInstructions.map((instruction) => (
-                    <TableRow 
-                      key={instruction.instructionId || instruction.id}
-                      sx={{
-                        '&:hover': {
-                          background: 'hsl(210, 40%, 98%)',
-                        },
-                      }}
-                    >
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
-                        {instruction.instructionId || instruction.id}
-                      </TableCell>
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)' }}>
-                        {instruction.clientId || '-'}
-                      </TableCell>
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)' }}>
-                        {instruction.instructionType || 'trade'}
-                      </TableCell>
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
-                        {instruction.isin || '-'}
-                      </TableCell>
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontFamily: '"Space Grotesk", sans-serif' }}>
-                        {instruction.quantity?.toLocaleString() || '-'}
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={instruction.status || 'draft'}
-                          size="small"
-                          sx={{
-                            background: getStatusColor(instruction.status) === 'success' 
-                              ? 'hsla(142, 52%, 45%, 0.1)'
-                              : getStatusColor(instruction.status) === 'warning'
-                              ? 'hsla(38, 92%, 50%, 0.1)'
-                              : getStatusColor(instruction.status) === 'error'
-                              ? 'hsla(0, 65%, 55%, 0.1)'
-                              : 'hsla(221, 83%, 53%, 0.1)',
-                            color: getStatusColor(instruction.status) === 'success' 
-                              ? 'hsl(142, 52%, 45%)'
-                              : getStatusColor(instruction.status) === 'warning'
-                              ? 'hsl(38, 92%, 50%)'
-                              : getStatusColor(instruction.status) === 'error'
-                              ? 'hsl(0, 65%, 55%)'
-                              : 'hsl(221, 83%, 53%)',
-                            fontWeight: 500,
-                            fontSize: '0.75rem',
-                            height: 24,
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ color: 'hsl(222, 47%, 11%)', fontSize: '0.875rem' }}>
-                        {instruction.createdAt
-                          ? new Date(instruction.createdAt).toLocaleDateString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell>
-                        <IconButton
-                          size="small"
-                          onClick={() => navigate(`/instructions/${instruction.instructionId || instruction.id}`)}
-                          sx={{
-                            color: 'hsl(221, 83%, 53%)',
-                            '&:hover': {
-                              background: 'hsla(221, 83%, 53%, 0.1)',
-                            },
-                          }}
-                        >
-                          <ViewIcon size={18} />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))
+                  filteredInstructions.map((instruction) => {
+                    const statusStyle = getStatusColor(instruction.status);
+                    return (
+                      <TableRow key={instruction.instructionId} hover>
+                        <TableCell sx={{ fontWeight: 700 }}>{instruction.instructionId}</TableCell>
+                        <TableCell sx={{ color: 'text.secondary', fontSize: '0.85rem' }}>{instruction.clientId}</TableCell>
+                        <TableCell sx={{ textTransform: 'capitalize' }}>{instruction.instructionType || 'Trade'}</TableCell>
+                        <TableCell sx={{ fontFamily: 'monospace' }}>{instruction.isin}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 700 }}>{instruction.quantity?.toLocaleString()}</TableCell>
+                        <TableCell>
+                          <Chip
+                            label={instruction.status?.replace('_', ' ')}
+                            size="small"
+                            sx={{
+                              bgcolor: statusStyle.bg,
+                              color: statusStyle.color,
+                              fontWeight: 700,
+                              fontSize: '0.65rem',
+                              textTransform: 'uppercase'
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>
+                          {instruction.createdAt ? new Date(instruction.createdAt).toLocaleDateString('en-GB') : '-'}
+                        </TableCell>
+                        <TableCell align="right">
+                          <Tooltip title="View Details">
+                            <IconButton
+                              size="small"
+                              onClick={() => navigate(`/instructions/${instruction.instructionId}`)}
+                              sx={{ bgcolor: 'background.default' }}
+                            >
+                              <ViewIcon size={16} color="gray" />
+                            </IconButton>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
                 )}
               </TableBody>
             </Table>
@@ -305,4 +290,3 @@ export default function Instructions() {
     </Box>
   );
 }
-

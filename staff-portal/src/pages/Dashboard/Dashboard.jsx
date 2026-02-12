@@ -1,223 +1,154 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   Box,
   Grid,
   Card,
   CardContent,
   Typography,
-  CircularProgress,
-  Alert,
-  Chip,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
+  IconButton,
+  Button,
+  Stack,
+  Divider,
 } from '@mui/material';
 import {
-  DollarSign,
-  PiggyBank,
-  Users,
-  ClipboardCheck,
-  Repeat,
   TrendingUp,
-  AlertTriangle,
-  CalendarClock,
+  ArrowUpRight,
+  Clock,
+  ShieldCheck,
+  ChevronRight,
+  Download,
   Activity,
+  Database,
+  Briefcase,
+  Zap,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
-// Using mock data - no backend API calls
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  CartesianGrid,
-  XAxis,
-  Tooltip,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as ChartTooltip, ResponsiveContainer } from 'recharts';
 
-const currencyFormatter = new Intl.NumberFormat('en-NG', {
-  style: 'currency',
-  currency: 'NGN',
-  minimumFractionDigits: 2,
-});
+const data = [
+  { name: 'Mon', volume: 4200 },
+  { name: 'Tue', volume: 3800 },
+  { name: 'Wed', volume: 5100 },
+  { name: 'Thu', volume: 4100 },
+  { name: 'Fri', volume: 3900 },
+  { name: 'Sat', volume: 2200 },
+  { name: 'Sun', volume: 2100 },
+];
 
-const StatCard = ({ title, value, icon, footer }) => (
-  <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%' }}>
-    <CardContent>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-        <Typography variant="body2" color="text.secondary">
-          {title}
-        </Typography>
-        {icon}
+const StatCard = ({ title, value, icon, trend, color = 'primary' }) => (
+  <Card sx={{ height: '100%', position: 'relative' }}>
+    <CardContent sx={{ p: 3 }}>
+      <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2.5}>
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: `${color}.main`,
+            color: 'white',
+          }}
+        >
+          {React.cloneElement(icon, { size: 20 })}
+        </Box>
+        {trend && (
+          <Box sx={{ display: 'flex', alignItems: 'center', color: trend > 0 ? 'success.main' : 'error.main' }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, mr: 0.5 }}>{trend}%</Typography>
+            <TrendingUp size={12} />
+          </Box>
+        )}
       </Box>
-      <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.025em' }}>
+        {title}
+      </Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary' }}>
         {value}
       </Typography>
-      {footer && (
-        <Typography variant="caption" color="text.secondary">
-          {footer}
-        </Typography>
-      )}
     </CardContent>
   </Card>
 );
 
 export default function Dashboard() {
-  const { user } = useAuth();
-  const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    setLoading(true);
-    setTimeout(() => {
-      setSummary(generateMockDashboardSummary());
-      setLoading(false);
-    }, 300);
-  }, []);
-
-  if (loading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  if (error) {
-    return <Alert severity="error">{error}</Alert>;
-  }
-
-  const totals = summary?.totals || {};
-  const instructions = summary?.instructions || {};
-  const trades = summary?.trades || {};
-  const alerts = summary?.alerts || {};
-  const settlementSeries = summary?.settlementSeries || [];
-  const recentActivity = summary?.recentActivity || [];
-
   return (
     <Box>
-      <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700, color: 'hsl(222, 47%, 11%)', mb: 0.5 }}>
-        Dashboard
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'hsl(222, 20%, 40%)', mb: 3 }}>
-        Welcome back, {user?.firstName || 'User'}
-      </Typography>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box>
+          <Typography variant="h4" sx={{ mb: 0.5 }}>Executive Summary</Typography>
+          <Typography variant="body2">Merchant Banking Institutional Overview • Live Markets</Typography>
+        </Box>
+        <Stack direction="row" spacing={1.5}>
+          <Button variant="outlined" startIcon={<Download size={14} />} size="small">Export Data</Button>
+          <Button variant="contained" size="small">Risk Assessment</Button>
+        </Stack>
+      </Box>
 
-      <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Total Assets"
-            value={currencyFormatter.format(Number(totals.assets || 0))}
-            icon={<DollarSign size={18} />}
-            footer="Client portfolios under custody"
-          />
+      <Grid container spacing={2.5} mb={4}>
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard title="Total Assets Under Custody" value="₦12.4 Trillion" icon={<Database />} trend={2.4} />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Cash Balances"
-            value={currencyFormatter.format(Number(totals.cash || 0))}
-            icon={<PiggyBank size={18} />}
-          />
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard title="Clearing Liquidity" value="₦450.2 Billion" icon={<Activity />} trend={-1.2} color="secondary" />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Active Clients"
-            value={(totals.clients || 0).toLocaleString()}
-            icon={<Users size={18} />}
-          />
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard title="Active Mandates" value="1,248" icon={<Briefcase />} color="primary" />
         </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Pending Instructions"
-            value={(instructions.pendingApproval || 0).toLocaleString()}
-            icon={<ClipboardCheck size={18} />}
-            footer={`${instructions.completed || 0} completed`}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Pending Settlements"
-            value={(trades.pendingSettlements || 0).toLocaleString()}
-            icon={<Repeat size={18} />}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Settlement Rate"
-            value={`${trades.settlementRate || 0}%`}
-            icon={<TrendingUp size={18} />}
-            footer={`Today's volume ${currencyFormatter.format(Number(trades.todaysVolume || 0))}`}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Open Exceptions"
-            value={(alerts.openExceptions || 0).toLocaleString()}
-            icon={<AlertTriangle size={18} />}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Pending Recons"
-            value={(alerts.pendingReconciliations || 0).toLocaleString()}
-            icon={<Repeat size={18} />}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={4}>
-          <StatCard
-            title="Upcoming Corp Actions"
-            value={(alerts.upcomingCorporateActions || 0).toLocaleString()}
-            icon={<CalendarClock size={18} />}
-          />
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard title="Security Compliance" value="99.9%" icon={<ShieldCheck />} color="success" />
         </Grid>
       </Grid>
 
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <Card   sx={{ border: '1px solid hsl(214, 32%, 91%)', height: '100%', width: '100%' }}>
-            <CardContent>
-              <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600, mb: 1 }}>
-                Recent Activity
-              </Typography>
-              <Typography variant="body2" color="text.secondary" mb={2}>
-                Latest events across trades, exceptions, and corporate actions
-              </Typography>
-              <List dense>
-                {recentActivity.length === 0 ? (
-                  <Typography variant="body2" color="text.secondary">
-                    No recent activity.
-                  </Typography>
-                ) : (
-                  recentActivity.map((item, idx) => (
-                    <ListItem key={`${item.type}-${idx}`} sx={{ borderBottom: '1px solid hsl(214, 32%, 91%)' }}>
-                      <ListItemIcon>
-                        <Activity size={16} />
-                      </ListItemIcon>
-                      <ListItemText
-                        primary={
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {item.title}
-                          </Typography>
-                        }
-                        secondary={
-                          <>
-                            <Typography variant="caption" color="text.secondary" display="block">
-                              {item.description}
-                            </Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}
-                            </Typography>
-                          </>
-                        }
-                      />
-                      {item.status && (
-                        <Chip label={item.status} size="small" sx={{ textTransform: 'capitalize' }} />
-                      )}
-                    </ListItem>
-                  ))
-                )}
-              </List>
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+                <Typography variant="h6">Settlement Dynamics</Typography>
+                <Stack direction="row" spacing={1}>
+                  <Button size="small" variant="text" sx={{ minWidth: 0, textTransform: 'uppercase', fontSize: '0.7rem' }}>7D</Button>
+                  <Button size="small" variant="text" sx={{ minWidth: 0, textTransform: 'uppercase', fontSize: '0.7rem', color: 'text.disabled' }}>30D</Button>
+                  <Button size="small" variant="text" sx={{ minWidth: 0, textTransform: 'uppercase', fontSize: '0.7rem', color: 'text.disabled' }}>1Y</Button>
+                </Stack>
+              </Box>
+              <Box sx={{ height: 320, width: '100%' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data}>
+                    <defs>
+                      <linearGradient id="colorVolume" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#003399" stopOpacity={0.1} />
+                        <stop offset="95%" stopColor="#003399" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F3F4F6" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#6B7280' }} dy={10} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#6B7280' }} />
+                    <ChartTooltip
+                      contentStyle={{ borderRadius: '4px', border: '1px solid #E5E7EB', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
+                    />
+                    <Area type="monotone" dataKey="volume" stroke="#003399" strokeWidth={2} fillOpacity={1} fill="url(#colorVolume)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} lg={4}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ mb: 3 }}>Audit Pipeline</Typography>
+              <Stack spacing={2}>
+                {[1, 2, 3, 4].map((i) => (
+                  <Box key={i} sx={{ p: 2, bgcolor: '#F9FAFB', borderRadius: 1, border: '1px solid #F3F4F6' }}>
+                    <Box display="flex" justifyContent="space-between" alignItems="center" mb={0.5}>
+                      <Typography variant="body2" sx={{ fontWeight: 700 }}>Instruction #{2340 + i}</Typography>
+                      <Typography variant="caption" sx={{ color: 'success.main', fontWeight: 700 }}>VERIFIED</Typography>
+                    </Box>
+                    <Typography variant="caption" color="text.secondary">Zenith Asset Management • ₦150,000,000</Typography>
+                  </Box>
+                ))}
+                <Button fullWidth variant="text" endIcon={<ChevronRight size={14} />} sx={{ color: 'primary.main', fontWeight: 700 }}>View Full Log</Button>
+              </Stack>
             </CardContent>
           </Card>
         </Grid>
@@ -225,79 +156,3 @@ export default function Dashboard() {
     </Box>
   );
 }
-
-function generateMockDashboardSummary() {
-  const today = new Date();
-  const settlementSeries = Array.from({ length: 7 }, (_, idx) => {
-    const date = new Date(today);
-    date.setDate(date.getDate() - (6 - idx));
-    return {
-      date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      value: Math.floor(Math.random() * 500000000) + 200000000,
-    };
-  });
-
-  const recentActivity = [
-    {
-      type: 'trade',
-      title: 'Trade TRD-000123 settled',
-      description: 'SWIFT confirmation received for Zenith Pensions',
-      timestamp: new Date(Date.now() - 15 * 60000),
-      status: 'settled',
-    },
-    {
-      type: 'exception',
-      title: 'Exception raised for TRD-000124',
-      description: 'Settlement failed - manual review required',
-      timestamp: new Date(Date.now() - 45 * 60000),
-      status: 'open',
-    },
-    {
-      type: 'corporate_action',
-      title: 'New dividend event from NGX',
-      description: 'DIVIDEND FOR NG000123456 - Ex-date: 2024-02-15',
-      timestamp: new Date(Date.now() - 2 * 3600000),
-      status: 'pending',
-    },
-    {
-      type: 'reconciliation',
-      title: 'Daily reconciliation completed',
-      description: 'All positions matched - no breaks detected',
-      timestamp: new Date(Date.now() - 4 * 3600000),
-      status: 'completed',
-    },
-    {
-      type: 'instruction',
-      title: 'Instruction INS-004567 approved',
-      description: 'Client: Unity Insurance - Buy 10,000 units',
-      timestamp: new Date(Date.now() - 6 * 3600000),
-      status: 'approved',
-    },
-  ];
-
-  return {
-    totals: {
-      assets: 8500000000,
-      cash: 1200000000,
-      clients: 45,
-    },
-    instructions: {
-      pendingApproval: 12,
-      completed: 234,
-    },
-    trades: {
-      pendingSettlements: 8,
-      settlementRate: 98.5,
-      todaysVolume: 1250000000,
-    },
-    alerts: {
-      openExceptions: 3,
-      pendingReconciliations: 2,
-      upcomingCorporateActions: 5,
-    },
-    settlementSeries,
-    recentActivity,
-  };
-}
-
-
