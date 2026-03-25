@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Box, Tabs, Tab, Typography } from '@mui/material';
+import { Box, Tabs, Tab, Typography, Stack, Divider } from '@mui/material';
 import UserManagement from './UserManagement';
 import ViewUsers from './ViewUsers';
+import { Users as UsersIcon, Settings as SettingsIcon } from 'lucide-react';
 
 function TabPanel({ children, value, index }) {
   return (
@@ -20,22 +21,35 @@ export default function Users() {
 
   return (
     <Box>
-      <Typography 
-        variant="h4"
-        sx={{
-          fontFamily: '"Space Grotesk", sans-serif',
-          color: 'hsl(222, 47%, 11%)',
-          fontWeight: 700,
-          mb: 3,
-        }}
-      >
-        Users
-      </Typography>
+      <Box mb={4}>
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em' }}>
+          Staff Administration
+        </Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+          Comprehensive oversight of custodial operatives, access hierarchies, and security provisioning.
+        </Typography>
+      </Box>
 
-      <Tabs value={tabValue} onChange={handleTabChange} sx={{ mb: 3 }}>
-        <Tab label="View Users" />
-        <Tab label="Manage Users" />
-      </Tabs>
+      <Box sx={{ borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
+        <Tabs
+          value={tabValue}
+          onChange={handleTabChange}
+          sx={{
+            '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0', bgcolor: '#013399' },
+            '& .MuiTab-root': {
+              minHeight: 48,
+              fontWeight: 800,
+              fontSize: '0.85rem',
+              textTransform: 'none',
+              color: 'text.secondary',
+              '&.Mui-selected': { color: '#013399' }
+            }
+          }}
+        >
+          <Tab icon={<UsersIcon size={18} />} iconPosition="start" label="Operative Roster" />
+          <Tab icon={<SettingsIcon size={18} />} iconPosition="start" label="Access Governance" />
+        </Tabs>
+      </Box>
 
       <TabPanel value={tabValue} index={0}>
         <ViewUsers />
@@ -47,4 +61,3 @@ export default function Users() {
     </Box>
   );
 }
-

@@ -16,19 +16,24 @@ import {
   TableHead,
   TableRow,
   Typography,
+  Divider,
 } from '@mui/material';
-import { Calculator, FileText, PiggyBank, TrendingUp } from 'lucide-react';
+import {
+  Calculator,
+  FileText,
+  PiggyBank,
+  TrendingUp,
+  RefreshCw,
+  ChevronRight,
+  Zap,
+  ShieldCheck,
+  Activity,
+  User,
+  History
+} from 'lucide-react';
 import { generateMockCorporateActions } from '../../mocks/corporateActions';
 
-const TAX_RATES = {
-  equity: 0.1,
-  bond: 0.075,
-  commodity: 0.08,
-  derivative: 0.12,
-  alternative: 0.09,
-  default: 0.1,
-};
-
+const TAX_RATES = { equity: 0.1, bond: 0.075, commodity: 0.08, derivative: 0.12, alternative: 0.09, default: 0.1 };
 const CLIENTS = ['Zenith Pensions', 'Unity Insurance', 'Sterling Asset', 'Nova Capital', 'FSDH Treasury Desk'];
 
 export default function IncomeTaxProcessing() {
@@ -38,132 +43,112 @@ export default function IncomeTaxProcessing() {
   const [reconciliation, setReconciliation] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const corpActions = generateMockCorporateActions(10);
-      const incomes = buildIncomeEvents(corpActions);
-      setIncomeEvents(incomes);
-      setGlPostings(buildGlPostings(incomes));
-      setReconciliation(buildMonthlyReconciliation(incomes));
-      setLoading(false);
-    }, 300);
+  const fetchData = () => {
+    setLoading(true);
+    const corpActions = generateMockCorporateActions(10);
+    const incomes = buildIncomeEvents(corpActions);
+    setIncomeEvents(incomes);
+    setGlPostings(buildGlPostings(incomes));
+    setReconciliation(buildMonthlyReconciliation(incomes));
+    setLoading(false);
+  };
 
+  useEffect(() => {
+    const timer = setTimeout(fetchData, 800);
     return () => clearTimeout(timer);
   }, []);
 
-  const stats = useMemo(() => {
-    return incomeEvents.reduce(
-      (acc, event) => {
-        acc.gross += event.grossIncome;
-        acc.tax += event.taxAmount;
-        acc.net += event.netIncome;
-        return acc;
-      },
-      { gross: 0, tax: 0, net: 0 }
-    );
-  }, [incomeEvents]);
-
-  const recordAudit = (action, reference, notes) => {
-    setAuditLogs((prev) => [{ id: randomId('AUD'), action, reference, notes, timestamp: new Date() }, ...prev].slice(0, 8));
-  };
+  const stats = useMemo(() => incomeEvents.reduce((acc, event) => {
+    acc.gross += event.grossIncome;
+    acc.tax += event.taxAmount;
+    acc.net += event.netIncome;
+    return acc;
+  }, { gross: 0, tax: 0, net: 0 }), [incomeEvents]);
 
   const handleAdjustment = (event) => {
-    const delta = (Math.random() * 5000 - 2500).toFixed(2);
-    setIncomeEvents((prev) =>
-      prev.map((item) =>
-        item.id === event.id
-          ? {
-              ...item,
-              grossIncome: parseFloat((item.grossIncome + Number(delta)).toFixed(2)),
-              netIncome: parseFloat((item.netIncome + Number(delta)).toFixed(2)),
-              adjusted: true,
-            }
-          : item
-      )
-    );
-    recordAudit('adjustment', event.id, `Manual adjustment of ₦${formatCurrency(Math.abs(delta))}`);
+    const delta = (Math.random() * 5000 - 2500);
+    setIncomeEvents(prev => prev.map(item => item.id === event.id ? { ...item, grossIncome: item.grossIncome + delta, netIncome: item.netIncome + delta, adjusted: true } : item));
+    setAuditLogs(prev => [{ id: randomId('AUD'), action: 'ADJUSTMENT', reference: event.id, notes: `Manual correction: ₦${Math.abs(delta).toLocaleString()}`, timestamp: new Date() }, ...prev].slice(0, 8));
   };
 
-  const handlePostGL = (postingId) => {
-    setGlPostings((prev) =>
-      prev.map((posting) => (posting.id === postingId ? { ...posting, status: 'posted' } : posting))
-    );
-    const posting = glPostings.find((item) => item.id === postingId);
-    if (posting) {
-      recordAudit('gl_posting', posting.reference, `Posted ₦${formatCurrency(posting.netAmount)} to GL`);
-    }
-  };
-
-  const handleMonthlyRun = () => {
-    const summary = buildMonthlyReconciliation(incomeEvents, true);
-    setReconciliation(summary);
-    recordAudit('monthly_recon', summary.month, `Variance ${summary.variance >= 0 ? '+' : ''}${summary.variance.toFixed(2)}%`);
-  };
-
-  if (loading) {
+  if (loading && incomeEvents.length === 0) {
     return (
-      <Box display="flex" alignItems="center" justifyContent="center" minHeight="420px">
-        <CircularProgress />
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+        <Stack spacing={2} alignItems="center">
+          <CircularProgress size={32} thickness={5} sx={{ color: '#013399' }} />
+          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary', letterSpacing: '0.05em' }}>CALIBRATING TAX ENGINE...</Typography>
+        </Stack>
       </Box>
     );
   }
 
   return (
     <Box>
-      <Header stats={stats} onRunMonthly={handleMonthlyRun} />
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={8}>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-            <CardContent>
-              <SectionTitle title="Derived Income Events" subtitle="Generated directly from approved corporate actions" />
+      <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={3} mb={4}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em' }}>
+            Income & Tax Lifecycle
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            Unified processing of corporate action proceeds, statutory tax deductions, and automated GL bridge.
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={2}>
+          <Button
+            variant="outlined"
+            onClick={fetchData}
+            startIcon={<RefreshCw size={18} className={loading ? 'animate-spin' : ''} />}
+            sx={{ height: 44, borderRadius: 2, fontWeight: 700, px: 3 }}
+          >
+            SYNC INCOME
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<FileText size={18} />}
+            sx={{ height: 44, borderRadius: 2, fontWeight: 800, px: 3 }}
+          >
+            MONTHLY TIE-OUT
+          </Button>
+        </Stack>
+      </Box>
+
+      <Grid container spacing={3} mb={5}>
+        <StatItem label="Gross Proceeds" value={stats.gross} suffix="ACCRUED" color="#013399" icon={TrendingUp} />
+        <StatItem label="Statutory WHT" value={stats.tax} suffix="RESERVED" color="#F9B233" icon={Calculator} />
+        <StatItem label="Remittable Net" value={stats.net} suffix="LIQUID" color="#2e7d32" icon={PiggyBank} />
+      </Grid>
+
+      <Grid container spacing={4}>
+        <Grid item xs={12} lg={8}>
+          <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3, mb: 4 }}>
+            <CardContent sx={{ p: 0 }}>
+              <Box sx={{ p: 3 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary' }}>Derived Income Events</Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>Proceeds generated from validated corporate action mandates.</Typography>
+              </Box>
               <TableContainer>
                 <Table size="small">
                   <TableHead>
-                    <TableRow>
-                      <TableCell>Client</TableCell>
-                      <TableCell>Instrument</TableCell>
-                      <TableCell align="right">Gross (₦)</TableCell>
-                      <TableCell align="right">Tax</TableCell>
-                      <TableCell align="right">Net</TableCell>
-                      <TableCell>Source Action</TableCell>
-                      <TableCell>Actions</TableCell>
+                    <TableRow sx={{ bgcolor: 'rgba(0,0,0,0.015)' }}>
+                      <TableCell sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem' }}>CLIENT / PRINCIPAL</TableCell>
+                      <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem' }}>GROSS (₦)</TableCell>
+                      <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem' }}>TAX (WHT)</TableCell>
+                      <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem' }}>NET AMNT</TableCell>
+                      <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem' }}>RECON</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {incomeEvents.map((event) => (
-                      <TableRow key={event.id}>
-                        <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {event.clientName}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {event.assetType.toUpperCase()}
-                          </Typography>
+                    {incomeEvents.map(event => (
+                      <TableRow key={event.id} hover>
+                        <TableCell sx={{ py: 2 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 800 }}>{event.clientName}</Typography>
+                          <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>{event.instrument}</Typography>
                         </TableCell>
-                        <TableCell>
-                          <Typography variant="body2">{event.instrument}</Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            Tax {Math.round(event.taxRate * 100)}%
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right">₦{formatCurrency(event.grossIncome)}</TableCell>
-                        <TableCell align="right" sx={{ color: 'hsl(38, 92%, 35%)' }}>
-                          ₦{formatCurrency(event.taxAmount)}
-                        </TableCell>
-                        <TableCell align="right" sx={{ color: 'hsl(142, 52%, 35%)', fontWeight: 600 }}>
-                          ₦{formatCurrency(event.netIncome)}
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={event.corporateActionId}
-                            size="small"
-                            sx={{ background: 'hsla(221, 83%, 53%, 0.12)', color: 'hsl(221, 83%, 53%)' }}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Button size="small" onClick={() => handleAdjustment(event)}>
-                            Adjust
-                          </Button>
+                        <TableCell align="right" sx={{ fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{event.grossIncome.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 700, fontFamily: 'var(--font-mono)', color: '#F9B233' }}>{event.taxAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell align="right" sx={{ fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#2e7d32' }}>{event.netIncome.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                        <TableCell align="right">
+                          <Button size="small" variant="outlined" onClick={() => handleAdjustment(event)} sx={{ fontSize: '0.65rem', fontWeight: 800, borderRadius: 1.5 }}>ADJUST</Button>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -172,129 +157,73 @@ export default function IncomeTaxProcessing() {
               </TableContainer>
             </CardContent>
           </Card>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-            <CardContent>
-              <SectionTitle title="Client Statement Preview" subtitle="Gross, tax, and net entries ready for dispatch" />
-              {incomeEvents.slice(0, 3).map((event) => (
-                <Box
-                  key={`statement-${event.id}`}
-                  sx={{
-                    borderBottom: '1px solid hsl(214, 32%, 91%)',
-                    py: 1.5,
-                    '&:last-of-type': { borderBottom: 'none' },
-                  }}
-                >
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                    {event.clientName}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {event.instrument} • {new Date(event.paymentDate).toLocaleDateString()}
-                  </Typography>
-                  <Stack direction="row" spacing={3} mt={1}>
-                    <StatementValue label="Gross Income" value={event.grossIncome} tone="primary" />
-                    <StatementValue label="Withholding Tax" value={event.taxAmount} tone="warning" />
-                    <StatementValue label="Net Remittance" value={event.netIncome} tone="success" />
-                  </Stack>
-                </Box>
-              ))}
+
+          <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+            <CardContent sx={{ p: 4 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3, textTransform: 'uppercase', color: 'text.secondary' }}>Tax Settlement Previews</Typography>
+              <Grid container spacing={3}>
+                {incomeEvents.slice(0, 3).map(event => (
+                  <Grid item xs={12} key={event.id}>
+                    <Box sx={{ p: 2.5, borderRadius: 3, border: '1px solid rgba(0,0,0,0.05)', bgcolor: 'rgba(0,0,0,0.01)' }}>
+                      <Box display="flex" justifyContent="space-between" mb={2}>
+                        <Typography variant="body2" sx={{ fontWeight: 800 }}>{event.clientName}</Typography>
+                        <Chip label={event.corporateActionId} size="small" sx={{ fontWeight: 900, bgcolor: 'rgba(1, 51, 153, 0.1)', color: '#013399' }} />
+                      </Box>
+                      <Stack direction="row" justifyContent="space-between">
+                        <Box>
+                          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>PAYMENT DATE</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 800 }}>{new Date(event.paymentDate).toLocaleDateString()}</Typography>
+                        </Box>
+                        <Box textAlign="right">
+                          <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>VALUE REMITTED</Typography>
+                          <Typography variant="h6" sx={{ fontWeight: 800, color: '#2e7d32', fontFamily: 'var(--font-mono)' }}>₦{event.netIncome.toLocaleString()}</Typography>
+                        </Box>
+                      </Stack>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-            <CardContent>
-              <SectionTitle title="GL Postings" subtitle="Mock entries ready for posting" />
-              <Stack spacing={1.5}>
-                {glPostings.map((posting) => (
-                  <Box
-                    key={posting.id}
-                    sx={{
-                      border: '1px solid hsl(214, 32%, 91%)',
-                      borderRadius: 2,
-                      p: 1.5,
-                    }}
-                  >
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {posting.reference}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      Dr {posting.debitAccount} / Cr {posting.creditAccount}
-                    </Typography>
-                    <Typography variant="body2" sx={{ mt: 0.5 }}>
-                      Net: ₦{formatCurrency(posting.netAmount)}
-                    </Typography>
-                    <Chip
-                      size="small"
-                      label={posting.status}
-                      sx={{
-                        mt: 1,
-                        background:
-                          posting.status === 'posted' ? 'hsla(142, 52%, 45%, 0.15)' : 'hsla(221, 83%, 53%, 0.12)',
-                        textTransform: 'capitalize',
-                      }}
-                    />
-                    {posting.status === 'pending' && (
-                      <Button size="small" sx={{ mt: 1 }} onClick={() => handlePostGL(posting.id)}>
-                        Post to GL
-                      </Button>
-                    )}
+
+        <Grid item xs={12} lg={4}>
+          <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3, mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3, textTransform: 'uppercase', color: 'text.secondary' }}>GL Bridging Engine</Typography>
+              <Stack spacing={2}>
+                {glPostings.map(post => (
+                  <Box key={post.id} sx={{ p: 2, borderRadius: 2, border: '1px solid rgba(0,0,0,0.08)', bgcolor: post.status === 'posted' ? 'rgba(46, 125, 50, 0.03)' : 'transparent' }}>
+                    <Box display="flex" justifyContent="space-between" mb={1}>
+                      <Typography variant="caption" sx={{ fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{post.reference}</Typography>
+                      <Chip label={post.status.toUpperCase()} size="small" sx={{ height: 16, fontSize: '0.6rem', fontWeight: 900, bgcolor: post.status === 'posted' ? 'rgba(46, 125, 50, 0.1)' : 'rgba(0,0,0,0.05)', color: post.status === 'posted' ? '#2e7d32' : 'inherit' }} />
+                    </Box>
+                    <Typography variant="body2" sx={{ fontWeight: 800, mb: 0.5 }}>₦{post.netAmount.toLocaleString()}</Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.7, fontWeight: 500 }}>Dr 3101 Income Rec / Cr 2205 Payable</Typography>
                   </Box>
                 ))}
               </Stack>
             </CardContent>
           </Card>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-            <CardContent>
-              <SectionTitle title="Monthly Reconciliation" subtitle="Simulated GL tie-out" />
-              {reconciliation ? (
-                <Box>
-                  <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-                    {reconciliation.month}
-                  </Typography>
-                  <Stack spacing={1} mt={1}>
-                    <ReconRow label="Gross Income" value={reconciliation.grossTotal} />
-                    <ReconRow label="GL Balance" value={reconciliation.glBalance} />
-                    <ReconRow label="Variance %" value={reconciliation.variance} suffix="%" />
-                  </Stack>
-                  <Chip
-                    label={reconciliation.status}
-                    size="small"
-                    sx={{
-                      mt: 2,
-                      background:
-                        reconciliation.status === 'balanced'
-                          ? 'hsla(142, 52%, 45%, 0.15)'
-                          : 'hsla(38, 92%, 50%, 0.18)',
-                      textTransform: 'capitalize',
-                    }}
-                  />
-                </Box>
-              ) : (
-                <Alert severity="info">Run reconciliation to generate summary</Alert>
-              )}
-            </CardContent>
-          </Card>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-            <CardContent>
-              <SectionTitle title="Audit Trail" subtitle="All adjustments & postings logged" />
-              {auditLogs.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                  No audit entries recorded yet.
-                </Typography>
-              ) : (
-                <Stack spacing={1}>
-                  {auditLogs.map((log) => (
-                    <Box key={log.id} sx={{ borderBottom: '1px solid hsl(214, 32%, 91%)', pb: 1 }}>
-                      <Typography variant="body2">
-                        <strong>{log.action}</strong> • {log.notes}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {log.reference} • {log.timestamp.toLocaleTimeString()}
-                      </Typography>
+
+          <Card sx={{ border: 'none', boxShadow: '0 4px 20px rgba(1, 51, 153, 0.1)', borderRadius: 3, mb: 4, bgcolor: '#013399', color: '#fff' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" alignItems="center" gap={1.5} mb={3}>
+                <ShieldCheck size={24} />
+                <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>Audit Integrity Hub</Typography>
+              </Box>
+              <Stack spacing={2}>
+                {auditLogs.map(log => (
+                  <Box key={log.id} sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.08)', borderLeft: '3px solid #F9B233' }}>
+                    <Box display="flex" justifyContent="space-between" mb={0.5}>
+                      <Typography variant="caption" sx={{ fontWeight: 900, color: '#F9B233' }}>{log.action}</Typography>
+                      <Typography variant="caption" sx={{ opacity: 0.6 }}>{log.timestamp.toLocaleTimeString()}</Typography>
                     </Box>
-                  ))}
-                </Stack>
-              )}
+                    <Typography variant="body2" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{log.notes}</Typography>
+                  </Box>
+                ))}
+                {auditLogs.length === 0 && <Typography variant="caption" sx={{ opacity: 0.5, textAlign: 'center' }}>No log entries in current session.</Typography>}
+              </Stack>
             </CardContent>
           </Card>
         </Grid>
@@ -303,172 +232,49 @@ export default function IncomeTaxProcessing() {
   );
 }
 
-function Header({ stats, onRunMonthly }) {
-  const cards = [
-    {
-      label: 'Gross Income',
-      value: stats.gross,
-      icon: <TrendingUp size={18} />,
-      color: 'hsl(221, 83%, 53%)',
-    },
-    {
-      label: 'Withholding Tax',
-      value: stats.tax,
-      icon: <Calculator size={18} />,
-      color: 'hsl(38, 92%, 40%)',
-    },
-    {
-      label: 'Net Remittance',
-      value: stats.net,
-      icon: <PiggyBank size={18} />,
-      color: 'hsl(142, 52%, 45%)',
-    },
-  ];
-
+function StatItem({ label, value, suffix, color, icon: Icon }) {
   return (
-    <Box
-      display="flex"
-      flexDirection={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
-      alignItems={{ xs: 'flex-start', md: 'center' }}
-      gap={2}
-      mb={3}
-    >
-      <Box>
-        <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-          Income & Tax Processing
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Derive income from corporate actions, apply withholding tax, and simulate GL tie-outs.
-        </Typography>
-      </Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-        {cards.map((card) => (
-          <Box
-            key={card.label}
-            sx={{
-              border: '1px solid hsl(214, 32%, 91%)',
-              borderRadius: 2,
-              p: 2,
-              minWidth: 160,
-            }}
-          >
-            <Stack direction="row" alignItems="center" spacing={1}>
-              {card.icon}
-              <Typography variant="caption" color="text.secondary">
-                {card.label}
-              </Typography>
-            </Stack>
-            <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', color: card.color }}>
-              ₦{formatCurrency(card.value)}
-            </Typography>
+    <Grid item xs={12} sm={4}>
+      <Card className="hover-lift" sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+        <CardContent sx={{ p: 3 }}>
+          <Box display="flex" justifyContent="space-between" mb={2}>
+            <Box sx={{ p: 1, borderRadius: 2, bgcolor: `${color}08`, display: 'flex' }}>
+              <Icon size={20} color={color} />
+            </Box>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{suffix}</Typography>
           </Box>
-        ))}
-      </Stack>
-      <Button variant="contained" startIcon={<FileText size={16} />} onClick={onRunMonthly}>
-        Run Monthly Reconciliation
-      </Button>
-    </Box>
-  );
-}
-
-function SectionTitle({ title, subtitle }) {
-  return (
-    <Box mb={2}>
-      <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600 }}>
-        {title}
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        {subtitle}
-      </Typography>
-    </Box>
-  );
-}
-
-function StatementValue({ label, value, tone }) {
-  const colors = {
-    primary: 'hsl(221, 83%, 53%)',
-    warning: 'hsl(38, 92%, 40%)',
-    success: 'hsl(142, 52%, 45%)',
-  };
-  return (
-    <Box>
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="body1" sx={{ fontWeight: 600, color: colors[tone] }}>
-        ₦{formatCurrency(value)}
-      </Typography>
-    </Box>
-  );
-}
-
-function ReconRow({ label, value, suffix }) {
-  return (
-    <Box display="flex" justifyContent="space-between">
-      <Typography variant="body2" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-        {suffix ? `${value.toFixed(2)}${suffix}` : `₦${formatCurrency(value)}`}
-      </Typography>
-    </Box>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', mb: 0.5 }}>{label}</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: color, letterSpacing: '-0.02em' }}>₦{value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</Typography>
+        </CardContent>
+      </Card>
+    </Grid>
   );
 }
 
 function buildIncomeEvents(actions) {
   return actions.map((action, index) => {
-    const clientName = CLIENTS[index % CLIENTS.length];
+    const gross = (120000 + Math.random() * 80000);
     const taxRate = TAX_RATES[action.assetType] ?? TAX_RATES.default;
-    const gross = Number((120000 + Math.random() * 80000).toFixed(2));
-    const taxAmount = Number((gross * taxRate).toFixed(2));
-    const netIncome = Number((gross - taxAmount).toFixed(2));
-
     return {
       id: randomId('INC'),
       corporateActionId: action.actionId,
-      clientName,
+      clientName: CLIENTS[index % CLIENTS.length],
       instrument: action.title,
-      assetType: action.assetType || 'equity',
       grossIncome: gross,
-      taxAmount,
-      netIncome,
-      taxRate,
+      taxAmount: gross * taxRate,
+      netIncome: gross * (1 - taxRate),
       paymentDate: action.paymentDate,
     };
   });
 }
 
 function buildGlPostings(events) {
-  return events.slice(0, 6).map((event) => ({
-    id: randomId('GL'),
-    reference: `GL-${event.corporateActionId}`,
-    debitAccount: '3101 - Income Receivable',
-    creditAccount: '2205 - Income Payable',
-    netAmount: event.netIncome,
-    status: Math.random() > 0.6 ? 'posted' : 'pending',
-  }));
+  return events.slice(0, 4).map(e => ({ id: randomId('GL'), reference: `GL-${e.corporateActionId}`, netAmount: e.netIncome, status: Math.random() > 0.5 ? 'posted' : 'pending' }));
 }
 
-function buildMonthlyReconciliation(events, forceNew = false) {
-  if (!events.length) return null;
-  const grossTotal = events.reduce((sum, e) => sum + e.grossIncome, 0);
-  const glBalance = grossTotal - Math.random() * 5000;
-  const variance = forceNew ? Number((Math.random() * 0.5).toFixed(2)) : 0.12;
-  return {
-    month: new Date().toLocaleString('default', { month: 'long', year: 'numeric' }),
-    grossTotal,
-    glBalance,
-    variance,
-    status: variance < 0.3 ? 'balanced' : 'review',
-  };
+function buildMonthlyReconciliation(events) {
+  const gross = events.reduce((s, e) => s + e.grossIncome, 0);
+  return { month: 'March 2026', grossTotal: gross, glBalance: gross - 1200, status: 'balanced' };
 }
 
-function formatCurrency(value) {
-  return value.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function randomId(prefix) {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-
+function randomId(prefix) { return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`; }

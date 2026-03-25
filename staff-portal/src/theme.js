@@ -4,91 +4,86 @@ export const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: 'hsl(221, 83%, 53%)', // Royal Blue
-      light: 'hsl(221, 83%, 63%)',
-      dark: 'hsl(221, 83%, 43%)',
+      main: '#013399', // FSDH Deep Blue
+      light: '#1a4da6',
+      dark: '#002673',
     },
     secondary: {
-      main: 'hsl(221, 83%, 53%)',
-      light: 'hsl(221, 83%, 63%)',
-      dark: 'hsl(221, 83%, 43%)',
+      main: '#F9B233', // FSDH Gold
+      light: '#fbc15b',
+      dark: '#df991a',
     },
     success: {
-      main: 'hsl(142, 52%, 45%)', // Muted Emerald Green
+      main: 'hsl(142, 52%, 45%)',
       light: 'hsl(142, 52%, 55%)',
       dark: 'hsl(142, 52%, 35%)',
     },
     warning: {
-      main: 'hsl(38, 92%, 50%)', // Warm Amber
+      main: 'hsl(38, 92%, 50%)',
       light: 'hsl(38, 92%, 60%)',
       dark: 'hsl(38, 92%, 40%)',
     },
     error: {
-      main: 'hsl(0, 65%, 55%)', // Desaturated Red
+      main: 'hsl(0, 65%, 55%)',
       light: 'hsl(0, 65%, 65%)',
       dark: 'hsl(0, 65%, 45%)',
     },
     background: {
-      default: 'hsl(210, 40%, 98%)', // Very pale cool grey-blue
+      default: 'hsl(210, 40%, 98%)',
       paper: '#ffffff',
     },
     text: {
-      primary: 'hsl(222, 47%, 11%)', // Deep Navy
+      primary: 'hsl(222, 47%, 11%)',
       secondary: 'hsl(222, 20%, 40%)',
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Outfit", "Inter", "system-ui", sans-serif',
     h1: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '2.5rem',
+      fontWeight: 700,
+      letterSpacing: '-0.025em',
+      color: 'hsl(222, 47%, 11%)',
+    },
+    h2: {
+      fontSize: '2rem',
       fontWeight: 700,
       letterSpacing: '-0.02em',
       color: 'hsl(222, 47%, 11%)',
     },
-    h2: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
-      fontSize: '2rem',
-      fontWeight: 700,
+    h3: {
+      fontSize: '1.75rem',
+      fontWeight: 600,
       letterSpacing: '-0.01em',
       color: 'hsl(222, 47%, 11%)',
     },
-    h3: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
-      fontSize: '1.75rem',
-      fontWeight: 600,
-      color: 'hsl(222, 47%, 11%)',
-    },
     h4: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '1.5rem',
       fontWeight: 600,
+      letterSpacing: '-0.01em',
       color: 'hsl(222, 47%, 11%)',
     },
     h5: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '1.25rem',
       fontWeight: 600,
       color: 'hsl(222, 47%, 11%)',
     },
     h6: {
-      fontFamily: '"Space Grotesk", "Inter", sans-serif',
       fontSize: '1rem',
       fontWeight: 600,
       color: 'hsl(222, 47%, 11%)',
     },
     body1: {
       fontSize: '0.9375rem',
-      lineHeight: 1.5,
+      lineHeight: 1.55,
       color: 'hsl(222, 47%, 11%)',
     },
     body2: {
       fontSize: '0.875rem',
-      lineHeight: 1.4,
+      lineHeight: 1.5,
       color: 'hsl(222, 20%, 40%)',
     },
     button: {
-      fontFamily: '"Inter", sans-serif',
       fontWeight: 600,
       textTransform: 'none',
     },
@@ -112,7 +107,12 @@ export const theme = createTheme({
           background: '#ffffff',
           border: '1px solid hsl(214, 32%, 91%)',
           boxShadow: 'none',
-          borderRadius: 8,
+          borderRadius: 12,
+          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+            boxShadow: '0 4px 20px -5px rgba(0, 0, 0, 0.05)',
+          },
         },
       },
     },
@@ -125,12 +125,16 @@ export const theme = createTheme({
         elevation1: {
           boxShadow: 'none',
         },
+        rounded: {
+          borderRadius: 12,
+        },
       },
     },
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: '#ffffff',
+          background: 'rgba(255, 255, 255, 0.8)',
+          backdropFilter: 'blur(12px)',
           border: 'none',
           borderBottom: '1px solid hsl(214, 32%, 91%)',
           boxShadow: 'none',
@@ -151,15 +155,22 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          borderRadius: 6,
+          borderRadius: 8,
           padding: '8px 16px',
           fontWeight: 600,
-          fontSize: '0.875rem',
-          '&.MuiButton-contained': {
+          boxShadow: 'none',
+          transition: 'all 0.2s ease-in-out',
+          '&:hover': {
             boxShadow: 'none',
-            '&:hover': {
-              boxShadow: 'none',
-            },
+          },
+          '&:active': {
+            transform: 'scale(0.98)',
+          },
+        },
+        containedPrimary: {
+          backgroundColor: '#013399',
+          '&:hover': {
+            backgroundColor: '#1a4da6',
           },
         },
       },
@@ -168,7 +179,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiTableCell-root': {
-            padding: '8px 16px',
+            padding: '12px 16px',
             fontSize: '0.875rem',
             borderColor: 'hsl(214, 32%, 91%)',
           },
@@ -178,7 +189,7 @@ export const theme = createTheme({
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
             color: 'hsl(222, 20%, 40%)',
-            backgroundColor: 'hsl(210, 40%, 98%)',
+            backgroundColor: 'hsl(210, 40%, 96%)',
           },
         },
       },
@@ -188,23 +199,41 @@ export const theme = createTheme({
         root: {
           '& .MuiOutlinedInput-root': {
             background: '#ffffff',
-            borderRadius: 6,
+            borderRadius: 8,
+            transition: 'all 0.2s ease-in-out',
             '& fieldset': {
               borderColor: 'hsl(214, 32%, 91%)',
             },
             '&:hover fieldset': {
-              borderColor: 'hsl(221, 83%, 53%)',
+              borderColor: '#013399',
             },
             '&.Mui-focused fieldset': {
-              borderColor: 'hsl(221, 83%, 53%)',
+              borderColor: '#013399',
+              borderWidth: 1,
             },
           },
-          '& .MuiInputLabel-root': {
-            color: 'hsl(222, 20%, 40%)',
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 8,
+          margin: '4px 12px',
+          padding: '10px 16px',
+          transition: 'all 0.2s ease-in-out',
+          '&.Mui-selected': {
+            background: 'rgba(1, 51, 153, 0.08)',
+            color: '#013399',
+            '& .MuiListItemIcon-root': {
+              color: '#013399',
+            },
+            '&:hover': {
+              background: 'rgba(1, 51, 153, 0.12)',
+            },
           },
-          '& .MuiInputBase-input': {
-            color: 'hsl(222, 47%, 11%)',
-            fontFamily: '"Inter", sans-serif',
+          '&:hover': {
+            background: 'rgba(1, 51, 153, 0.04)',
           },
         },
       },
@@ -212,34 +241,13 @@ export const theme = createTheme({
     MuiChip: {
       styleOverrides: {
         root: {
-          background: 'hsla(221, 83%, 53%, 0.1)',
-          border: 'none',
-          color: 'hsl(221, 83%, 53%)',
-          fontWeight: 500,
-          fontSize: '0.75rem',
-          height: 24,
-        },
-      },
-    },
-    MuiListItemButton: {
-      styleOverrides: {
-        root: {
           borderRadius: 6,
-          margin: '2px 8px',
-          padding: '8px 12px',
-          '&.Mui-selected': {
-            background: 'hsla(221, 83%, 53%, 0.1)',
-            color: 'hsl(221, 83%, 53%)',
-            '&:hover': {
-              background: 'hsla(221, 83%, 53%, 0.15)',
-            },
-          },
-          '&:hover': {
-            background: 'hsla(221, 83%, 53%, 0.05)',
-          },
+          fontWeight: 600,
+          fontSize: '0.75rem',
         },
       },
     },
   },
 });
+
 

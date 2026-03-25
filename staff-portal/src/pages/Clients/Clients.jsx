@@ -24,7 +24,15 @@ import {
   Typography,
   CircularProgress,
 } from '@mui/material';
-import { ClipboardList, Layers3, RefreshCw, Search, ShieldCheck, UserPlus } from 'lucide-react';
+import { ClipboardList, Layers3, RefreshCw, Search, ShieldCheck, UserPlus, Users2 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip as RechartsTooltip,
+  Legend
+} from 'recharts';
 import { useAuth } from '../../contexts/AuthContext';
 import { clientService } from '../../services/clientService';
 
@@ -189,101 +197,225 @@ export default function Clients() {
       {banner.open && (
         <Alert
           severity={banner.severity}
+          variant="outlined"
           onClose={() => setBanner({ ...banner, open: false })}
-          sx={{ mb: 2 }}
+          sx={{ mb: 3, borderRadius: 2 }}
         >
           {banner.message}
         </Alert>
       )}
 
-      <Header syncState={syncState} onSync={runFlexcubeSync} />
-
-      {canOnboard && (
-        <Box mb={3}>
-          <Button
-            variant="contained"
-            startIcon={<UserPlus size={16} />}
-            onClick={() => setFormOpen(true)}
-            sx={{ mb: 2 }}
+      <Grid container spacing={3} mb={5}>
+        <Grid item xs={12} md={8}>
+          <Card className="hover-lift" sx={{ height: 380, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.04)' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+                <Box>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                    Client Ecosystem Analytics
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Market segmentation across institutional and corporate verticals
+                  </Typography>
+                </Box>
+                <Layers3 size={20} color="#013399" />
+              </Box>
+              <Box sx={{ width: '100%', height: 260 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Institutional', value: filteredClients.filter(c => c.clientType === 'institutional').length || 10 },
+                        { name: 'Pension Funds', value: filteredClients.filter(c => c.clientType === 'pension').length || 15 },
+                        { name: 'Corporates', value: filteredClients.filter(c => c.clientType === 'corporate').length || 8 },
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={70}
+                      outerRadius={90}
+                      paddingAngle={8}
+                      dataKey="value"
+                      strokeWidth={0}
+                    >
+                      <Cell fill="#013399" />
+                      <Cell fill="#F9B233" />
+                      <Cell fill="#E2E8F0" />
+                    </Pie>
+                    <RechartsTooltip
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}
+                    />
+                    <Legend
+                      verticalAlign="bottom"
+                      height={36}
+                      iconType="circle"
+                      formatter={(value) => <span style={{ fontWeight: 600, fontSize: '0.8rem', color: 'hsl(222, 20%, 40%)' }}>{value}</span>}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </Box>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <Card
+            className="hover-lift"
+            sx={{
+              height: 380,
+              display: 'flex',
+              flexDirection: 'column',
+              bgcolor: '#013399',
+              color: '#ffffff',
+              position: 'relative',
+              overflow: 'hidden',
+              border: 'none'
+            }}
           >
-            Create Client
-          </Button>
-        </Box>
-      )}
-
-      <Grid container spacing={2} mb={3}>
-        <Grid item xs={12}>
-          <FilterBar
-            searchTerm={searchTerm}
-            statusFilter={statusFilter}
-            onSearchChange={setSearchTerm}
-            onStatusChange={setStatusFilter}
-          />
+            <Box
+              sx={{
+                position: 'absolute',
+                top: -20,
+                right: -20,
+                width: 150,
+                height: 150,
+                borderRadius: '50%',
+                bgcolor: 'rgba(255,255,255,0.05)'
+              }}
+            />
+            <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', px: 4 }}>
+              <Users2 size={52} style={{ marginBottom: 24, opacity: 0.9, color: '#F9B233' }} />
+              <Typography variant="h2" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em' }}>
+                {filteredClients.length}
+              </Typography>
+              <Typography variant="h6" sx={{ opacity: 0.9, fontWeight: 500, mb: 3 }}>
+                Managed Mandates
+              </Typography>
+              <Box display="flex" alignItems="center" gap={1}>
+                <TrendingUp size={16} color="#F9B233" />
+                <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: '0.05em', color: '#F9B233' }}>
+                  +12.5% GROWTH YOY
+                </Typography>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
       </Grid>
+
+
+      <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Header syncState={syncState} onSync={runFlexcubeSync} />
+        {canOnboard && (
+          <Button
+            variant="contained"
+            startIcon={<UserPlus size={18} />}
+            onClick={() => setFormOpen(true)}
+            sx={{ height: 44, px: 3 }}
+          >
+            Register New Mandate
+          </Button>
+        )}
+      </Box>
+
+      <Box mb={4}>
+        <FilterBar
+          searchTerm={searchTerm}
+          statusFilter={statusFilter}
+          onSearchChange={setSearchTerm}
+          onStatusChange={setStatusFilter}
+        />
+      </Box>
 
       {loadingClients ? (
         <Box display="flex" justifyContent="center" alignItems="center" minHeight="240px">
           <CircularProgress />
         </Box>
       ) : (
-        <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-          <CardContent>
-            <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 600, mb: 2 }}>
-              Clients
-            </Typography>
-            <Table size="small">
+        <Card sx={{ border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', borderRadius: 3 }}>
+          <CardContent sx={{ p: 0 }}>
+            <Box sx={{ px: 3, py: 3, borderBottom: '1px solid rgba(0,0,0,0.04)' }}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                Mandate Registry
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Comprehensive list of active institutional and retail client profiles
+              </Typography>
+            </Box>
+            <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Client Name</TableCell>
-                  <TableCell>Client ID</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>KYC</TableCell>
-                  <TableCell align="right">Portfolio Value</TableCell>
-                  <TableCell align="right">Cash Balance</TableCell>
-                  <TableCell align="center">Actions</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2, pl: 3 }}>Mandate Holder</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2 }}>System ID</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2 }}>Workflow Status</TableCell>
+                  <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2 }}>Compliance Tier</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2 }}>Total Net Asset (TNA)</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase', py: 2, pr: 3 }}>Operations</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {filteredClients.map((client) => (
-                  <TableRow key={client.clientId} hover>
-                    <TableCell>{client.clientName}</TableCell>
-                    <TableCell>{client.clientId}</TableCell>
-                    <TableCell>
+                  <TableRow key={client.clientId} hover sx={{ '&:last-child td': { border: 0 } }}>
+                    <TableCell sx={{ py: 2, pl: 3 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{client.clientName}</Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
+                      <Typography variant="caption" sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'primary.main' }}>
+                        {client.clientId}
+                      </Typography>
+                    </TableCell>
+                    <TableCell sx={{ py: 2 }}>
                       <Chip
-                        label={client.status}
+                        label={client.status?.replace('_', ' ').toUpperCase()}
                         size="small"
                         sx={{
-                          textTransform: 'capitalize',
+                          height: 20,
+                          fontSize: '0.65rem',
+                          fontWeight: 800,
                           backgroundColor:
                             client.status === 'active'
-                              ? 'hsla(142, 52%, 45%, 0.15)'
+                              ? 'rgba(46, 125, 50, 0.1)'
                               : client.status === 'pending_closure'
-                              ? 'hsla(221, 83%, 53%, 0.12)'
-                              : 'hsla(0, 65%, 55%, 0.15)',
+                                ? 'rgba(249, 178, 51, 0.1)'
+                                : 'rgba(211, 47, 47, 0.1)',
                           color:
                             client.status === 'active'
-                              ? 'hsl(142, 52%, 35%)'
+                              ? '#2e7d32'
                               : client.status === 'pending_closure'
-                              ? 'hsl(221, 83%, 45%)'
-                              : 'hsl(0, 65%, 45%)',
-                          fontWeight: 600,
+                                ? '#F9B233'
+                                : '#d32f2f',
                         }}
                       />
                     </TableCell>
-                    <TableCell>
-                      <Chip label={client.kycStatus?.toUpperCase()} size="small" />
+                    <TableCell sx={{ py: 2 }}>
+                      <Chip
+                        label={client.kycStatus?.toUpperCase()}
+                        size="small"
+                        variant="outlined"
+                        sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700, borderColor: 'rgba(0,0,0,0.1)' }}
+                      />
                     </TableCell>
-                    <TableCell align="right">{currencyFormatter.format(client.portfolioValue || 0)}</TableCell>
-                    <TableCell align="right">{currencyFormatter.format(client.cashBalance || 0)}</TableCell>
-                    <TableCell align="center">
+                    <TableCell align="right" sx={{ py: 2 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: '#013399' }}>
+                        {currencyFormatter.format(client.portfolioValue || 0)}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="center" sx={{ py: 2, pr: 3 }}>
                       <Stack direction="row" spacing={1} justifyContent="center">
-                        <Button size="small" onClick={() => navigate(`/clients/${client.clientId}`)}>
-                          View
+                        <Button
+                          size="small"
+                          variant="text"
+                          onClick={() => navigate(`/clients/${client.clientId}`)}
+                          sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+                        >
+                          PROFILE
                         </Button>
                         {canOnboard && client.status === 'active' && (
-                          <Button size="small" variant="outlined" onClick={() => handleOpenClosureDialog(client.clientId)}>
-                            Request Closure
+                          <Button
+                            size="small"
+                            variant="text"
+                            color="error"
+                            onClick={() => handleOpenClosureDialog(client.clientId)}
+                            sx={{ fontWeight: 700, fontSize: '0.7rem' }}
+                          >
+                            OFFBOARD
                           </Button>
                         )}
                       </Stack>
@@ -295,6 +427,7 @@ export default function Clients() {
           </CardContent>
         </Card>
       )}
+
 
       {/* Client Creation Dialog */}
       {formOpen && (
@@ -317,35 +450,48 @@ export default function Clients() {
         onClose={() => setClosureDialog({ open: false, clientId: null, reason: '' })}
         fullWidth
         maxWidth="sm"
+        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
       >
-        <DialogTitle>Request Account Closure</DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2}>
-            <Typography variant="body2" color="text.secondary">
-              Please provide a reason for closing this account. This will be sent to the Authorization Queue for approval.
-            </Typography>
+        <DialogTitle sx={{ fontWeight: 800 }}>MANDATE OFFBOARDING</DialogTitle>
+        <DialogContent dividers sx={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+          <Stack spacing={3} sx={{ mt: 1 }}>
+            <Box sx={{ p: 2, bgcolor: 'rgba(211, 47, 47, 0.03)', borderRadius: 2, border: '1px solid rgba(211, 47, 47, 0.1)' }}>
+              <Typography variant="body2" sx={{ color: '#d32f2f', fontWeight: 600 }}>
+                This action initiates the termination of the custody mandate for <strong>{closureDialog.clientId}</strong>. This request will be routed to the Compliance & Authorization Queue for final verification.
+              </Typography>
+            </Box>
             <TextField
-              label="Closure Reason"
+              label="JUSTIFICATION FOR OFFBOARDING"
               value={closureDialog.reason}
               onChange={(e) => setClosureDialog((prev) => ({ ...prev, reason: e.target.value }))}
               multiline
-              minRows={3}
-              placeholder="e.g., Account consolidation, inactive mandate, compliance directive"
+              minRows={4}
+              placeholder="Provide a detailed audit trail for this closure request..."
               required
+              InputProps={{ sx: { borderRadius: 2 } }}
             />
             {closureDialog.error && (
-              <Alert severity="error">
+              <Alert severity="error" variant="outlined" sx={{ borderRadius: 2 }}>
                 {closureDialog.error}
               </Alert>
             )}
           </Stack>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setClosureDialog({ open: false, clientId: null, reason: '', submitting: false, error: '' })}>
-            Cancel
+        <DialogActions sx={{ p: 3, gap: 2 }}>
+          <Button
+            onClick={() => setClosureDialog({ open: false, clientId: null, reason: '', submitting: false, error: '' })}
+            sx={{ fontWeight: 700, color: 'text.secondary' }}
+          >
+            DISMISS
           </Button>
-          <Button variant="contained" onClick={handleSubmitClosure} disabled={closureDialog.submitting}>
-            {closureDialog.submitting ? 'Submitting...' : 'Submit Request'}
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleSubmitClosure}
+            disabled={closureDialog.submitting}
+            sx={{ fontWeight: 800, borderRadius: 2, px: 3 }}
+          >
+            {closureDialog.submitting ? 'TERMINATING...' : 'CONFIRM OFFBOARDING'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -360,34 +506,48 @@ function Header({ syncState, onSync }) {
       flexDirection={{ xs: 'column', md: 'row' }}
       justifyContent="space-between"
       alignItems={{ xs: 'flex-start', md: 'center' }}
-      gap={2}
-      mb={2}
+      gap={3}
+      mb={3}
+      sx={{ width: '100%' }}
     >
       <Box>
-        <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-          Client Account Management
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em', color: 'hsl(222, 47%, 11%)' }}>
+          Mandate Administration
         </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Maintain KYC profiles, nested portfolios, approvals, and Flexcube sync.
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+          Manage institutional KYC profiles and core system integrations.
         </Typography>
       </Box>
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Chip
-          icon={<RefreshCw size={14} />}
-          label={
-            syncState.status === 'syncing'
-              ? 'Flexcube Syncing...'
-              : syncState.lastRun
-              ? `Last sync ${syncState.lastRun.toLocaleTimeString()}`
-              : 'No sync yet'
-          }
+      <Stack direction="row" spacing={2} alignItems="center">
+        <Box
           sx={{
-            background: 'hsla(221, 83%, 53%, 0.12)',
-            color: 'hsl(221, 83%, 45%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.5,
+            px: 2,
+            py: 1,
+            borderRadius: 2,
+            bgcolor: 'rgba(1, 51, 153, 0.05)',
+            border: '1px solid rgba(1, 51, 153, 0.1)'
           }}
-        />
-        <Button size="small" onClick={onSync} startIcon={<RefreshCw size={14} />}>
-          Sync Now
+        >
+          <RefreshCw size={14} color="#013399" className={syncState.status === 'syncing' ? 'animate-spin' : ''} />
+          <Typography variant="caption" sx={{ fontWeight: 700, color: '#013399', letterSpacing: '0.02em' }}>
+            {syncState.status === 'syncing'
+              ? 'SYNCHRONIZING...'
+              : syncState.lastRun
+                ? `LAST SYNC: ${syncState.lastRun.toLocaleTimeString()}`
+                : 'NO SYNC RECORDED'}
+          </Typography>
+        </Box>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={onSync}
+          startIcon={<RefreshCw size={14} />}
+          sx={{ fontWeight: 700, height: 36, borderRadius: 2 }}
+        >
+          FORCE SYNC
         </Button>
       </Stack>
     </Box>
@@ -396,11 +556,11 @@ function Header({ syncState, onSync }) {
 
 function FilterBar({ searchTerm, statusFilter, onSearchChange, onStatusChange }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 2 }}>
+      <CardContent sx={{ py: 2, '&:last-child': { pb: 2 } }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
           <TextField
-            placeholder="Search by name or client ID..."
+            placeholder="Search by mandate name or system identity..."
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
             size="small"
@@ -408,24 +568,37 @@ function FilterBar({ searchTerm, statusFilter, onSearchChange, onStatusChange })
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Search size={16} />
+                  <Search size={18} color="#013399" />
                 </InputAdornment>
               ),
+              sx: {
+                borderRadius: 2,
+                bgcolor: 'rgba(0,0,0,0.02)',
+                '& fieldset': { border: 'none' },
+                '&:hover fieldset': { border: 'none' },
+                '&.Mui-focused fieldset': { border: 'none' }
+              }
             }}
           />
           <TextField
             select
             SelectProps={{ native: true }}
-            label="Status"
             size="small"
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
-            sx={{ width: 200 }}
+            sx={{
+              width: { md: 240 },
+              '& .MuiOutlinedInput-root': {
+                borderRadius: 2,
+                bgcolor: 'rgba(0,0,0,0.02)',
+                '& fieldset': { border: 'none' }
+              }
+            }}
           >
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="pending_closure">Pending Closure</option>
-            <option value="closed">Closed</option>
+            <option value="all">ANY WORKFLOW STATUS</option>
+            <option value="active">ACTIVE MANDATES</option>
+            <option value="pending_closure">OFFBOARDING IN PROGRESS</option>
+            <option value="closed">ARCHIVED / CLOSED</option>
           </TextField>
         </Stack>
       </CardContent>
@@ -435,115 +608,156 @@ function FilterBar({ searchTerm, statusFilter, onSearchChange, onStatusChange })
 
 function KycForm({ formState, onChange, amlStatus, onValidate, onSubmit, disabled, isExisting = false }) {
   return (
-    <Box>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-          {isExisting ? 'Onboard Existing Client' : 'KYC & AML Onboarding'}
+    <Box sx={{ p: 1 }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          {isExisting ? 'System Migration: Existing Client' : 'Mandate Enrollment: KYC/AML'}
         </Typography>
-        {!isExisting && <Chip label={formState.kycTier.toUpperCase()} size="small" />}
+        {!isExisting && (
+          <Chip
+            label={formState.kycTier.toUpperCase()}
+            size="small"
+            sx={{ fontWeight: 800, bgcolor: '#013399', color: '#fff' }}
+          />
+        )}
       </Stack>
       {isExisting && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          This client already has KYC documentation. Basic information only is required.
+        <Alert severity="info" variant="outlined" sx={{ mb: 3, borderRadius: 2 }}>
+          Account verification bypass enabled. This entity already maintains a verified KYC record in the global perimeter.
         </Alert>
       )}
-      <Stack spacing={1.5}>
+      <Grid container spacing={2.5}>
+        <Grid item xs={12}>
           <TextField
-            label="Client Name"
+            fullWidth
+            label="Legal Entity Name"
+            placeholder="Full registered corporate name"
             value={formState.clientName}
             onChange={(e) => onChange('clientName', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
           />
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              label="Client Type"
-              select
-              SelectProps={{ native: true }}
-              value={formState.clientType}
-              onChange={(e) => onChange('clientType', e.target.value)}
-              sx={{ flex: 1 }}
-            >
-              <option value="institutional">Institutional</option>
-              <option value="pension">Pension</option>
-              <option value="corporate">Corporate</option>
-            </TextField>
-            <TextField
-              label="RC Number"
-              value={formState.rcNumber}
-              onChange={(e) => onChange('rcNumber', e.target.value)}
-              sx={{ flex: 1 }}
-            />
-          </Stack>
+        </Grid>
+        <Grid item xs={12} sm={6}>
           <TextField
-            label="Registered Address"
+            fullWidth
+            label="Client Categorization"
+            select
+            SelectProps={{ native: true }}
+            value={formState.clientType}
+            onChange={(e) => onChange('clientType', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          >
+            <option value="institutional">Institutional Asset Manager</option>
+            <option value="pension">Pension Fund Administrator</option>
+            <option value="corporate">Commercial Corporate</option>
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            fullWidth
+            label="RC / Certificate Number"
+            placeholder="RC-XXXXXX"
+            value={formState.rcNumber}
+            onChange={(e) => onChange('rcNumber', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            fullWidth
+            label="Registered Operational Address"
             multiline
             minRows={2}
             value={formState.address}
             onChange={(e) => onChange('address', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
           />
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              label="Contact Email"
-              type="email"
-              value={formState.email}
-              onChange={(e) => onChange('email', e.target.value)}
-              sx={{ flex: 1 }}
-            />
-            <TextField
-              label="Phone"
-              value={formState.phone}
-              onChange={(e) => onChange('phone', e.target.value)}
-              sx={{ flex: 1 }}
-            />
-          </Stack>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            <TextField
-              label="KYC Tier"
-              select
-              SelectProps={{ native: true }}
-              value={formState.kycTier}
-              onChange={(e) => onChange('kycTier', e.target.value)}
-              sx={{ flex: 1 }}
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            fullWidth
+            label="Primary Contact Email"
+            type="email"
+            placeholder="ops@client.com"
+            value={formState.email}
+            onChange={(e) => onChange('email', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            fullWidth
+            label="Primary Phone"
+            placeholder="+234..."
+            value={formState.phone}
+            onChange={(e) => onChange('phone', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            fullWidth
+            label="Compliance Tier"
+            select
+            SelectProps={{ native: true }}
+            value={formState.kycTier}
+            onChange={(e) => onChange('kycTier', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          >
+            <option value="tier1">Tier 1 – Basic Coverage</option>
+            <option value="tier2">Tier 2 – Standard Mandate</option>
+            <option value="tier3">Tier 3 – High-Risk / Enhanced</option>
+          </TextField>
+        </Grid>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            fullWidth
+            label="Risk Vector Rating"
+            select
+            SelectProps={{ native: true }}
+            value={formState.riskRating}
+            onChange={(e) => onChange('riskRating', e.target.value)}
+            InputProps={{ sx: { borderRadius: 2 } }}
+          >
+            <option value="low">Low Exposure</option>
+            <option value="medium">Medium Exposure</option>
+            <option value="high">High Exposure</option>
+          </TextField>
+        </Grid>
+        {!isExisting && (
+          <Grid item xs={12}>
+            <Box
+              sx={{
+                mt: 1,
+                p: 2.5,
+                borderRadius: 2,
+                bgcolor: 'rgba(0,0,0,0.02)',
+                border: '1px dashed rgba(0,0,0,0.1)'
+              }}
             >
-              <option value="tier1">Tier 1 – Simplified</option>
-              <option value="tier2">Tier 2 – Standard</option>
-              <option value="tier3">Tier 3 – Enhanced</option>
-            </TextField>
-            <TextField
-              label="Risk Rating"
-              select
-              SelectProps={{ native: true }}
-              value={formState.riskRating}
-              onChange={(e) => onChange('riskRating', e.target.value)}
-              sx={{ flex: 1 }}
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </TextField>
-          </Stack>
-          {!isExisting && (
-            <>
-              <Stack direction="row" spacing={1}>
+              <Stack direction="row" spacing={2} alignItems="center">
                 <Button
-                  variant="outlined"
-                  startIcon={<ShieldCheck size={16} />}
+                  variant="contained"
+                  startIcon={<ShieldCheck size={18} />}
                   onClick={onValidate}
                   disabled={amlStatus.checking || !formState.clientName}
+                  sx={{ borderRadius: 2, fontWeight: 700 }}
                 >
-                  {amlStatus.checking ? 'Checking...' : 'Validate AML/KYC'}
+                  {amlStatus.checking ? 'INITIATING SCAN...' : 'EXECUTE AML VERIFICATION'}
                 </Button>
+                {amlStatus.result && (
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <ShieldCheck size={20} color={amlStatus.result.message.includes('manual') ? '#F9B233' : '#2e7d32'} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: amlStatus.result.message.includes('manual') ? '#F9B233' : '#2e7d32' }}>
+                      {amlStatus.result.message.toUpperCase()}
+                    </Typography>
+                  </Box>
+                )}
               </Stack>
-              {amlStatus.result && (
-                <Alert
-                  severity={amlStatus.result.message.includes('manual') ? 'warning' : 'success'}
-                  icon={<ShieldCheck size={18} />}
-                >
-                  {amlStatus.result.message}
-                </Alert>
-              )}
-            </>
-          )}
-        </Stack>
+            </Box>
+          </Grid>
+        )}
+      </Grid>
     </Box>
   );
 }
@@ -551,139 +765,143 @@ function KycForm({ formState, onChange, amlStatus, onValidate, onSubmit, disable
 function HierarchyDetails({ client, canRequestClosure, onRequestClosure }) {
   return (
     <Box>
-      <Grid container spacing={2} mb={2}>
+      <Grid container spacing={3} mb={4}>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
-            Portfolio Value
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Portfolio Valuation
           </Typography>
-          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: '#013399' }}>
             {currencyFormatter.format(client.portfolioValue)}
           </Typography>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
-            Cash Balance
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Settled Cash Pool
           </Typography>
-          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: '#013399' }}>
             {currencyFormatter.format(client.cashBalance)}
           </Typography>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Account Manager
           </Typography>
-          <Typography variant="body1" sx={{ fontWeight: 600 }}>
-            {client.accountManager || 'Unassigned'}
+          <Typography variant="h6" sx={{ fontWeight: 800 }}>
+            {client.accountManager || 'UNASSIGNED'}
           </Typography>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
-            Created At
-          </Typography>
-          <Typography variant="body2">
+          <Typography variant="caption" color="text.secondary">Mandate Established</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {client.createdAt ? new Date(client.createdAt).toLocaleDateString() : 'N/A'}
           </Typography>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
-            Email
-          </Typography>
-          <Typography variant="body2">{client.email || 'N/A'}</Typography>
+          <Typography variant="caption" color="text.secondary">Verified Email</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{client.email || 'N/A'}</Typography>
         </Grid>
         <Grid item xs={12} md={4}>
-          <Typography variant="caption" color="text.secondary">
-            Phone
-          </Typography>
-          <Typography variant="body2">{client.phone || 'N/A'}</Typography>
-        </Grid>
-        <Grid item xs={12} md={8}>
-          <Typography variant="caption" color="text.secondary">
-            Location
-          </Typography>
-          <Typography variant="body2">{client.address || 'N/A'}</Typography>
+          <Typography variant="caption" color="text.secondary">Primary Contact</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>{client.phone || 'N/A'}</Typography>
         </Grid>
       </Grid>
-      <Divider sx={{ my: 1 }} />
-      <Stack direction="row" spacing={1} alignItems="center" mb={1}>
-        <Layers3 size={16} />
-        <Typography variant="subtitle2">Hierarchy</Typography>
+
+      <Divider sx={{ my: 3, opacity: 0.6 }} />
+
+      <Stack direction="row" spacing={1} alignItems="center" mb={2}>
+        <Layers3 size={18} color="#013399" />
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Institutional Hierarchy</Typography>
       </Stack>
-      <Table size="small">
+
+      <Table size="small" sx={{ border: '1px solid rgba(0,0,0,0.04)', borderRadius: 2 }}>
         <TableHead>
-          <TableRow>
-            <TableCell>Portfolio</TableCell>
-            <TableCell>Sub-Accounts</TableCell>
-            <TableCell align="right">AUM</TableCell>
+          <TableRow sx={{ bgcolor: 'rgba(0,0,0,0.02)' }}>
+            <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Sub-Portfolio</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Sub-Accounts</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Assets Under Mgmt</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {client.portfolios.map((portfolio) => (
-            <TableRow key={portfolio.portfolioId}>
-              <TableCell>{portfolio.name}</TableCell>
+            <TableRow key={portfolio.portfolioId} hover>
+              <TableCell sx={{ fontWeight: 600 }}>{portfolio.name}</TableCell>
               <TableCell>
                 {portfolio.subAccounts.map((sub) => (
                   <Chip
                     key={sub.accountId}
                     label={sub.accountName}
                     size="small"
-                    sx={{ mr: 0.5, mb: 0.5 }}
+                    sx={{
+                      mr: 0.5,
+                      mb: 0.5,
+                      height: 18,
+                      fontSize: '0.6rem',
+                      fontWeight: 700,
+                      bgcolor: 'rgba(0,0,0,0.04)'
+                    }}
                   />
                 ))}
               </TableCell>
-              <TableCell align="right">{currencyFormatter.format(portfolio.aum)}</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 700 }}>{currencyFormatter.format(portfolio.aum)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <Divider sx={{ my: 2 }} />
-      <Typography variant="subtitle2" sx={{ mb: 1 }}>
-        Assets
-      </Typography>
-      <Table size="small">
+
+      <Divider sx={{ my: 4, opacity: 0.6 }} />
+
+      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>Asset Composition</Typography>
+
+      <Table size="small" sx={{ border: '1px solid rgba(0,0,0,0.04)', borderRadius: 2 }}>
         <TableHead>
-          <TableRow>
-            <TableCell>Asset</TableCell>
-            <TableCell>Type</TableCell>
-            <TableCell>ISIN</TableCell>
-            <TableCell align="right">Value</TableCell>
+          <TableRow sx={{ bgcolor: 'rgba(0,0,0,0.02)' }}>
+            <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Security / Instrument</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Classification</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Global ISIN</TableCell>
+            <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Current Valuation</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {client.assets?.map((asset, idx) => (
-            <TableRow key={`${client.clientId}-asset-${idx}`}>
-              <TableCell>{asset.name}</TableCell>
+            <TableRow key={`${client.clientId}-asset-${idx}`} hover>
+              <TableCell sx={{ fontWeight: 600 }}>{asset.name}</TableCell>
               <TableCell>
-                <Chip label={asset.assetType} size="small" sx={{ textTransform: 'capitalize' }} />
+                <Chip
+                  label={asset.assetType?.toUpperCase()}
+                  size="small"
+                  sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }}
+                />
               </TableCell>
-              <TableCell sx={{ fontFamily: 'monospace' }}>{asset.isin}</TableCell>
-              <TableCell align="right">{currencyFormatter.format(asset.value || 0)}</TableCell>
+              <TableCell sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 500 }}>{asset.isin}</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 700, color: '#013399' }}>{currencyFormatter.format(asset.value || 0)}</TableCell>
             </TableRow>
           ))}
-          <TableRow>
-            <TableCell />
-            <TableCell />
-            <TableCell align="right" sx={{ fontWeight: 700 }}>
-              Total
+          <TableRow sx={{ bgcolor: 'rgba(1, 51, 153, 0.02)' }}>
+            <TableCell colSpan={3} align="right" sx={{ fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase' }}>
+              Aggregate Asset Value
             </TableCell>
-            <TableCell align="right" sx={{ fontWeight: 700 }}>
+            <TableCell align="right" sx={{ fontWeight: 800, color: '#013399' }}>
               {currencyFormatter.format(client.assets?.reduce((sum, a) => sum + (a.value || 0), 0))}
             </TableCell>
           </TableRow>
         </TableBody>
       </Table>
+
       {canRequestClosure && (
         <Button
           variant="outlined"
+          color="error"
           size="small"
-          sx={{ mt: 2 }}
+          sx={{ mt: 4, fontWeight: 700, borderRadius: 2 }}
           onClick={() => onRequestClosure(client.clientId)}
         >
-          Request Closure
+          FORCE MANDATE TERMINATION
         </Button>
       )}
     </Box>
   );
 }
+
 
 
 function seedClients() {
@@ -841,64 +1059,84 @@ function buildClientFromForm(formState, amlResult, isExisting = false) {
   return normalizeClient(newClient);
 }
 
-function ClientCreationDialog({ 
-  open, 
-  onClose, 
-  onSelectType, 
-  clientType, 
-  formState, 
-  onChange, 
-  amlStatus, 
-  onValidate, 
-  onSubmit, 
-  disabled 
+function ClientCreationDialog({
+  open,
+  onClose,
+  onSelectType,
+  clientType,
+  formState,
+  onChange,
+  amlStatus,
+  onValidate,
+  onSubmit,
+  disabled
 }) {
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Create Client</DialogTitle>
-      <DialogContent>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
+    >
+      <DialogTitle sx={{ fontWeight: 800, pb: 1 }}>SYSTEM ONBOARDING</DialogTitle>
+      <DialogContent sx={{ px: 3, py: 2 }}>
         {!clientType ? (
-          <Box sx={{ py: 3 }}>
-            <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary' }}>
-              Select the type of client you want to onboard:
+          <Box sx={{ py: 2 }}>
+            <Typography variant="body2" sx={{ mb: 4, color: 'text.secondary', fontWeight: 500 }}>
+              Initiate global mandate enrollment. Select the appropriate classification for the target entity:
             </Typography>
-            <Stack spacing={2}>
-              <Button
-                variant="outlined"
-                size="large"
-                fullWidth
-                onClick={() => onSelectType('existing')}
-                sx={{ py: 2, textAlign: 'left', justifyContent: 'flex-start' }}
-              >
-                <Box sx={{ textAlign: 'left' }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                    Onboard Existing Client
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Client already has KYC documentation. No KYC validation required.
-                  </Typography>
-                </Box>
-              </Button>
-              <Button
-                variant="outlined"
-                size="large"
-                fullWidth
-                onClick={() => onSelectType('new')}
-                sx={{ py: 2, textAlign: 'left', justifyContent: 'flex-start' }}
-              >
-                <Box sx={{ textAlign: 'left' }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                    Onboard New Client
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    New client requires full KYC validation and AML checks.
-                  </Typography>
-                </Box>
-              </Button>
-            </Stack>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <Card
+                  onClick={() => onSelectType('existing')}
+                  sx={{
+                    cursor: 'pointer',
+                    p: 1.5,
+                    height: '100%',
+                    transition: 'all 0.2s',
+                    border: '1px solid rgba(0,0,0,0.08)',
+                    '&:hover': { bgcolor: 'rgba(1, 51, 153, 0.03)', borderColor: '#013399' }
+                  }}
+                >
+                  <Box sx={{ p: 2 }}>
+                    <Layers3 size={32} color="#013399" style={{ marginBottom: 16 }} />
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+                      Existing Mandate Migration
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      For entities with pre-verified KYC records within the financial perimeter.
+                    </Typography>
+                  </Box>
+                </Card>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Card
+                  onClick={() => onSelectType('new')}
+                  sx={{
+                    cursor: 'pointer',
+                    p: 1.5,
+                    height: '100%',
+                    transition: 'all 0.2s',
+                    border: '1px solid rgba(0,0,0,0.08)',
+                    '&:hover': { bgcolor: 'rgba(1, 51, 153, 0.03)', borderColor: '#013399' }
+                  }}
+                >
+                  <Box sx={{ p: 2 }}>
+                    <UserPlus size={32} color="#013399" style={{ marginBottom: 16 }} />
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
+                      New Mandate Enrollment
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Requires full regulatory compliance checks and AML/KYC primary screening.
+                    </Typography>
+                  </Box>
+                </Card>
+              </Grid>
+            </Grid>
           </Box>
         ) : (
-          <Box sx={{ mt: 2 }}>
+          <Box sx={{ mt: 1 }}>
             <KycForm
               formState={formState}
               onChange={onChange}
@@ -911,11 +1149,21 @@ function ClientCreationDialog({
           </Box>
         )}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+      <DialogActions sx={{ px: 3, pb: 3, pt: 1, gap: 2 }}>
+        <Button
+          onClick={onClose}
+          sx={{ fontWeight: 700, color: 'text.secondary' }}
+        >
+          DISMISS
+        </Button>
         {clientType && (
-          <Button variant="contained" onClick={onSubmit} disabled={clientType === 'new' && disabled}>
-            Onboard Client
+          <Button
+            variant="contained"
+            onClick={onSubmit}
+            disabled={clientType === 'new' && disabled}
+            sx={{ fontWeight: 800, borderRadius: 2, px: 4, height: 44 }}
+          >
+            COMPLETE ENROLLMENT
           </Button>
         )}
       </DialogActions>

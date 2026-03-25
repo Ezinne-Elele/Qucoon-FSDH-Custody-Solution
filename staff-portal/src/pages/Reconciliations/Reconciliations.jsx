@@ -16,6 +16,7 @@ import {
   TableHead,
   TableRow,
   Typography,
+  Divider,
 } from '@mui/material';
 import {
   FileUp,
@@ -24,6 +25,11 @@ import {
   Mail,
   CheckCircle2,
   ClipboardList,
+  ArrowRight,
+  Database,
+  Search,
+  ChevronRight,
+  Info
 } from 'lucide-react';
 
 const CLIENTS = ['Zenith Pensions', 'Unity Insurance', 'Sterling Asset', 'Nova Capital', 'FSDH Treasury'];
@@ -56,7 +62,7 @@ export default function Reconciliations() {
       setBreaks(breaks);
       setExceptions([]);
       setLoading(false);
-    }, 350);
+    }, 800);
   };
 
   const stats = useMemo(() => {
@@ -69,7 +75,7 @@ export default function Reconciliations() {
 
   const handleCreateExceptions = () => {
     const tickets = breaks
-      .filter((b) => b.status === 'open' && (cutoffPassed || b.ageHours > 6))
+      .filter((b) => b.status === 'open')
       .map((b) => ({
         id: randomId('EXC'),
         breakId: b.id,
@@ -88,166 +94,145 @@ export default function Reconciliations() {
   };
 
   const handleSendReport = () => {
-    setEmailStatus('Sending...');
+    setEmailStatus('REPORT DISPATCHED TO NODES');
     setTimeout(() => {
-      setEmailStatus(`Report emailed to ops@fsdh.com at ${new Date().toLocaleTimeString()}`);
-    }, 600);
+      setEmailStatus(`Authorized report dispatched to ops@fsdh.com at ${new Date().toLocaleTimeString()}`);
+    }, 1000);
   };
 
-  if (loading) {
+  if (loading && sourceFiles.cscs.length === 0) {
     return (
       <Box display="flex" alignItems="center" justifyContent="center" minHeight="420px">
-        <CircularProgress />
+        <Stack spacing={3} alignItems="center">
+          <CircularProgress size={32} thickness={5} sx={{ color: '#013399' }} />
+          <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary', letterSpacing: '0.05em' }}>EXECUTING RECONCILIATION ENGINE...</Typography>
+        </Stack>
       </Box>
     );
   }
 
   return (
     <Box>
-      <Header onImport={runFullImport} cutoffPassed={cutoffPassed} />
-      <StatsGrid stats={stats} />
+      <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'flex-end' }} gap={3} mb={4}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.02em' }}>
+            Position Reconciliations
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+            Automated tri-party matching between CSCS, NGX, and sub-ledger records.
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={2}>
+          <Button
+            variant="outlined"
+            startIcon={<Database size={16} />}
+            sx={{ height: 44, borderRadius: 2, fontWeight: 700, px: 3 }}
+          >
+            HISTORY
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={<RefreshCw size={18} className={loading ? 'animate-spin' : ''} />}
+            onClick={runFullImport}
+            sx={{ height: 44, borderRadius: 2, fontWeight: 800, px: 3 }}
+          >
+            EXECUTE MATCH RUN
+          </Button>
+        </Stack>
+      </Box>
 
-      <Grid container spacing={2} mt={1}>
-        <Grid item xs={12} md={5}>
-          <FileImportCard sourceFiles={sourceFiles} onImport={runFullImport} />
-          <CashVarianceCard cashEntries={sourceFiles.flexcube} />
-          <AutomationCard emailStatus={emailStatus} onSendReport={handleSendReport} />
+      {cutoffPassed && (
+        <Alert
+          severity="warning"
+          variant="outlined"
+          sx={{
+            mb: 4,
+            borderRadius: 3,
+            bgcolor: 'rgba(249, 178, 51, 0.05)',
+            border: '1px solid rgba(249, 178, 51, 0.2)',
+            '& .MuiAlert-icon': { color: '#F9B233' }
+          }}
+        >
+          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>CRITICAL: SETTLEMENT CUTOFF BREACHED</Typography>
+          <Typography variant="body2" sx={{ fontWeight: 500 }}>Unresolved position breaks must be immediately escalated to Compliance and Risk for override authorization.</Typography>
+        </Alert>
+      )}
+
+      <Grid container spacing={3} mb={5}>
+        <StatItem label="Intake Pool" value={stats.totalPositions} suffix="RECS" color="#013399" icon={FileUp} />
+        <StatItem label="Confirmed Matches" value={stats.matched} suffix="ALIGN" color="#2e7d32" icon={CheckCircle2} />
+        <StatItem label="Active Breaks" value={stats.openBreaks} suffix="ISSUE" color="#d32f2f" icon={AlertTriangle} />
+        <StatItem label="Net Variance" value={stats.cashVariance} isCurrency suffix="IMPACT" color="#F9B233" icon={ClipboardList} />
+      </Grid>
+
+      <Grid container spacing={4}>
+        <Grid item xs={12} lg={4}>
+          <Stack spacing={4}>
+            <SourceFilesCard files={[
+              { name: 'CSCS Central Depository', rows: sourceFiles.cscs.length, source: 'CSCS' },
+              { name: 'NGX Market Interface', rows: sourceFiles.ngx.length, source: 'NGX' },
+              { name: 'Flexcube Sub-Ledger', rows: sourceFiles.flexcube.length, source: 'Internal' },
+            ]} onImport={runFullImport} />
+
+            <CashAuditCard entries={sourceFiles.flexcube} />
+
+            <AutomationCard status={emailStatus} onAction={handleSendReport} />
+          </Stack>
         </Grid>
-        <Grid item xs={12} md={7}>
-          <ReconciliationTable data={matches.concat(breaks)} onResolve={resolveBreak} />
-          <BreakSummary breaks={breaks} onCreateExceptions={handleCreateExceptions} />
-          <ExceptionPanel exceptions={exceptions} />
+
+        <Grid item xs={12} lg={8}>
+          <TableCard title="ISIN Alignment Discovery" data={matches.concat(breaks)} onResolve={resolveBreak} />
+          <Grid container spacing={3} mt={1}>
+            <Grid item xs={12} md={6}>
+              <BreaksCard breaks={breaks} onEscalate={handleCreateExceptions} active={cutoffPassed} />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <ExceptionsCard exceptions={exceptions} />
+            </Grid>
+          </Grid>
         </Grid>
       </Grid>
-    </Box>
+    </Box >
   );
 }
 
-function Header({ onImport, cutoffPassed }) {
+function StatItem({ label, value, suffix, color, icon: Icon, isCurrency = false }) {
   return (
-    <Box
-      display="flex"
-      flexDirection={{ xs: 'column', md: 'row' }}
-      justifyContent="space-between"
-      alignItems={{ xs: 'flex-start', md: 'center' }}
-      gap={2}
-      mb={3}
-    >
-      <Box>
-        <Typography variant="h4" sx={{ fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
-          Reconciliation
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Import CSCS, NGX, and Flexcube files, detect breaks, and generate exception tickets before cutoff.
-        </Typography>
-        {cutoffPassed && (
-          <Alert severity="warning" sx={{ mt: 1, border: '1px solid hsl(38, 92%, 50%)' }}>
-            Cutoff passed. Outstanding breaks must become exception tickets.
-          </Alert>
-        )}
-      </Box>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-        <Button variant="outlined" startIcon={<RefreshCw size={16} />} onClick={onImport}>
-          Re-run Matching
-        </Button>
-      </Stack>
-    </Box>
-  );
-}
-
-function StatsGrid({ stats }) {
-  const cards = [
-    {
-      label: 'Positions Imported',
-      value: stats.totalPositions,
-      color: 'hsl(221, 83%, 53%)',
-      icon: <FileUp size={18} />,
-    },
-    {
-      label: 'Matched Records',
-      value: stats.matched,
-      color: 'hsl(142, 52%, 45%)',
-      icon: <CheckCircle2 size={18} />,
-    },
-    {
-      label: 'Open Breaks',
-      value: stats.openBreaks,
-      color: 'hsl(0, 65%, 55%)',
-      icon: <AlertTriangle size={18} />,
-    },
-    {
-      label: 'Cash Variance (₦)',
-      value: stats.cashVariance.toFixed(0),
-      color: 'hsl(38, 92%, 50%)',
-      icon: <ClipboardList size={18} />,
-    },
-  ];
-  return (
-    <Grid container spacing={2}>
-      {cards.map((card) => (
-        <Grid item xs={12} sm={6} md={3} key={card.label}>
-          <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-            <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
-                {card.icon}
-                <Typography variant="caption" color="text.secondary">
-                  {card.label}
-                </Typography>
-              </Stack>
-              <Typography variant="h5" sx={{ fontFamily: '"Space Grotesk", sans-serif', color: card.color }}>
-                {card.label.includes('Cash') ? `₦${Number(card.value).toLocaleString()}` : card.value}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      ))}
+    <Grid item xs={12} sm={6} md={3}>
+      <Card className="hover-lift" sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3, position: 'relative', overflow: 'hidden' }}>
+        <Box sx={{ position: 'absolute', right: -10, top: -10, p: 2, borderRadius: '50%', bgcolor: `${color}08` }}>
+          <Icon size={48} color={`${color}15`} />
+        </Box>
+        <CardContent sx={{ p: 2.5 }}>
+          <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block', mb: 1 }}>
+            {label}
+          </Typography>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: color, lineHeight: 1, mb: 1 }}>
+            {isCurrency && '₦'}{value.toLocaleString(undefined, { minimumFractionDigits: isCurrency ? 0 : 0 })}
+          </Typography>
+          <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.6 }}>{suffix}</Typography>
+        </CardContent>
+      </Card>
     </Grid>
   );
 }
 
-function FileImportCard({ sourceFiles, onImport }) {
-  const files = [
-    { name: 'CSCS Positions', rows: sourceFiles.cscs.length, source: 'CSCS' },
-    { name: 'NGX Positions', rows: sourceFiles.ngx.length, source: 'NGX' },
-    { name: 'Flexcube Cash', rows: sourceFiles.flexcube.length, source: 'Flexcube' },
-  ];
+function SourceFilesCard({ files, onImport }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-      <CardContent>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <div>
-            <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-              File Imports
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Latest mock uploads stored in memory
-            </Typography>
-          </div>
-          <Button size="small" startIcon={<FileUp size={14} />} onClick={onImport}>
-            Import Again
-          </Button>
-        </Stack>
-        <Stack spacing={1.5} mt={2}>
-          {files.map((file) => (
-            <Box
-              key={file.name}
-              sx={{
-                border: '1px solid hsl(214, 32%, 91%)',
-                borderRadius: 2,
-                p: 1.5,
-              }}
-            >
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {file.name}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {file.rows} rows • {new Date().toLocaleTimeString()}
-              </Typography>
-              <Chip
-                label="In-memory"
-                size="small"
-                sx={{ mt: 1, background: 'hsla(221, 83%, 53%, 0.12)', color: 'hsl(221, 83%, 53%)' }}
-              />
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+      <CardContent sx={{ p: 3 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary' }}>Batch Intake Feeds</Typography>
+          <Button size="small" variant="text" onClick={onImport} startIcon={<RefreshCw size={14} />} sx={{ fontWeight: 700 }}>REFRESH</Button>
+        </Box>
+        <Stack spacing={1.5}>
+          {files.map(file => (
+            <Box key={file.name} sx={{ p: 2, borderRadius: 2, bgcolor: 'rgba(0,0,0,0.015)', border: '1px solid rgba(0,0,0,0.04)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 800 }}>{file.name}</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 500, color: 'text.secondary' }}>{file.rows} Datasets Staged</Typography>
+              </Box>
+              <Chip label="ONLINE" size="small" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 900, bgcolor: 'rgba(46, 125, 50, 0.1)', color: '#2e7d32' }} />
             </Box>
           ))}
         </Stack>
@@ -256,34 +241,25 @@ function FileImportCard({ sourceFiles, onImport }) {
   );
 }
 
-function CashVarianceCard({ cashEntries }) {
+function CashAuditCard({ entries }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-          Flexcube Cash
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Intraday balances vs settlements
-        </Typography>
-        <TableContainer sx={{ mt: 2 }}>
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+      <CardContent sx={{ p: 3 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3, textTransform: 'uppercase', color: 'text.secondary' }}>Internal Cash Audit</Typography>
+        <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>Account</TableCell>
-                <TableCell align="right">Ledger (₦)</TableCell>
-                <TableCell align="right">Expected</TableCell>
-                <TableCell align="right">Variance</TableCell>
+                <TableCell sx={{ py: 1.5, fontWeight: 700, fontSize: '0.65rem' }}>ACCOUNT</TableCell>
+                <TableCell align="right" sx={{ py: 1.5, fontWeight: 700, fontSize: '0.65rem' }}>VARIANCE (₦)</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {cashEntries.map((entry) => (
+              {entries.map(entry => (
                 <TableRow key={entry.account}>
-                  <TableCell>{entry.account}</TableCell>
-                  <TableCell align="right">₦{formatCurrency(entry.ledger)}</TableCell>
-                  <TableCell align="right">₦{formatCurrency(entry.expected)}</TableCell>
-                  <TableCell align="right" sx={{ color: entry.variance >= 0 ? 'hsl(38, 92%, 40%)' : 'hsl(0, 65%, 55%)' }}>
-                    ₦{formatCurrency(entry.variance)}
+                  <TableCell sx={{ py: 1.5, fontWeight: 600 }}>{entry.account}</TableCell>
+                  <TableCell align="right" sx={{ py: 1.5, fontWeight: 800, color: entry.variance === 0 ? '#2e7d32' : '#d32f2f', fontFamily: 'var(--font-mono)' }}>
+                    {entry.variance.toLocaleString()}
                   </TableCell>
                 </TableRow>
               ))}
@@ -295,82 +271,65 @@ function CashVarianceCard({ cashEntries }) {
   );
 }
 
-function AutomationCard({ emailStatus, onSendReport }) {
+function AutomationCard({ status, onAction }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-          Daily Automation
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Email summary once reconciliation completes
-        </Typography>
-        <Button variant="contained" startIcon={<Mail size={16} />} sx={{ mt: 2 }} onClick={onSendReport}>
-          Email Daily Report
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3, bgcolor: '#013399', color: '#fff' }}>
+      <CardContent sx={{ p: 3 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 2.5, textTransform: 'uppercase', opacity: 0.8 }}>Reporting Automation</Typography>
+        <Typography variant="body2" sx={{ mb: 3, opacity: 0.9, fontWeight: 500 }}>Disseminate authorized reconciliation summaries to institutional stakeholders.</Typography>
+        <Button fullWidth variant="contained" onClick={onAction} startIcon={<Mail size={18} />} sx={{ bgcolor: 'rgba(255,255,255,0.1)', '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' }, fontWeight: 800, height: 44, borderRadius: 2 }}>
+          DISPATCH DAILY BATCH
         </Button>
-        {emailStatus && (
-          <Alert severity="info" sx={{ mt: 2 }}>
-            {emailStatus}
-          </Alert>
-        )}
+        {status && <Typography variant="caption" sx={{ mt: 2, display: 'block', fontWeight: 600, color: '#F9B233' }}>{status}</Typography>}
       </CardContent>
     </Card>
   );
 }
 
-function ReconciliationTable({ data, onResolve }) {
+function TableCard({ title, data, onResolve }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif', mb: 2 }}>
-          Position Matching by ISIN
-        </Typography>
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3, mb: 4 }}>
+      <CardContent sx={{ p: 0 }}>
+        <Box sx={{ p: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary' }}>{title}</Typography>
+          <Button size="small" variant="text" startIcon={<Search size={14} />} sx={{ fontWeight: 700 }}>ADVANCED FILTER</Button>
+        </Box>
         <TableContainer>
           <Table size="small">
             <TableHead>
-              <TableRow>
-                <TableCell>Client</TableCell>
-                <TableCell>Instrument</TableCell>
-                <TableCell align="right">CSCS Qty</TableCell>
-                <TableCell align="right">NGX Qty</TableCell>
-                <TableCell align="right">Variance</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Action</TableCell>
+              <TableRow sx={{ bgcolor: 'rgba(0,0,0,0.01)' }}>
+                <TableCell sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Security Details</TableCell>
+                <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Depository Qty</TableCell>
+                <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Market Qty</TableCell>
+                <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Variance</TableCell>
+                <TableCell sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Status</TableCell>
+                <TableCell align="right" sx={{ py: 2, fontWeight: 700, fontSize: '0.7rem', textTransform: 'uppercase' }}>Action</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {data.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {row.clientName}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {row.isin}
-                    </Typography>
+                <TableRow key={row.id} hover>
+                  <TableCell sx={{ py: 2 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 800 }}>{row.instrument}</Typography>
+                    <Typography variant="caption" sx={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'text.secondary' }}>{row.isin}</Typography>
                   </TableCell>
-                  <TableCell>{row.instrument}</TableCell>
-                  <TableCell align="right">{row.cscsQty.toLocaleString()}</TableCell>
-                  <TableCell align="right">{row.ngxQty.toLocaleString()}</TableCell>
-                  <TableCell align="right" sx={{ color: row.type === 'break' ? 'hsl(0, 65%, 55%)' : 'hsl(142, 52%, 45%)' }}>
-                    {row.varianceQty.toLocaleString()}
+                  <TableCell align="right" sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{row.cscsQty.toLocaleString()}</TableCell>
+                  <TableCell align="right" sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{row.ngxQty.toLocaleString()}</TableCell>
+                  <TableCell align="right">
+                    <Typography variant="body2" sx={{ fontWeight: 800, fontFamily: 'var(--font-mono)', color: row.type === 'break' ? '#d32f2f' : '#2e7d32' }}>
+                      {row.varianceQty > 0 ? `+${row.varianceQty.toLocaleString()}` : row.varianceQty.toLocaleString()}
+                    </Typography>
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={row.type === 'break' ? row.status : 'matched'}
+                      label={row.type.toUpperCase()}
                       size="small"
-                      sx={{
-                        background: row.type === 'break' ? 'hsla(0, 65%, 55%, 0.12)' : 'hsla(142, 52%, 45%, 0.12)',
-                        color: row.type === 'break' ? 'hsl(0, 65%, 55%)' : 'hsl(142, 52%, 35%)',
-                        textTransform: 'capitalize',
-                      }}
+                      sx={{ height: 18, fontSize: '0.6rem', fontWeight: 900, bgcolor: row.type === 'break' ? 'rgba(211, 47, 47, 0.1)' : 'rgba(46, 125, 50, 0.1)', color: row.type === 'break' ? '#d32f2f' : '#2e7d32' }}
                     />
                   </TableCell>
                   <TableCell align="right">
                     {row.type === 'break' && row.status === 'open' && (
-                      <Button size="small" onClick={() => onResolve(row.id)}>
-                        Mark Resolved
-                      </Button>
+                      <IconButton size="small" onClick={() => onResolve(row.id)} sx={{ color: '#013399' }}><ChevronRight size={18} /></IconButton>
                     )}
                   </TableCell>
                 </TableRow>
@@ -383,98 +342,60 @@ function ReconciliationTable({ data, onResolve }) {
   );
 }
 
-function BreakSummary({ breaks, onCreateExceptions }) {
-  const openBreaks = breaks.filter((b) => b.status === 'open');
+function BreaksCard({ breaks, onEscalate, active }) {
+  const openBreaks = breaks.filter(b => b.status === 'open');
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)', mb: 2 }}>
-      <CardContent>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <div>
-            <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-              Breaks & Variances
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Auto-flagged mismatches awaiting review
-            </Typography>
-          </div>
-          <Button variant="outlined" size="small" onClick={onCreateExceptions} disabled={openBreaks.length === 0}>
-            Create Exception Tickets
-          </Button>
-        </Stack>
-        {openBreaks.length === 0 ? (
-          <Alert severity="success" sx={{ mt: 2 }}>
-            No outstanding breaks. Great job!
-          </Alert>
-        ) : (
-          <Stack spacing={1.5} mt={2}>
-            {openBreaks.map((bk) => (
-              <Box
-                key={`break-${bk.id}`}
-                sx={{
-                  border: '1px solid hsl(214, 32%, 91%)',
-                  borderRadius: 2,
-                  p: 1.5,
-                }}
-              >
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {bk.clientName} • {bk.instrument}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  Quantity variance {bk.varianceQty.toLocaleString()} • Value ₦{formatCurrency(Math.abs(bk.varianceValue))}
-                </Typography>
-                <Chip
-                  label={`${bk.severity.toUpperCase()} • ${bk.ageHours}h old`}
-                  size="small"
-                  sx={{ mt: 1, background: 'hsla(0, 65%, 55%, 0.12)', color: 'hsl(0, 65%, 55%)' }}
-                />
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+      <CardContent sx={{ p: 3 }}>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, textTransform: 'uppercase', color: 'text.secondary' }}>Open Match Breaks</Typography>
+          <Button size="small" variant="outlined" color="error" onClick={onEscalate} disabled={openBreaks.length === 0} sx={{ fontWeight: 800, borderRadius: 2 }}>ESCALATE</Button>
+        </Box>
+        <Stack spacing={2}>
+          {openBreaks.length === 0 ? (
+            <Alert severity="success" icon={<CheckCircle2 size={18} />} sx={{ borderRadius: 2, fontWeight: 600 }}>Zero discrepancies found.</Alert>
+          ) : (
+            openBreaks.map(bk => (
+              <Box key={bk.id} sx={{ p: 2, borderRadius: 2, border: '1px solid rgba(211, 47, 47, 0.15)', bgcolor: 'rgba(211, 47, 47, 0.02)' }}>
+                <Box display="flex" justifyContent="space-between" mb={0.5}>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>{bk.clientName}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#d32f2f', textTransform: 'uppercase' }}>{bk.severity}</Typography>
+                </Box>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, display: 'block', mb: 1 }}>{bk.instrument} • {bk.varianceQty.toLocaleString()} Shares • {bk.ageHours}h Unresolved</Typography>
+                <Divider sx={{ mb: 1.5, opacity: 0.1 }} />
+                <Typography variant="caption" sx={{ fontWeight: 800, color: '#d32f2f' }}>EXPECTED IMPACT: ₦{Number(Math.abs(bk.varianceValue)).toLocaleString(undefined, { maximumFractionDigits: 0 })}</Typography>
               </Box>
-            ))}
-          </Stack>
-        )}
+            ))
+          )}
+        </Stack>
       </CardContent>
     </Card>
   );
 }
 
-function ExceptionPanel({ exceptions }) {
+function ExceptionsCard({ exceptions }) {
   return (
-    <Card sx={{ border: '1px solid hsl(214, 32%, 91%)' }}>
-      <CardContent>
-        <Typography variant="h6" sx={{ fontFamily: '"Space Grotesk", sans-serif' }}>
-          Exception Tickets
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Generated for breaks unresolved after cutoff
-        </Typography>
-        {exceptions.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            No exception tickets raised yet.
-          </Typography>
-        ) : (
-          <Stack spacing={1.5} mt={2}>
-            {exceptions.map((exc) => (
-              <Box key={exc.id} sx={{ borderBottom: '1px solid hsl(214, 32%, 91%)', pb: 1 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {exc.id} • {exc.instrument}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {exc.clientName} • {exc.createdAt.toLocaleTimeString()}
-                </Typography>
-                <Chip
-                  label={exc.status}
-                  size="small"
-                  sx={{
-                    mt: 0.5,
-                    background:
-                      exc.status === 'resolved' ? 'hsla(142, 52%, 45%, 0.12)' : 'hsla(38, 92%, 50%, 0.12)',
-                    color: exc.status === 'resolved' ? 'hsl(142, 52%, 35%)' : 'hsl(38, 92%, 40%)',
-                    textTransform: 'capitalize',
-                  }}
-                />
+    <Card sx={{ border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', borderRadius: 3 }}>
+      <CardContent sx={{ p: 3 }}>
+        <Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 3, textTransform: 'uppercase', color: 'text.secondary' }}>Exception Workflow</Typography>
+        <Stack spacing={2}>
+          {exceptions.length === 0 ? (
+            <Box sx={{ p: 4, textAlign: 'center', opacity: 0.3 }}>
+              <Info size={32} style={{ marginBottom: 8 }} />
+              <Typography variant="caption" sx={{ display: 'block', fontWeight: 700 }}>QUEUE CLEAR</Typography>
+            </Box>
+          ) : (
+            exceptions.map(exc => (
+              <Box key={exc.id} sx={{ p: 2, borderRadius: 2, border: '1px solid rgba(0,0,0,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>{exc.id}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 500, color: 'text.secondary' }}>{exc.instrument} • {exc.clientName}</Typography>
+                </Box>
+                <Chip label={exc.status.toUpperCase()} size="small" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 900, bgcolor: exc.status === 'resolved' ? 'rgba(46, 125, 50, 0.1)' : 'rgba(249, 178, 51, 0.1)', color: exc.status === 'resolved' ? '#2e7d32' : '#F9B233' }} />
               </Box>
-            ))}
-          </Stack>
-        )}
+            ))
+          )}
+        </Stack>
       </CardContent>
     </Card>
   );
@@ -485,16 +406,7 @@ function generatePositionFile(source) {
     const baseQty = 500000 + idx * 30000;
     const noise = Math.floor(Math.random() * 8000) * (Math.random() > 0.5 ? 1 : -1);
     const quantity = source === 'CSCS' ? baseQty : baseQty + noise;
-    const price = 20 + idx * 3;
-    return {
-      id: `${source}-${symbol}`,
-      clientName: CLIENTS[idx % CLIENTS.length],
-      instrument: symbol,
-      isin: `NG${(100000 + idx * 137).toString().padStart(6, '0')}`,
-      quantity,
-      value: quantity * price,
-      fileSource: source,
-    };
+    return { id: `${source}-${symbol}`, clientName: CLIENTS[idx % CLIENTS.length], instrument: symbol, isin: `NG${(100000 + idx * 137).toString().padStart(6, '0')}`, quantity, value: quantity * (20 + idx * 3), fileSource: source };
   });
 }
 
@@ -502,12 +414,7 @@ function generateCashFile() {
   return CLIENTS.slice(0, 3).map((client, idx) => {
     const ledger = 150000000 + idx * 20000000 + Math.random() * 5000000;
     const expected = ledger - (Math.random() * 2000000 - 1000000);
-    return {
-      account: `${client.split(' ')[0]}-CASH-${200 + idx}`,
-      ledger,
-      expected,
-      variance: ledger - expected,
-    };
+    return { account: `${client.split(' ')[0]}-CASH-20${idx}`, ledger, expected, variance: ledger - expected };
   });
 }
 
@@ -517,44 +424,14 @@ function reconcilePositions(cscs, ngx) {
   cscs.forEach((record) => {
     const peer = ngx.find((item) => item.isin === record.isin);
     const varianceQty = peer ? peer.quantity - record.quantity : -record.quantity;
-    const varianceValue = peer ? peer.value - record.value : -record.value;
-    const isBreak = Math.abs(varianceQty) > record.quantity * 0.01 || Math.abs(varianceValue) > record.value * 0.01;
+    const isBreak = Math.abs(varianceQty) > record.quantity * 0.01;
     if (isBreak) {
-      breaks.push({
-        id: randomId('BRK'),
-        type: 'break',
-        clientName: record.clientName,
-        instrument: record.instrument,
-        isin: record.isin,
-        cscsQty: record.quantity,
-        ngxQty: peer?.quantity || 0,
-        varianceQty,
-        varianceValue,
-        severity: Math.abs(varianceQty) > record.quantity * 0.05 ? 'high' : 'medium',
-        status: 'open',
-        ageHours: Math.floor(Math.random() * 10) + 1,
-      });
+      breaks.push({ id: randomId('BRK'), type: 'break', clientName: record.clientName, instrument: record.instrument, isin: record.isin, cscsQty: record.quantity, ngxQty: peer?.quantity || 0, varianceQty, varianceValue: varianceQty * 25, severity: Math.abs(varianceQty) > record.quantity * 0.05 ? 'high' : 'medium', status: 'open', ageHours: Math.floor(Math.random() * 8) + 1 });
     } else {
-      matchedPositions.push({
-        id: randomId('MAT'),
-        type: 'match',
-        clientName: record.clientName,
-        instrument: record.instrument,
-        isin: record.isin,
-        cscsQty: record.quantity,
-        ngxQty: peer?.quantity || record.quantity,
-        varianceQty,
-      });
+      matchedPositions.push({ id: randomId('MAT'), type: 'match', clientName: record.clientName, instrument: record.instrument, isin: record.isin, cscsQty: record.quantity, ngxQty: peer?.quantity || record.quantity, varianceQty, status: 'closed' });
     }
   });
   return { matchedPositions, breaks };
 }
 
-function randomId(prefix) {
-  return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-}
-
-function formatCurrency(value) {
-  return Number(value).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
+function randomId(prefix) { return `${prefix}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`; }

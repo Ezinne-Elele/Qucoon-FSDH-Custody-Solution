@@ -1,0 +1,1242 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2865
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Bold;\f1\fnil\fcharset0 Menlo-Regular;\f2\fnil\fcharset0 Menlo-Italic;
+}
+{\colortbl;\red255\green255\blue255;\red70\green137\blue204;\red24\green24\blue24;\red193\green193\blue193;
+\red89\green138\blue67;\red194\green126\blue101;\red85\green129\blue224;\red205\green173\blue106;\red202\green202\blue202;
+\red140\green211\blue254;\red167\green197\blue152;\red212\green214\blue154;}
+{\*\expandedcolortbl;;\cssrgb\c33725\c61176\c83922;\cssrgb\c12157\c12157\c12157;\cssrgb\c80000\c80000\c80000;
+\cssrgb\c41569\c60000\c33333;\cssrgb\c80784\c56863\c47059;\cssrgb\c40392\c58824\c90196;\cssrgb\c84314\c72941\c49020;\cssrgb\c83137\c83137\c83137;
+\cssrgb\c61176\c86275\c99608;\cssrgb\c70980\c80784\c65882;\cssrgb\c86275\c86275\c66667;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww17960\viewh12040\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\b\fs24 \cf2 \cb3 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 # Enterprise Staff Portal \'97 Design System Guide
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Purpose**
+\f1\b0 \cf4 \strokec4 : This document captures every design element, pattern, and rule used in this enterprise portal. It is written as a 
+\f0\b \cf2 \strokec2 **reusable AI prompt**
+\f1\b0 \cf4 \strokec4  \'97 give it to any AI assistant and they can replicate this design with YOUR brand colors and logo.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 0. HOW TO USE THIS GUIDE
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 Give this entire document to an AI assistant along with the instruction:\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  "Build me an enterprise staff portal using the design system defined in this document. My brand primary color is [\cf6 \strokec6 YOUR_PRIMARY_HEX\cf4 \strokec4 ]. My accent color is [\cf6 \strokec6 YOUR_ACCENT_HEX\cf4 \strokec4 ]. Use the logo file \cf6 \strokec6 `fsdh_logo.png`\cf4 \strokec4  (or whatever your logo filename is). The application is for [YOUR_DOMAIN, e.g. 'investment banking operations']."\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 The AI should replace the color tokens while keeping every structural and typographic rule identical.\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 1. GENERAL THEME & PHILOSOPHY
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Design Identity
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Enterprise Merchant Banking Aesthetic**
+\f1\b0 \cf4 \strokec4  \'97 not playful fintech, not boring government.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Data-Dense, Sober, Professional**
+\f1\b0 \cf4 \strokec4  \'97 designed for professionals who stare at this 8+ hours/day.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Light Mode Only**
+\f1\b0 \cf4 \strokec4  \'97 clean white backgrounds with structured grays.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **High Information Density**
+\f1\b0 \cf4 \strokec4  \'97 maximize data visibility, minimize visual clutter.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Glassmorphism Accents**
+\f1\b0 \cf4 \strokec4  \'97 subtle backdrop-blur effects on panels and overlays.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Micro-Animations**
+\f1\b0 \cf4 \strokec4  \'97 smooth, restrained transitions (200-500ms) on hover/click. Never flashy.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Design Principles
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 1.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Consistency over creativity**
+\f1\b0 \cf4 \strokec4  \'97 every table, card, and badge looks the same.\cb1 \
+\cf7 \cb3 \strokec7 2.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Data scannability**
+\f1\b0 \cf4 \strokec4  \'97 monospace for numbers, uniform font sizes, zero visual noise.\cb1 \
+\cf7 \cb3 \strokec7 3.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Status at a glance**
+\f1\b0 \cf4 \strokec4  \'97 semantic colors only for status indicators (green/amber/red).\cb1 \
+\cf7 \cb3 \strokec7 4.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Hierarchy through weight, not color**
+\f1\b0 \cf4 \strokec4  \'97 use font-weight and size to create hierarchy, NOT random colors.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 2. COLOR SYSTEM
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Architecture
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 The system uses a 
+\f0\b \cf2 \strokec2 **two-color brand palette**
+\f1\b0 \cf4 \strokec4  + 
+\f0\b \cf2 \strokec2 **neutral grays**
+\f1\b0 \cf4 \strokec4  + 
+\f0\b \cf2 \strokec2 **semantic status colors**
+\f1\b0 \cf4 \strokec4 .\cb1 \
+\
+\cb3 | Role                  | Token Name        | Description                                             |\cb1 \
+\cb3 |-----------------------|-------------------|---------------------------------------------------------|\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Primary**
+\f1\b0 \cf4 \strokec4      | \cf6 \strokec6 `primary-900`\cf4 \strokec4      | Sidebar background, primary buttons, headings           |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Primary**
+\f1\b0 \cf4 \strokec4      | \cf6 \strokec6 `primary-800`\cf4 \strokec4      | Sidebar hover states                                    |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Primary**
+\f1\b0 \cf4 \strokec4      | \cf6 \strokec6 `primary-700`\cf4 \strokec4      | Active sidebar item background, accent text              |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Primary**
+\f1\b0 \cf4 \strokec4      | \cf6 \strokec6 `primary-100`\cf4 \strokec4      | Light primary tint backgrounds                          |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Primary**
+\f1\b0 \cf4 \strokec4      | \cf6 \strokec6 `primary-50`\cf4 \strokec4       | Active row selection background                         |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Accent**
+\f1\b0 \cf4 \strokec4       | \cf6 \strokec6 `accent-600`\cf4 \strokec4       | Active indicator border (sidebar), badge text            |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Accent**
+\f1\b0 \cf4 \strokec4       | \cf6 \strokec6 `accent-500`\cf4 \strokec4       | User avatar background, goldfish accents                |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Accent**
+\f1\b0 \cf4 \strokec4       | \cf6 \strokec6 `accent-400`\cf4 \strokec4       | Hover accent, light accent text                         |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Brand Accent**
+\f1\b0 \cf4 \strokec4       | \cf6 \strokec6 `accent-100`\cf4 \strokec4       | Light accent tint backgrounds                           |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Success**
+\f1\b0 \cf4 \strokec4            | \cf6 \strokec6 `success`\cf4 \strokec4          | Positive values, active status, buy-side                |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Success BG**
+\f1\b0 \cf4 \strokec4         | \cf6 \strokec6 `success-bg`\cf4 \strokec4       | Light green background for success badges               |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Warning**
+\f1\b0 \cf4 \strokec4            | \cf6 \strokec6 `warning`\cf4 \strokec4          | Pending status, caution indicators                      |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Warning BG**
+\f1\b0 \cf4 \strokec4         | \cf6 \strokec6 `warning-bg`\cf4 \strokec4       | Light amber background for warning badges               |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Danger**
+\f1\b0 \cf4 \strokec4             | \cf6 \strokec6 `danger`\cf4 \strokec4           | Failed status, negative values, sell-side               |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Danger BG**
+\f1\b0 \cf4 \strokec4          | \cf6 \strokec6 `danger-bg`\cf4 \strokec4        | Light red background for danger badges                  |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Gray Scale**
+\f1\b0 \cf4 \strokec4         | \cf6 \strokec6 `gray-50`\cf4 \strokec4  to \cf6 \strokec6 `gray-900`\cf4 \strokec4  | UI structure (borders, backgrounds, text)          |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Specific Gray Usage
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Gray Shade | Usage                                                |\cb1 \
+\cb3 |------------|------------------------------------------------------|\cb1 \
+\cb3 | \cf6 \strokec6 `gray-50`\cf4 \strokec4   | Page background (\cf6 \strokec6 `#F8F9FB`\cf4 \strokec4 )                          |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-100`\cf4 \strokec4  | Card/table borders, dividers (\cf6 \strokec6 `#F1F3F5`\cf4 \strokec4 )             |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-200`\cf4 \strokec4  | Scrollbar track, secondary borders (\cf6 \strokec6 `#E1E5EA`\cf4 \strokec4 )       |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-300`\cf4 \strokec4  | Separator pipes, subtle borders (\cf6 \strokec6 `#CDD2DA`\cf4 \strokec4 )          |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-400`\cf4 \strokec4  | Table header text, secondary text, icons (\cf6 \strokec6 `#9AA1AE`\cf4 \strokec4 ) |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-500`\cf4 \strokec4  | Description text, muted content (\cf6 \strokec6 `#6B7280`\cf4 \strokec4 )          |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-700`\cf4 \strokec4  | 
+\f0\b \cf2 \strokec2 **Table cell body text**
+\f1\b0 \cf4 \strokec4  (THE standard data color)    |\cb1 \
+\cb3 | \cf6 \strokec6 `gray-900`\cf4 \strokec4  | Headings, primary dark text (\cf6 \strokec6 `#111827`\cf4 \strokec4 )               |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Critical Rule: Where Each Color Goes
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Table body text**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `gray-700`\cf4 \strokec4 . Never any other color on data cells.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Table header text**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `gray-400`\cf4 \strokec4 , 11px, bold, uppercase, tracked.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Headings (h1, h2)**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `primary-900`\cf4 \strokec4 .\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Section labels**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `gray-400`\cf4 \strokec4 , 11px, bold, uppercase, tracked widely.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Numeric values in cards**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `primary-900`\cf4 \strokec4  with monospace font.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Positive changes**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `success`\cf4 \strokec4  green.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Negative changes**
+\f1\b0 \cf4 \strokec4 : ALWAYS \cf6 \strokec6 `danger`\cf4 \strokec4  red.\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Sidebar text (inactive)**
+\f1\b0 \cf4 \strokec4 : \cf6 \strokec6 `gray-400`\cf4 \strokec4 . Active: \cf6 \strokec6 `white`\cf4 \strokec4 .\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Sidebar active border**
+\f1\b0 \cf4 \strokec4 : 3px left border in \cf6 \strokec6 `accent-500`\cf4 \strokec4 .\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Status badges**
+\f1\b0 \cf4 \strokec4 : ONLY place where semantic colors appear on top of tinted backgrounds.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 3. TYPOGRAPHY
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Font Families
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Role        | Font Family      | Import                                                        |\cb1 \
+\cb3 |-------------|-----------------|---------------------------------------------------------------|\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Sans**
+\f1\b0 \cf4 \strokec4     | Inter            | \cf6 \strokec6 `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700')`\cf4 \strokec4  |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Mono**
+\f1\b0 \cf4 \strokec4     | JetBrains Mono   | \cf6 \strokec6 `@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700')`\cf4 \strokec4  |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Font Size Scale (Used Across the Entire System)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Size    | Purpose                                           | Weight           |\cb1 \
+\cb3 |---------|---------------------------------------------------|------------------|\cb1 \
+\cb3 | \cf6 \strokec6 `9px`\cf4 \strokec4    | Chart center labels ("TOTAL"), tag labels          | bold             |\cb1 \
+\cb3 | \cf6 \strokec6 `10px`\cf4 \strokec4   | Section labels, filter buttons, density options, status badge text, tracking-widest | bold, uppercase  |\cb1 \
+\cb3 | \cf6 \strokec6 `11px`\cf4 \strokec4   | Table headers, subtitle descriptions, trend badges, pagination labels | bold, uppercase  |\cb1 \
+\cb3 | \cf6 \strokec6 `12px`\cf4 \strokec4   | Section headings inside cards                      | bold, uppercase  |\cb1 \
+\cb3 | \cf6 \strokec6 `13px`\cf4 \strokec4   | 
+\f0\b \cf2 \strokec2 **Table body text**
+\f1\b0 \cf4 \strokec4  (THE base size), nav items, search inputs, buttons, detail labels | medium (500)     |\cb1 \
+\cb3 | \cf6 \strokec6 `14px`\cf4 \strokec4   | Not used (deliberately skipped for consistency)    | \'97                |\cb1 \
+\cb3 | \cf6 \strokec6 `sm`\cf4 \strokec4     | Card descriptions, form labels                     | medium           |\cb1 \
+\cb3 | \cf6 \strokec6 `lg/xl`\cf4 \strokec4  | Card metric values                                 | bold + mono      |\cb1 \
+\cb3 | \cf6 \strokec6 `2xl`\cf4 \strokec4    | Page titles (h1)                                   | bold             |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Tracking (Letter Spacing)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Class                   | Usage                                        |\cb1 \
+\cb3 |-------------------------|----------------------------------------------|\cb1 \
+\cb3 | \cf6 \strokec6 `tracking-tight`\cf4 \strokec4         | Page titles, card metric values               |\cb1 \
+\cb3 | \cf6 \strokec6 `tracking-wider`\cf4 \strokec4         | 11px section labels                           |\cb1 \
+\cb3 | \cf6 \strokec6 `tracking-widest`\cf4 \strokec4        | 10px uppercase labels (section headers, buttons) |\cb1 \
+\cb3 | \cf6 \strokec6 `tracking-[2px]`\cf4 \strokec4         | Sidebar nav group labels                      |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Typography Utility Classes
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 .text-label\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 font-size\cf9 \strokec9 : \cf11 \strokec11 11px\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 font-weight\cf9 \strokec9 : \cf11 \strokec11 700\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 text-transform\cf9 \strokec9 : \cf6 \strokec6 uppercase\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 letter-spacing\cf9 \strokec9 : \cf6 \strokec6 wider\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 color\cf9 \strokec9 : gray-400;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Critical Typography Rule
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **NEVER vary font-size or color on \cf6 \strokec6 `<td>`\cf2 \strokec2  table cells.**
+\f1\b0 \cf4 \strokec4  Every table cell inherits \cf6 \strokec6 `text-[13px] text-gray-700 font-medium`\cf4 \strokec4  from the global CSS. The ONLY exceptions are:\cb1 \
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  \cf6 \strokec6 `font-mono`\cf4 \strokec4  class added to numeric columns (for alignment)\cb1 \
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  \cf7 \strokec7 -\cf4 \strokec4  Semantic-colored \cf6 \strokec6 `<span>`\cf4 \strokec4  inside a cell for status/change values\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 4. TABLE DESIGN (DataGrid)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 Tables are the most important UI element. They follow a strict, uniform design.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Container
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 .table-datagrid-container\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  bg-white\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  rounded-xl\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  border border-gray-100\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  shadow-sm\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  overflow-hidden\cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472  flex flex-col\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Header Row (\cf6 \strokec6 `<th>`\cf2 \strokec2 )
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 background: \cf2 \strokec2 gray-50\cf9 \strokec9 /50 (subtle tint, not opaque)\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 backdrop-filter\cf9 \strokec9 : blur\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 position: sticky \cf2 \strokec2 top-0\cf9 \strokec9  \cf2 \strokec2 z-10\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 border-bottom\cf9 \strokec9 : 1px solid \cf2 \strokec2 gray-100\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 padding: 10px 12px (\cf2 \strokec2 py-2\cf8 \strokec8 .5\cf9 \strokec9  \cf2 \strokec2 px-3\cf9 \strokec9 )\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 font-size\cf9 \strokec9 : 11px\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 font-weight\cf9 \strokec9 : 700 (bold)\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 color: \cf2 \strokec2 gray-400\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 text-transform\cf9 \strokec9 : uppercase\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 letter-spacing\cf9 \strokec9 : wider\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Body Cells (\cf6 \strokec6 `<td>`\cf2 \strokec2 )
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 border-bottom\cf9 \strokec9 : 1px solid \cf2 \strokec2 gray-50\cf9 \strokec9  (very subtle)\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 padding: 8px 12px (\cf2 \strokec2 py-2\cf9 \strokec9  \cf2 \strokec2 px-3\cf9 \strokec9 )\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 font-size\cf9 \strokec9 : 13px\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 color: \cf2 \strokec2 gray-700\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 font-weight\cf9 \strokec9 : 500 (medium)\cf4 \cb1 \strokec4 \
+\cf2 \cb3 \strokec2 white-space\cf9 \strokec9 : nowrap\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 overflow: hidden\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 \strokec2 text-overflow\cf9 \strokec9 : ellipsis\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Row Hover
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 tr\cf10 \strokec10 :hover\cf9 \strokec9  \cf8 \strokec8 td\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : gray-50/\cf11 \strokec11 80\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Row Selection
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 tr.is-selected\cf9 \strokec9  \cf8 \strokec8 td\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : primary-50/\cf11 \strokec11 50\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 tr.is-selected\cf9 \strokec9  \cf8 \strokec8 td\cf10 \strokec10 :first-child\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 box-shadow\cf9 \strokec9 : \cf6 \strokec6 inset\cf9 \strokec9  \cf11 \strokec11 3px\cf9 \strokec9  \cf11 \strokec11 0\cf9 \strokec9  \cf11 \strokec11 0\cf9 \strokec9  primary-700  \cf5 \strokec5 /* left accent bar */\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Density Modes
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Density   | Cell Padding      | Font Size |\cb1 \
+\cb3 |-----------|-------------------|-----------|\cb1 \
+\cb3 | Compact   | py-1 px-2         | 12px      |\cb1 \
+\cb3 | Default   | py-2 px-3         | 13px      |\cb1 \
+\cb3 | Tall      | py-4 px-4         | 13px      |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Column Types & Classes
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Column Type     | Extra Classes       | Example                    |\cb1 \
+\cb3 |-----------------|---------------------|----------------------------|\cb1 \
+\cb3 | Row number (#)  | \cf6 \strokec6 `text-center`\cf4 \strokec4        | 1, 2, 3                   |\cb1 \
+\cb3 | Text data       | (none)              | ARM Pension Managers Ltd   |\cb1 \
+\cb3 | Monetary amount | \cf6 \strokec6 `text-right font-mono`\cf4 \strokec4  | \uc0\u8358 18.20B                |\cb1 \
+\cb3 | Percentage      | \cf6 \strokec6 `text-right font-mono`\cf4 \strokec4  + colored \cf6 \strokec6 `<span>`\cf4 \strokec4  | +19.2%  |\cb1 \
+\cb3 | Status          | None; use \cf6 \strokec6 `<StatusBadge>`\cf4 \strokec4  | Active, Pending        |\cb1 \
+\cb3 | Buy/Sell badge  | Colored \cf6 \strokec6 `<span>`\cf4 \strokec4  pill | BUY (green), SELL (red)  |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Toolbar (Above Every Table)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 Every table has a toolbar section:\cb1 \
+\cb3 ```\cb1 \
+\cb3 \uc0\u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488 \cb1 \
+\cb3 \uc0\u9474   TABLE TITLE                    [Search] [\u8645 \u9474 \u8801 \u9474 \u8862 \u9474 \u8863 ] [\u8635 ] [Export] \u9474 \cb1 \
+\cb3 \uc0\u9474   Subtitle description                                       \u9474 \cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496 \cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 Components:\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 1.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Search Input**
+\f1\b0 \cf4 \strokec4 : \cf6 \strokec6 `pl-9 pr-8 py-2`\cf4 \strokec4 , gray-50/50 bg, rounded-lg, search icon left\cb1 \
+\cf7 \cb3 \strokec7 2.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Functional Buttons Group**
+\f1\b0 \cf4 \strokec4 : Grouped in white bg with border, 4 icon buttons (Filter, Sort, Columns, Density)\cb1 \
+\cf7 \cb3 \strokec7 3.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Refresh Button**
+\f1\b0 \cf4 \strokec4 : Standalone, border, white bg, spins on click\cb1 \
+\cf7 \cb3 \strokec7 4.\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Export Button**
+\f1\b0 \cf4 \strokec4 : \cf6 \strokec6 `bg-primary-900 text-white`\cf4 \strokec4 , shadow-lg, dropdown with CSV/XLSX/PDF options\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Table Pagination
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 \uc0\u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488 \cb1 \
+\cb3 \uc0\u9474   SHOWING 1-10 OF 48            \'8b PREV  [1] [2] [3] ... NEXT \'9b  \u9474 \cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496 \cb1 \
+\cb3 ```\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Background: \cf6 \strokec6 `gray-50/30 backdrop-blur`\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Text: 11px, bold, uppercase, tracking-widest, gray-400\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Active page: \cf6 \strokec6 `primary-900 text-white rounded-lg shadow-lg`\cf4 \cb1 \strokec4 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Inactive page: \cf6 \strokec6 `white text-gray-500 border border-gray-100`\cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 5. NAVIGATION STRUCTURE
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Sidebar (Left)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Width: 256px expanded, 80px collapsed\cb1 \
+\cb3 Background: primary-900 (your darkest brand color)\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### Logo Section (Top)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Height: 64px\cb1 \
+\cb3 Padding: px-6\cb1 \
+\cb3 Border-bottom: 1px solid primary-800\cb1 \
+\cb3 Logo: displayed with brightness-0 invert (forces white)\cb1 \
+\cb3 Collapsed: show single-letter icon in accent-500 background\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### Navigation Groups
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Group Label:\cb1 \
+\cb3   - 10px, bold, uppercase, tracking-[2px]\cb1 \
+\cb3   - Color: gray-500\cb1 \
+\cb3   - px-6, mb-3\cb1 \
+\cb3   - Groups separated by mb-6\cb1 \
+\
+\cb3 Nav Item:\cb1 \
+\cb3   - Height: ~40px (py-2.5)\cb1 \
+\cb3   - px-6\cb1 \
+\cb3   - border-left: 3px\cb1 \
+\cb3   - Font: 13px, medium (500), tracking-tight\cb1 \
+\cb3   - Icon: 16px (w-4 h-4), margin-right 12px\cb1 \
+\
+\cb3   Inactive:\cb1 \
+\cb3     - border-color: transparent\cb1 \
+\cb3     - text: gray-400\cb1 \
+\cb3     - hover: bg-primary-800, text-white\cb1 \
+\
+\cb3   Active:\cb1 \
+\cb3     - border-color: accent-500 (gold/amber left strip)\cb1 \
+\cb3     - background: primary-700\cb1 \
+\cb3     - text: white\cb1 \
+\cb3     - icon color: accent-500\cb1 \
+\cb3     - shadow-inner\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### Recommended Navigation Group Names
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 OPERATIONS      \uc0\u8594  Dashboard, Portfolio, Trades, Settlement, Valuation\cb1 \
+\cb3 FINANCE         \uc0\u8594  Fund Accounting, Fees & Billing, Reconciliation\cb1 \
+\cb3 COMPLIANCE      \uc0\u8594  Risk & Compliance, Regulatory Returns, Authorization Queue\cb1 \
+\cb3 ANALYTICS       \uc0\u8594  Performance, Client Management\cb1 \
+\cb3 ADMINISTRATION  \uc0\u8594  User Management, Audit Log, Documents, Corporate Actions\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### User Section (Bottom)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Background: primary-950 (darkest shade)\cb1 \
+\cb3 Border-top: 1px solid primary-700\cb1 \
+\
+\cb3 Avatar:\cb1 \
+\cb3   - 36px (w-9 h-9) rounded-xl\cb1 \
+\cb3   - Background: accent-500\cb1 \
+\cb3   - Text: primary-900 (dark on gold)\cb1 \
+\cb3   - Font: bold, xs\cb1 \
+\
+\cb3 Name: 13px, bold, white\cb1 \
+\cb3 Role: 10px, bold, gray-500, uppercase, tracking-tighter\cb1 \
+\
+\cb3 Bottom Icons Row:\cb1 \
+\cb3   - Bell (with red dot), Search, Logout\cb1 \
+\cb3   - Gray-400, hover: white + bg-primary-800, rounded-lg, p-2\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Top Bar (Header)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Height: 64px\cb1 \
+\cb3 Background: white/80 (semi-transparent)\cb1 \
+\cb3 Backdrop-filter: blur (frosted glass effect)\cb1 \
+\cb3 Border-bottom: 1px solid gray-100\cb1 \
+\cb3 Position: sticky top-0 z-10\cb1 \
+\
+\cb3 Left Side:\cb1 \
+\cb3   - Sidebar toggle button (collapse/expand icon)\cb1 \
+\cb3   - Breadcrumbs: 13px, medium\cb1 \
+\cb3     - Separator: "/" in gray-200\cb1 \
+\cb3     - Last item: primary-900, bold\cb1 \
+\cb3     - Previous items: gray-400, hover primary-700\cb1 \
+\
+\cb3 Right Side:\cb1 \
+\cb3   - Command palette search:\cb1 \
+\cb3     - Rounded-full pill shape\cb1 \
+\cb3     - gray-100/50 background\cb1 \
+\cb3     - Placeholder: "Search command (\uc0\u8984 K)"\cb1 \
+\cb3     - kbd indicators: \uc0\u8984  K badges\cb1 \
+\cb3   - Date display: 12px, mono, gray-400\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 6. PAGE LAYOUT PATTERNS
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Module Header (Every Page Top)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 \uc0\u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488 \cb1 \
+\cb3 \uc0\u9474   Page Title (2xl, bold, primary-900)           [Action Buttons] \u9474 \cb1 \
+\cb3 \uc0\u9474   Description text (sm, gray-500)                                \u9474 \cb1 \
+\cb3 \uc0\u9474                                                                  \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9474  METRIC LABEL\u9474  \u9474  METRIC LABEL\u9474  \u9474  METRIC LABEL\u9474  \u9474 METRIC LBL \u9474  \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9474  \u8358 40.2T +4.2%\u9474  \u9474  1,248  +12 \u9474  \u9474  184.20 +2.1%\u9474  \u9474  8  action \u9474  \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9474 \cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496 \cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### Metric Cards
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Container: bg-white, p-4, rounded-xl, shadow-sm, border border-gray-100\cb1 \
+\cb3 Label: .text-label (11px, bold, gray-400, uppercase, tracked)\cb1 \
+\cb3 Value: xl font-bold primary-900 font-mono\cb1 \
+\cb3 Trend Badge:\cb1 \
+\cb3   - 10px, bold\cb1 \
+\cb3   - Positive: bg-success-bg text-success\cb1 \
+\cb3   - Negative: bg-danger-bg text-danger\cb1 \
+\cb3   - Rounded px-1.5 py-0.5\cb1 \
+\cb3 Hover: shadow-md transition\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Detail Page Layout
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 When clicking a table row opens a full page:\cb1 \
+\cb3 ```\cb1 \
+\cb3 [\uc0\u8592  Back to \{List Page\}]                            [button] [button]\cb1 \
+\
+\cb3 Page Title (2xl, bold)\cb1 \
+\cb3 ID | Type | Status Badges\cb1 \
+\
+\cb3 \uc0\u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488  \u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488 \cb1 \
+\cb3 \uc0\u9474  Metric 1   \u9474  \u9474  Metric 2   \u9474  \u9474  Metric 3   \u9474  \u9474  Metric 4   \u9474 \cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496  \u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496 \cb1 \
+\
+\cb3 [TAB 1] [TAB 2] [TAB 3] [TAB 4]\cb1 \
+\cb3 \uc0\u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \cb1 \
+\
+\cb3 \{Tab Content\}\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 #### Tab Styling
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9 tab (inactive):\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf2 \strokec2 border-bottom\cf9 \strokec9 : 2px solid transparent\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   color: \cf2 \strokec2 gray-400\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf2 \strokec2 font-size\cf9 \strokec9 : 11px, bold, uppercase, \cf2 \strokec2 tracking-widest\cf4 \cb1 \strokec4 \
+\
+\cf9 \cb3 \strokec9 tab (active):\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf2 \strokec2 border-bottom\cf9 \strokec9 : 2px solid \cf2 \strokec2 primary-900\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   color: \cf2 \strokec2 primary-900\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Key-Value Info Grid
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 Used in detail pages for displaying entity metadata:\cb1 \
+\cb3 ```\cb1 \
+\cb3 \uc0\u9484 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9488 \cb1 \
+\cb3 \uc0\u9474   SECTION TITLE (12px uppercase)   \u9474 \cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9508 \cb1 \
+\cb3 \uc0\u9474   Label              Value         \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472     \u9474 \cb1 \
+\cb3 \uc0\u9474   Label              Value         \u9474 \cb1 \
+\cb3 \uc0\u9474   \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472     \u9474 \cb1 \
+\cb3 \uc0\u9474   Label              Value         \u9474 \cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9472 \u9496 \cb1 \
+\
+\cb3 Label: 13px, gray-500\cb1 \
+\cb3 Value: 13px, medium, primary-900\cb1 \
+\cb3 Separator: border-bottom gray-50\cb1 \
+\cb3 Container: bg-white rounded-2xl p-6 shadow-sm border border-gray-100\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 7. CHART SPECIFICATIONS
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### When to Use Which Chart
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Chart Type    | Use Case                                                          |\cb1 \
+\cb3 |---------------|-------------------------------------------------------------------|\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Area Chart**
+\f1\b0 \cf4 \strokec4  | Time-series trends (AUM growth, NAV history, monthly trends)     |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Donut/Pie**
+\f1\b0 \cf4 \strokec4  | Proportional distribution (asset allocation, client segments)     |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Bar Chart**
+\f1\b0 \cf4 \strokec4   | Comparing discrete categories (monthly volumes, fund performance)|\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Area Chart Styling
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Library: Recharts (AreaChart, Area)\cb1 \
+\cb3 Gradient Fill:\cb1 \
+\cb3   - Top: primary-600 at 15% opacity (stopOffset 5%)\cb1 \
+\cb3   - Bottom: primary-600 at 0% opacity (stopOffset 95%)\cb1 \
+\cb3 Stroke: primary-600, width 3px\cb1 \
+\cb3 Type: monotone\cb1 \
+\
+\cb3 CartesianGrid:\cb1 \
+\cb3   - strokeDasharray: "3 3"\cb1 \
+\cb3   - vertical: false\cb1 \
+\cb3   - stroke: gray-100 (#F1F3F5)\cb1 \
+\
+\cb3 XAxis:\cb1 \
+\cb3   - axisLine: false\cb1 \
+\cb3   - tickLine: false\cb1 \
+\cb3   - tick: \{ fontSize: 10, fill: gray-400, fontWeight: 600 \}\cb1 \
+\cb3   - dy: 10\cb1 \
+\
+\cb3 YAxis: hidden\cb1 \
+\
+\cb3 Tooltip:\cb1 \
+\cb3   - borderRadius: 12px\cb1 \
+\cb3   - border: none\cb1 \
+\cb3   - boxShadow: 0 10px 15px -3px rgba(0,0,0,0.1)\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Donut/Pie Chart Styling
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Library: Recharts (PieChart, Pie)\cb1 \
+\cb3 Inner Radius: 55-70\cb1 \
+\cb3 Outer Radius: 75-90\cb1 \
+\cb3 Padding Angle: 4-8\cb1 \
+\cb3 Colors: [primary-900, accent-500, primary-600, primary-400, primary-800]\cb1 \
+\
+\cb3 Center Label:\cb1 \
+\cb3   - Position: absolute, centered\cb1 \
+\cb3   - Value: xl/2xl font-bold primary-900 font-mono\cb1 \
+\cb3   - Subtitle: 9px, gray-400, bold, uppercase\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Chart Container
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Container: bg-white rounded-2xl p-8 shadow-sm border border-gray-100\cb1 \
+\cb3 Title: 12px, bold, primary-900, tracking-widest, uppercase\cb1 \
+\cb3 Subtitle: 11px, gray-400, medium\cb1 \
+\cb3 Height: ~240-280px (h-64 to h-72)\cb1 \
+\cb3 Hover: shadow-md transition\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Chart Trend Badge (in header)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Container: bg-success/5, px-3 py-1.5, rounded-lg, border border-success/10\cb1 \
+\cb3 Icon: TrendingUp, success color, w-3.5 h-3.5\cb1 \
+\cb3 Text: xs, bold, success color\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 8. COMPONENT SPECIFICATIONS
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Status Badge
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Default Shape: px-2 py-0.5, rounded, text-xs, font-medium, inline-flex\cb1 \
+\
+\cb3 Color Mapping (keyword-based):\cb1 \
+\cb3   \uc0\u9989  Success (active, settled, approved, verified, matched, processed):\cb1 \
+\cb3      bg-success-bg text-success\cb1 \
+\cb3   \uc0\u9888 \u65039  Warning (pending, draft, submitted, progress, awaiting, calculated):\cb1 \
+\cb3      bg-warning-bg text-warning\cb1 \
+\cb3   \uc0\u10060  Danger (failed, rejected, breach, escalated, reported):\cb1 \
+\cb3      bg-danger-bg text-danger\cb1 \
+\cb3   \uc0\u11036  Neutral (not started, archived, disabled, low):\cb1 \
+\cb3      bg-gray-100 text-gray-500\cb1 \
+\cb3   \uc0\u55357 \u56629  Info (executed):\cb1 \
+\cb3      bg-primary-100 text-primary-700\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Buy/Sell Badge
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Shape: px-2 py-0.5, rounded-md, 10px, bold, uppercase, tracking-wider\cb1 \
+\cb3 Buy:  bg-success-bg text-success\cb1 \
+\cb3 Sell: bg-danger-bg text-danger\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Action Buttons
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Variant      | Style                                                    |\cb1 \
+\cb3 |--------------|----------------------------------------------------------|\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Primary**
+\f1\b0 \cf4 \strokec4   | \cf6 \strokec6 `bg-primary-900 text-white rounded-lg shadow-lg hover:shadow-xl`\cf4 \strokec4  |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Secondary**
+\f1\b0 \cf4 \strokec4 | \cf6 \strokec6 `bg-white border border-gray-100 text-gray-500 shadow-sm hover:bg-gray-50`\cf4 \strokec4  |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Danger**
+\f1\b0 \cf4 \strokec4    | \cf6 \strokec6 `text-danger text-xs bold uppercase tracking-widest hover:underline`\cf4 \strokec4  |\cb1 \
+\cb3 | 
+\f0\b \cf2 \strokec2 **Small Tab**
+\f1\b0 \cf4 \strokec4 | \cf6 \strokec6 `px-4 py-1.5 text-[10px] bold uppercase tracking-widest rounded-lg`\cf4 \strokec4  |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Glassmorphism Cards
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 .glass-card\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : \cf12 \strokec12 rgba\cf9 \strokec9 (\cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 0.6\cf9 \strokec9 );\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 backdrop-filter\cf9 \strokec9 : \cf12 \strokec12 blur\cf9 \strokec9 (\cf11 \strokec11 8px\cf9 \strokec9 );\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 border\cf9 \strokec9 : \cf11 \strokec11 1px\cf9 \strokec9  \cf6 \strokec6 solid\cf9 \strokec9  \cf12 \strokec12 rgba\cf9 \strokec9 (\cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 255\cf9 \strokec9 , \cf11 \strokec11 0.3\cf9 \strokec9 );\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Filter Pill Bar
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 Used for type/status filtering above tables:\cb1 \
+\cb3 ```\cb1 \
+\cb3 Container: flex bg-gray-50 p-1 rounded-xl border border-gray-100\cb1 \
+\
+\cb3   Pill (inactive):\cb1 \
+\cb3     text-gray-400\cb1 \
+\cb3     hover: text-primary-700\cb1 \
+\cb3     10px, bold, uppercase, tracking-widest\cb1 \
+\
+\cb3   Pill (active):\cb1 \
+\cb3     bg-white text-primary-900\cb1 \
+\cb3     shadow-sm\cb1 \
+\cb3     border border-gray-100/50\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 9. CARDS & CONTAINERS
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Standard Card
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 bg-white rounded-xl border border-gray-100 shadow-sm p-5\cb1 \
+\cb3 hover: shadow-md transition-all\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Chart Card (larger)
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 bg-white rounded-2xl p-8 shadow-sm border border-gray-100\cb1 \
+\cb3 hover: shadow-md transition-shadow\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Dark Call-to-Action Card
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 bg-primary-900 rounded-2xl p-6 shadow-xl text-white\cb1 \
+\cb3   Title: sm, bold, white\cb1 \
+\cb3   Description: xs, gray-400, leading-relaxed\cb1 \
+\cb3   CTA Button: px-4 py-2, bg-accent-500 text-primary-900, rounded-lg, xs, bold\cb1 \
+\cb3   Background decoration: faded icon (opacity-10), absolute positioned\cb1 \
+\cb3 ```\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Mandate/Quote Block
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 bg-primary-900/5 rounded-2xl p-6 border border-primary-900/10\cb1 \
+\cb3   Label: 12px, bold, primary-900, uppercase, tracking-widest\cb1 \
+\cb3   Quote: 13px, primary-800, leading-relaxed, italic, opacity-80\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 10. LOGIN / AUTH SCREEN
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Layout
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 Split-screen: 40% left panel (brand color) + 60% right panel (white/form)\cb1 \
+\
+\cb3 Left Panel:\cb1 \
+\cb3   Background: primary-900\cb1 \
+\cb3   Text: white\cb1 \
+\cb3   Logo: displayed inverted (white)\cb1 \
+\cb3   Subtitle: accent-400, sm, tracking-wide, uppercase\cb1 \
+\cb3   Divider: 40px wide bar in accent-500, rounded-full\cb1 \
+\cb3   Feature List: checkmark icon (accent-500) + gray-200 text\cb1 \
+\cb3   Bottom: partner/regulator logos + "Powered by" text (gray-500)\cb1 \
+\
+\cb3 Right Panel:\cb1 \
+\cb3   White background\cb1 \
+\cb3   Form card: max-w-md, bg-white, rounded-xl, shadow-lg, border gray-100, p-10\cb1 \
+\cb3   Title: 2xl, bold, primary-900\cb1 \
+\cb3   Subtitle: sm, gray-500\cb1 \
+\cb3   Inputs: bg-gray-50, border gray-300, rounded-md, focus: ring accent-500\cb1 \
+\cb3   Submit: full-width, bg-primary-900, text-white, rounded-md, shadow\cb1 \
+\cb3   Warning info box: bg-warning-bg, border warning/20, warning icon + text\cb1 \
+\cb3   Footer: absolute bottom, xs, gray-400\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 11. SCROLLBAR STYLING
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```css\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 ::-webkit-scrollbar\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 width\cf9 \strokec9 : \cf11 \strokec11 5px\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 height\cf9 \strokec9 : \cf11 \strokec11 5px\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 ::-webkit-scrollbar-track\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : \cf6 \strokec6 transparent\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 ::-webkit-scrollbar-thumb\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : gray-200;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9   \cf10 \strokec10 border-radius\cf9 \strokec9 : \cf11 \strokec11 10px\cf9 \strokec9 ;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf8 \cb3 \strokec8 ::-webkit-scrollbar-thumb\cf10 \strokec10 :hover\cf9 \strokec9  \{\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 \strokec9   \cf10 \strokec10 background\cf9 \strokec9 : gray-400;\cf4 \cb1 \strokec4 \
+\cf9 \cb3 \strokec9 \}\cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 12. SHADOW SYSTEM
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Level  | CSS Value                                                      | Usage              |\cb1 \
+\cb3 |--------|----------------------------------------------------------------|--------------------|\cb1 \
+\cb3 | \cf6 \strokec6 `sm`\cf4 \strokec4    | \cf6 \strokec6 `0 1px 2px rgba(0,0,0,0.05)`\cf4 \strokec4                                   | Cards, table containers |\cb1 \
+\cb3 | \cf6 \strokec6 `md`\cf4 \strokec4    | \cf6 \strokec6 `0 4px 6px -1px rgba(0,0,0,0.04), 0 2px 4px -1px rgba(0,0,0,0.03)`\cf4 \strokec4  | Hover states |\cb1 \
+\cb3 | \cf6 \strokec6 `lg`\cf4 \strokec4    | \cf6 \strokec6 `0 10px 15px -3px rgba(0,0,0,0.04), 0 4px 6px -2px rgba(0,0,0,0.02)`\cf4 \strokec4  | Primary buttons |\cb1 \
+\cb3 | \cf6 \strokec6 `xl`\cf4 \strokec4    | \cf6 \strokec6 `0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02)`\cf4 \strokec4  | Floating panels |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf5 \cb3 \strokec5 >\cf4 \strokec4  Note: These are intentionally 
+\f0\b \cf2 \strokec2 **very soft**
+\f1\b0 \cf4 \strokec4  \'97 almost imperceptible. Enterprise UIs should never have harsh shadows.\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 13. ANIMATION & TRANSITIONS
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Element                   | Transition                                | Duration |\cb1 \
+\cb3 |---------------------------|-------------------------------------------|----------|\cb1 \
+\cb3 | Card hover                | \cf6 \strokec6 `transition-shadow`\cf4 \strokec4  or \cf6 \strokec6 `transition-all`\cf4 \strokec4    | default  |\cb1 \
+\cb3 | Button hover              | \cf6 \strokec6 `transition-all`\cf4 \strokec4                           | default  |\cb1 \
+\cb3 | Sidebar collapse/expand   | \cf6 \strokec6 `transition-all duration-300 ease-in-out`\cf4 \strokec4  | 300ms    |\cb1 \
+\cb3 | Dropdown open             | \cf6 \strokec6 `animate-in slide-in-from-top-1`\cf4 \strokec4           | 200ms    |\cb1 \
+\cb3 | Panel slide-in            | \cf6 \strokec6 `animate-in slide-in-from-right`\cf4 \strokec4           | 500ms    |\cb1 \
+\cb3 | Refresh icon spin         | \cf6 \strokec6 `animate-spin`\cf4 \strokec4                             | 800ms    |\cb1 \
+\cb3 | Hover glow (optional)     | \cf6 \strokec6 `box-shadow: 0 0 20px primary-500/15`\cf4 \strokec4      | default  |\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 14. RESPONSIVE LAYOUT
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Grid System
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Viewport    | Columns                |\cb1 \
+\cb3 |-------------|------------------------|\cb1 \
+\cb3 | Mobile      | 1 column               |\cb1 \
+\cb3 | Tablet (md) | 2 columns              |\cb1 \
+\cb3 | Desktop (lg)| 3 columns (2+1 split)  |\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Standard Spacing
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Token  | Value | Usage                                    |\cb1 \
+\cb3 |--------|-------|------------------------------------------|\cb1 \
+\cb3 | gap-4  | 16px  | Metric card grids                        |\cb1 \
+\cb3 | gap-6  | 24px  | Detail page grids, form grids            |\cb1 \
+\cb3 | gap-8  | 32px  | Main layout sections, chart grids        |\cb1 \
+\cb3 | p-4    | 16px  | Metric cards, compact containers         |\cb1 \
+\cb3 | p-5    | 20px  | Standard cards                           |\cb1 \
+\cb3 | p-6    | 24px  | Detail panels, sidebar bottom            |\cb1 \
+\cb3 | p-8    | 32px  | Chart cards, main content padding        |\cb1 \
+\cb3 | mb-8   | 32px  | Module header bottom margin              |\cb1 \
+\cb3 | space-y-8 | 32px | Vertical spacing between page sections |\cb1 \
+\cb3 | space-y-12| 48px | Major page sections (charts \uc0\u8594  tables)  |\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 15. ICON SYSTEM
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+
+\f0\b \cf2 \cb3 \strokec2 ### Icon Style
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Library**
+\f1\b0 \cf4 \strokec4 : Custom SVG icons (16px x 16px viewBox, stroke-based)\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Stroke Width**
+\f1\b0 \cf4 \strokec4 : 2px (standard) or 1.5px (thinner for nav)\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Fill**
+\f1\b0 \cf4 \strokec4 : none (outline icons only)\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Standard Size**
+\f1\b0 \cf4 \strokec4 : \cf6 \strokec6 `w-4 h-4`\cf4 \strokec4  (16px) for navigation and toolbar icons\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Small Size**
+\f1\b0 \cf4 \strokec4 : \cf6 \strokec6 `w-3.5 h-3.5`\cf4 \strokec4  for inline icons and toolbar buttons\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  
+\f0\b \cf2 \strokec2 **Color**
+\f1\b0 \cf4 \strokec4 : Inherits from text color (uses \cf6 \strokec6 `currentColor`\cf4 \strokec4 )\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ### Icon Usage Rules
+\f1\b0 \cf4 \cb1 \strokec4 \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Sidebar nav: 1 icon per item, \cf6 \strokec6 `w-4 h-4`\cf4 \strokec4 , \cf6 \strokec6 `mr-3`\cf4 \strokec4  when expanded\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Table toolbar: icon-only buttons, \cf6 \strokec6 `w-3.5 h-3.5`\cf4 \strokec4 , inside \cf6 \strokec6 `p-2`\cf4 \strokec4  buttons\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Metric cards: NO icons in metric cards (numbers speak for themselves)\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Chart headers: NO icons (clean typography only)\cb1 \
+\cf7 \cb3 \strokec7 -\cf4 \strokec4  Section labels: Optional icon before label, \cf6 \strokec6 `w-3 h-3`\cf4 \strokec4 , \cf6 \strokec6 `mr-1.5`\cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 16. COMPLETE PAGE STRUCTURE RECIPE
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 For any new module page, follow this exact pattern:\cb1 \
+\
+\cb3 ```\cb1 \
+\cb3 <AppShell>\cb1 \
+\cb3   <ModuleHeader\cb1 \
+\cb3     title="Module Name"\cb1 \
+\cb3     description="One-line description of this module."\cb1 \
+\cb3     metrics=\{[4 metric objects]\}\cb1 \
+\cb3     actions=\{<>action buttons</>\}\cb1 \
+\cb3   />\cb1 \
+\
+\cb3   <div className="space-y-12">\cb1 \
+\cb3     \{/* 1. Charts Section */\}\cb1 \
+\cb3     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">\cb1 \
+\cb3       <div className="lg:col-span-2">\cb1 \
+\cb3         \{/* Primary Chart (Area chart for trends) */\}\cb1 \
+\cb3       </div>\cb1 \
+\cb3       <div>\cb1 \
+\cb3         \{/* Secondary Chart (Pie/Donut for distribution) */\}\cb1 \
+\cb3       </div>\cb1 \
+\cb3     </div>\cb1 \
+\
+\cb3     \{/* 2. Data Table Section */\}\cb1 \
+\cb3     <div className="table-datagrid-container">\cb1 \
+\cb3       \{/* Toolbar header */\}\cb1 \
+\cb3       <div className="p-5 border-b border-gray-100 bg-white/50 flex justify-between">\cb1 \
+\cb3         \{/* Title + Filters on left, TableToolbar on right */\}\cb1 \
+\cb3       </div>\cb1 \
+\cb3       \{/* Table */\}\cb1 \
+\cb3       <table className="table-datagrid">\cb1 \
+\cb3         <thead>\cb1 \
+\cb3           <tr><th>Column 1</th><th>Column 2</th>...</tr>\cb1 \
+\cb3         </thead>\cb1 \
+\cb3         <tbody>\cb1 \
+\cb3           \{data.map(row => (\cb1 \
+\cb3             <tr>\cb1 \
+\cb3               <td>\{row.text\}</td>\cb1 \
+\cb3               <td className="text-right font-mono">\{row.number\}</td>\cb1 \
+\cb3               <td><StatusBadge status=\{row.status\} /></td>\cb1 \
+\cb3             </tr>\cb1 \
+\cb3           ))\}\cb1 \
+\cb3         </tbody>\cb1 \
+\cb3       </table>\cb1 \
+\cb3       <TablePagination ... />\cb1 \
+\cb3     </div>\cb1 \
+\cb3   </div>\cb1 \
+\cb3 </AppShell>\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 17. FILE STRUCTURE
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 ```\cb1 \
+\cb3 src/\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  index.css                    \u8592  Global styles, CSS variables, table styles\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  App.tsx                      \u8592  Router with all routes\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  components/\cb1 \
+\cb3 \uc0\u9474    \u9500 \u9472 \u9472  icons/Icons.tsx          \u8592  All SVG icons as components + cn() utility\cb1 \
+\cb3 \uc0\u9474    \u9500 \u9472 \u9472  layout/\cb1 \
+\cb3 \uc0\u9474    \u9474    \u9500 \u9472 \u9472  AppShell.tsx         \u8592  Sidebar + Top bar + Main content wrapper\cb1 \
+\cb3 \uc0\u9474    \u9474    \u9492 \u9472 \u9472  ModuleHeader.tsx     \u8592  Reusable page header with metrics\cb1 \
+\cb3 \uc0\u9474    \u9492 \u9472 \u9472  ui/\cb1 \
+\cb3 \uc0\u9474        \u9500 \u9472 \u9472  StatusBadge.tsx      \u8592  Semantic status badge\cb1 \
+\cb3 \uc0\u9474        \u9492 \u9472 \u9472  TableControls.tsx    \u8592  TableToolbar, TablePagination, useTableControls hook\cb1 \
+\cb3 \uc0\u9500 \u9472 \u9472  data/\cb1 \
+\cb3 \uc0\u9474    \u9492 \u9472 \u9472  mockData.ts              \u8592  All mock data arrays\cb1 \
+\cb3 \uc0\u9492 \u9472 \u9472  pages/\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  Dashboard.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  Portfolio.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  PortfolioDetail.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  Trades.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  ClientManagement.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  ClientDetail.tsx\cb1 \
+\cb3     \uc0\u9500 \u9472 \u9472  Login.tsx\cb1 \
+\cb3     \uc0\u9492 \u9472 \u9472  ... (other modules)\cb1 \
+\cb3 ```\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\b \cf2 \cb3 \strokec2 ## 18. TECH STACK
+\f1\b0 \cf4 \cb1 \strokec4 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf4 \cb3 | Layer          | Technology                          |\cb1 \
+\cb3 |----------------|-------------------------------------|                             |\cb1 \
+\cb3 | Charts         | Recharts                            |\cb1 \
+\cb3 | Animations     | tailwindcss-animate                  |\cb1 \
+\cb3 | Fonts          | Google Fonts (Inter + JetBrains Mono)|\cb1 \
+\
+\cb3 ---\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\f2\i \cf4 \cb3 *End of Design Guide*
+\f1\i0 \cb1 \
+\
+}
